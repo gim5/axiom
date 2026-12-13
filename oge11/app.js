@@ -217,7 +217,7 @@ function render(event){
   else if(mode==='lab' && missions[Number(item)-1])runMission(id,s,Number(item)-1,null);
   else if(mode==='practice' && task && missions[Number(detail)-1])runMission(id,s,Number(detail)-1,task);
   else home(id,pack,f,s);
-  document.title=(root.querySelector('h1')?.innerText.replace(/\s+/g,' ') || pack.title)+' — Пиксель';
+  document.title=(root.querySelector('h1')?.innerText.replace(/\s+/g,' ') || pack.title)+' — Аксиома';
   const previous = event?.oldURL ? new URL(event.oldURL).hash : '';
   if (task && mode==='bank' && previous.startsWith(page(id,'practice/'+task.id+'/'))) {
     root.querySelector('#bank-result').scrollIntoView({block:'center'});

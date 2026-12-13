@@ -1,16 +1,16 @@
 'use strict';
 
 function openCredit(){
-  document.title='Зачёт по функциям — Пиксель';
+  document.title='Зачёт по свойствам функции — Аксиома';
   const hub=document.querySelector('#root');
-  const storageKey='pixel.credit.functions.v1.'+Pixel.who.id;
+  const storageKey='axioma.credit.v1';
   const cases=Object.fromEntries(creditCases.map(item=>[item.id,item]));
   const labels=['А','Б','В','Г'];
-  const nav='<nav class="crumb"><a href="#credit">← К тренировке зачёта</a></nav>';
+  const nav='<nav class="crumb"><a href="#credit">← К выбору варианта</a></nav>';
   let state={round:null,notes:{}};
-  try {state=JSON.parse(Pixel.store.getItem(storageKey)) || state;} catch {}
+  try {state=JSON.parse(localStorage.getItem(storageKey)) || state;} catch {}
   function save(){
-    try {Pixel.store.setItem(storageKey,JSON.stringify(state));}
+    try {localStorage.setItem(storageKey,JSON.stringify(state));}
     catch {document.querySelector('#storage-note').hidden=false;}
   }
   function show(html){
@@ -76,11 +76,11 @@ function openCredit(){
       '<li><a class="set-card" href="#credit/write/'+id+'"><b>Вариант '+(i+1)+'</b><span>'+formatMath(fam.formula)+'</span></a></li>').join('');
     const groups=Object.entries(creditFamilies).map(([id,fam])=>'<optgroup label="'+fam.title+'">'+creditCases.filter(c=>c.family===id).map(c=>'<option value="'+c.id+'">'+escapeHtml(c.family==='hyp'?'Гипербола, k = '+signed(c.shape[0]):c.formula)+'</option>').join('')+'</optgroup>').join('');
     const round=state.round;
-    show('<section class="hub-intro"><div class="eyebrow">Алгебра, 9 класс</div><h1>Зачёт по свойствам функций</h1><p>Проверь, какие из семи свойств ты можешь назвать по памяти.</p></section>'+
+    show('<section class="hub-intro"><div class="eyebrow">Алгебра, 9 класс</div><h1>Зачёт по свойствам функции</h1><p>Проверь, какие из семи свойств ты можешь назвать по памяти.</p></section>'+
       '<div class="cards credit-modes"><section class="sheet stack"><h2>Пробный зачёт</h2><p>Семь вопросов. Отвечай без подсказок, а в конце получишь разбор по каждому свойству.</p>'+
       (round?'<a class="btn" href="#credit/test">'+(round.index<round.items.length?'Продолжить попытку':'Посмотреть последний результат')+'</a>':'')+
       '<form class="stack" id="credit-start"><label for="credit-case">Функция для тренировки</label><select id="credit-case"><option value="mixed">Все функции вперемешку</option>'+groups+'</select><output id="credit-formula" for="credit-case" hidden></output>'+button('begin-credit','Начать попытку',true)+'</form></section>'+
-      '<section class="sheet stack"><h2>Как на зачёте</h2><p>Выбери вариант из файла. Распиши все свойства в тетради, разбери случаи и построй графики. Затем сверяй себя по ключу.</p><ul class="credit-variants">'+families+'</ul></section></div>');
+      '<section class="sheet stack"><h2>Как на зачёте</h2><p>Выбери вариант. Распиши все свойства в тетради, разбери случаи и построй графики. Затем сверяй себя по ключу.</p><ul class="credit-variants">'+families+'</ul></section></div>');
     const select=pick('#credit-case');
     const formula=pick('#credit-formula');
     select.onchange=()=>{

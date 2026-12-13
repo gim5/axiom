@@ -16,7 +16,7 @@ import { byRounds, practiceMenu } from './rounds.js?v=labels1';
 import { diagram } from './diagrams.js';
 import { lessons, challenges } from '../geometry-course/lessons.js';
 
-import { practical, practicalIndex, practicalExercise } from './practical.js?v=2';
+import { practical, practicalIndex, practicalExercise } from './practical.js?v=axioma';
 
 const main = document.querySelector('#main');
 const arrow = '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
@@ -81,13 +81,26 @@ function sectionCard(section) {
 }
 
 function catalog() {
-  document.title = 'Задания ОГЭ по математике — Пиксель';
+  document.title = 'Задания ОГЭ по математике — Аксиома';
   main.innerHTML = `
     <div class="hub-intro">
-      <p class="eyebrow">Математика</p>
-      <h1 tabindex="-1">Задания <em>ОГЭ</em></h1>
+      <p class="eyebrow">Математика · ОГЭ</p>
+      <h1 tabindex="-1">Банк заданий</h1>
+      <input type="search" aria-label="Поиск по банку" placeholder="Номер или тема задания">
     </div>
-    <div class="exam-grid">${sections.map(sectionCard).join('')}</div>`;
+    <div class="exam-grid">${available.map(sectionCard).join('')}</div>
+    <p id="empty" role="status" hidden>Ничего не найдено. Попробуй другую тему или номер.</p>`;
+  main.querySelector('input').oninput = event => {
+    const query = event.target.value.toLowerCase().trim().replace(/^№\s*/, '');
+    const cards = main.querySelectorAll('.exam');
+    cards.forEach((card, i) => {
+      const {number, title} = available[i];
+      card.hidden = /^\d+$/.test(query)
+        ? !(available[i] === practical ? +query >= 1 && +query <= 5 : number === +query)
+        : !title.toLowerCase().includes(query);
+    });
+    main.querySelector('#empty').hidden = [...cards].some(card => !card.hidden);
+  };
 }
 
 function controls({ number, tasks, groups }, position, label = 'Задача', similar = false) {
@@ -225,7 +238,7 @@ function exercise(section, position, similar) {
   const navigation = similar
     ? controls({ number, tasks: tasks.filter(item => item.group === task.group) }, task.round, 'Вариант', true)
     : controls(section, position);
-  document.title = 'ОГЭ № ' + number + ', задача ' + position + ' — Пиксель';
+  document.title = 'ОГЭ № ' + number + ', задача ' + position + ' — Аксиома';
   main.innerHTML = `
     <nav class="crumb" aria-label="Навигация">
       <a href="#/oge">ОГЭ</a><span>/</span> Задание № ${number}
@@ -271,6 +284,14 @@ function restoreBookmark() {
 }
 
 function render(event) {
+  if (location.hash === '#/random') {
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    const section = pick(available);
+    const task = pick(section.tasks);
+    const block = section === practical ? '/' + (1 + Math.floor(Math.random() * task.count)) : '';
+    history.replaceState(null, '', '#/oge/' + section.number + '/' + task.id + block);
+  }
+  document.body.classList.toggle('catalog', ['', '#/oge'].includes(location.hash));
   const route = /^#\/oge\/1-5(?:\/([a-z]+)(?:\/(\d+))?)?$/.exec(location.hash);
   const [, number, index, similar] = /^#\/oge\/(\d+)(?:\/(\d+)(\/similar)?)?$/.exec(location.hash) || [];
   const section = sections.find(item => item.number === Number(number));

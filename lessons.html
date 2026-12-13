@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070818">
+  <title>Уроки — Аксиома</title>
+  <script defer src="lessons.js"></script>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="site-nav.css?v=axioma">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body class="night">
+  <header>
+    <div class="bar">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
+      <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк заданий</a><a href="index.html#practice">Практика</a><a href="lessons.html" aria-current="page">Уроки</a></nav>
+      <a class="random" href="bank.html#/random"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>Случайная задача</a>
+    </div>
+  </header>
+  <main>
+    <section class="library">
+      <h1>Уроки</h1>
+      <nav class="tabs" aria-label="Предметы">
+        <a href="#all">Все предметы</a>
+        <a href="#algebra">Алгебра</a>
+        <a href="#geometry">Геометрия</a>
+        <a href="#statistics">Вероятность и статистика</a>
+      </nav>
+      <div id="list" aria-live="polite"></div>
+      <noscript>Включи JavaScript для просмотра уроков.</noscript>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt="">Аксиома</a>
+    <a href="#top">Наверх ↑</a>
+  </footer>
+</body>
+</html>
