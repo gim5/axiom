@@ -12,6 +12,7 @@ import tasks20 from './tasks20.js';
 import { prototypes } from './prototypes.js?v=labels1';
 import groups21 from './tasks21.js?v=labels1';
 import groups23 from './tasks23.js';
+import groups24 from './tasks24.js';
 import groups22 from './tasks22.js';
 import { byRounds, practiceMenu } from './rounds.js?v=labels1';
 import { diagram } from './diagrams.js';
@@ -48,7 +49,7 @@ const sections = [
   { number: 21, title: 'Текстовые задачи', groups: groups21, tasks: byRounds(groups21) },
   { number: 22, title: 'Построение графиков', groups: groups22, tasks: byRounds(groups22) },
   { number: 23, title: 'Вычисления в геометрии', groups: groups23, tasks: byRounds(groups23) },
-  { number: 24, title: 'Геометрические доказательства', tasks: [] },
+  { number: 24, title: 'Геометрические доказательства', groups: groups24, tasks: byRounds(groups24) },
   { number: 25, title: 'Сложная планиметрия', tasks: [] }
 ];
 const geometry = { 15: oge15Bank, 16: oge16Bank, 17: oge17Bank };
@@ -185,7 +186,7 @@ function algebraTask(number, task) {
   const options = task.options ? `<div class="task-options">${task.options.map((option, i) =>
     `<div><b>${i + 1})</b><span>${formatMath(option)}</span></div>`).join('')}</div>` : '';
   const check = task.solution
-    ? `<details class="self-check"><summary>Показать ответ</summary><p>${formatMath(task.solution)}</p></details>`
+    ? `<details class="self-check"><summary>${number === 24 ? 'Показать доказательство' : 'Показать ответ'}</summary><p>${formatMath(task.solution)}</p></details>`
     : answerForm(number, task);
   if (number === 22) {
     return `<p>Постройте график функции</p>
@@ -196,7 +197,7 @@ function algebraTask(number, task) {
 }
 
 function problem(number, task) {
-  if (number === 13 || number === 20 || number === 22 || number === 23) return algebraTask(number, task);
+  if (number === 13 || number === 20 || number === 22 || number === 23 || number === 24) return algebraTask(number, task);
   if (task.html) {
     const options = task.options ? `<div class="task-options">${task.options.map((option, i) =>
       `<div><b>${i + 1})</b><span>${option}</span></div>`).join('')}</div>` : '';
