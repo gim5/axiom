@@ -57,22 +57,23 @@ function content(items, id) {
 // Keep drafts separate when switching prototypes or using the browser's Back button.
 const drafts = new Map();
 
-function bindAnswers(form, key, questions, matches) {
+function bindAnswers(form, key, questions, matches, record) {
   const fields = [...form.querySelectorAll('input')];
   const feedback = form.querySelectorAll('output');
   const summary = form.querySelector('[role=status]');
   const draft = drafts.get(key) || { values: [], checked: false };
-  function check() {
+  function check(restoring = false) {
     const missed = [];
     fields.forEach((field, i) => {
-      const correct = matches(practical.number, questions[i], field.value);
+      const { correct, error } = matches(practical.number, questions[i], field.value);
       feedback[i].className = correct ? 'right-text' : 'wrong-text';
-      feedback[i].textContent = correct ? 'Верно' : field.value.trim() ? 'Неверно' : 'Нет ответа';
+      feedback[i].textContent = correct ? 'Верно' : error || "Неверно";
       if (!correct) missed.push(i + 1);
     });
     summary.textContent = missed.length
       ? `Верно ${5 - missed.length} из 5. Проверьте № ${missed.join(', ')}`
       : 'Верно 5 из 5';
+    if (!restoring) record(!missed.length);
     draft.checked = true;
     drafts.set(key, draft);
   }
@@ -90,10 +91,10 @@ function bindAnswers(form, key, questions, matches) {
     event.preventDefault();
     check();
   });
-  if (draft.checked) check();
+  if (draft.checked) check(true);
 }
 
-export async function practicalExercise(main, topic, position, controls, matches) {
+export async function practicalExercise(main, topic, position, controls, matches, record) {
   const { id, title, count } = topic;
   document.title = `${title}, блок ${position} (ОГЭ № 1–5) — Аксиома`;
   main.innerHTML = `
@@ -116,7 +117,8 @@ export async function practicalExercise(main, topic, position, controls, matches
   try {
     blocks = (await import(`./practical/${id}/blocks.js`)).default;
   } catch {
-    target.textContent = 'Не удалось загрузить задания. Обновите страницу, чтобы повторить попытку.';
+    target.innerHTML = 'Не удалось загрузить задания. <button>Повторить</button>';
+    target.querySelector("button").onclick = () => location.reload();
     return;
   }
   if (!target.isConnected) return;
@@ -135,7 +137,7 @@ export async function practicalExercise(main, topic, position, controls, matches
             <h2>Задание ${i + 1}</h2>
             <div class="exercise-content">${content(question.body, id)}</div>
             <div class="block-answer">
-              <label>Ответ <input id="answer${i + 1}" name="answer${i + 1}" type="text" inputmode="decimal"
+              <label>Ответ <input id="answer${i + 1}" name="answer${i + 1}" type="text" inputmode="text"
                 aria-label="Ответ на задание ${i + 1}" autocomplete="off" maxlength="32"></label>
               <output for="answer${i + 1}"></output>
             </div>
@@ -153,5 +155,5 @@ export async function practicalExercise(main, topic, position, controls, matches
     <p class="source muted">Е. А. Ширяева «Задачник ОГЭ 2027»
       <br><a href="bank/practical/${id}/training.pdf#page=${2 * position - 1}" target="_blank" rel="noopener">Тренажёр${id === 'tires' ? ' с дополнительными заданиями' : ''} (PDF) ↗</a>
     </p>`;
-  bindAnswers(target.querySelector('form'), id + '/' + position, questions, matches);
+  bindAnswers(target.querySelector('form'), id + '/' + position, questions, matches, record);
 }

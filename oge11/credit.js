@@ -80,7 +80,7 @@ function openCredit(){
       '<div class="cards credit-modes"><section class="sheet stack"><h2>Пробный зачёт</h2><p>Семь вопросов. Отвечай без подсказок, а в конце получишь разбор по каждому свойству.</p>'+
       (round?'<a class="btn" href="#credit/test">'+(round.index<round.items.length?'Продолжить попытку':'Посмотреть последний результат')+'</a>':'')+
       '<form class="stack" id="credit-start"><label for="credit-case">Функция для тренировки</label><select id="credit-case"><option value="mixed">Все функции вперемешку</option>'+groups+'</select><output id="credit-formula" for="credit-case" hidden></output>'+button('begin-credit','Начать попытку',true)+'</form></section>'+
-      '<section class="sheet stack"><h2>Как на зачёте</h2><p>Выбери вариант. Распиши все свойства в тетради, разбери случаи и построй графики. Затем сверяй себя по ключу.</p><ul class="credit-variants">'+families+'</ul></section></div>');
+      '<section class="sheet stack"><h2>Как на зачёте</h2><p>Выбери вариант. Распиши все свойства в тетради, разбери случаи и построй графики. Затем сверяй себя по ключу.</p><ul class="credit-variants">'+families+'</ul></section></div><a class="to-bank" href="bank.html#/oge/11">Решать задание № 11 →</a>');
     const select=pick('#credit-case');
     const formula=pick('#credit-formula');
     select.onchange=()=>{

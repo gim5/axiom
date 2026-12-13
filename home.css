@@ -202,3 +202,20 @@ footer a.brand {font-size:21px}
   .subject,.subject .symbol {transition:none}
   .subject:hover,.subject:is(:hover,:focus-visible) .symbol {transform:none}
 }
+
+.welcome {width:48%; padding:28px 0}
+body.night .welcome h1 {margin:0;text-wrap:balance;font-size:clamp(30px,3.8vw,52px);line-height:1.14;letter-spacing:-.045em}
+.welcome p {max-width:39ch;color:#cfcee6;font-size:clamp(16px,1.4vw,19px);line-height:1.55;margin-top:12px}
+.welcome .shortcuts {width:100%;padding-bottom:0}
+.welcome .shortcuts a {font-size:clamp(18px,2vw,27px);padding-block:16px}
+#resume:not([hidden]) {
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+  padding:16px 21px;background:#1a1637;border:1px solid #6c549f;border-radius:18px;margin-top:16px;
+}
+#resume span {color:#d9d4f7}
+#resume:hover {border-color:#cab5ff}
+@media(max-width:620px) {
+  .welcome {width:100%;padding:22px 0 0}
+  .welcome .shortcuts a {padding:12px;gap:10px;font-size:clamp(16px,4.7vw,21px)}
+  .delta {width:min(59vw,270px)}
+}

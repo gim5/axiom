@@ -30,7 +30,7 @@ function showLessons() {
   }
   document.querySelector('#list').innerHTML = (subject ? [subject] : subjects).map(item =>
     `<section><h2>${item.name}</h2>
-      ${item.lessons.map(lessonRow).join('') || '<p>Здесь появятся первые уроки по этому предмету.</p>'}
+      ${item.lessons.map(lessonRow).join('') || '<p>Уроки готовятся. Пока можно потренироваться на задачах по теории вероятностей.</p><a class="to-bank" href="bank.html#/oge/10">Решать задание № 10 →</a>'}
     </section>`
   ).join('');
 }
