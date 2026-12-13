@@ -182,42 +182,45 @@ function frac(top,bottom) {
 const notes = [
   {
     polynomial:'2x² − x − 1', a:'2', d:1,
-    discriminant:'D = (−1)² − 4 × 2 × (−1) = 9 > 0',
+    discriminant:'D = (−1)² − 4 · 2 · (−1) = 9 > 0',
     zeros:`x₁ = ${frac('1 − 3','4')} = −${frac('1','2')}<br>x₂ = ${frac('1 + 3','4')} = 1`,
     labels:['−½','1']
   },
   {
     polynomial:'−9x² + 6x − 1', a:'−9', d:0,
     equivalent:'9x² − 6x + 1 = 0',
-    discriminant:'D = (−6)² − 4 × 9 × 1 = 0',
-    zeros:`x₀ = ${frac('6','2 × 9')} = ${frac('1','3')}`, labels:['⅓']
+    discriminant:'D = (−6)² − 4 · 9 · 1 = 0',
+    zeros:`x₀ = ${frac('6','2 · 9')} = ${frac('1','3')}`, labels:['⅓']
   },
   {
     polynomial:'3x² − x + 1', a:'3', d:-1,
-    discriminant:'D = (−1)² − 4 × 3 × 1 = −11 < 0',
+    discriminant:'D = (−1)² − 4 · 3 · 1 = −11 < 0',
     zeros:'Действительных корней нет.'
   },
   {
     polynomial:'0,2x² + 2x + 5', a:'0,2', d:0,
-    discriminant:'D = 2² − 4 × 0,2 × 5 = 0',
-    zeros:`x₀ = ${frac('−2','2 × 0,2')} = −5`, labels:['−5']
+    discriminant:'D = 2² − 4 · 0,2 · 5 = 0',
+    zeros:`x₀ = ${frac('−2','2 · 0,2')} = −5`, labels:['−5']
   }
 ];
 
 function example(note,index) {
   const problem = exercises[index+2];
   const a = Math.sign(problem.a);
+  const math = line => `<div class="math">${line}</div>`;
   const steps = [
-    ['Введём функцию', 'y = ' + note.polynomial],
-    ['Определим направление ветвей', `a = ${note.a} ${a > 0 ? '> 0' : '< 0'}`,
-      'График — парабола, ветви направлены ' + (a > 0 ? 'вверх ↑' : 'вниз ↓') + '.'],
-    ['Найдём нули функции', note.polynomial + ' = 0',
-      note.equivalent ? 'Умножим обе части уравнения на −1.' : '', note.equivalent],
-    ['Вычислим дискриминант и определим корни', note.discriminant,
-      note.d < 0 ? note.zeros : '', note.d < 0 ? '' : note.zeros],
-    ['Сделаем эскиз параболы', '', 'Отметим знаки функции и выберем значения x, при которых ' +
-      (problem.op === '>' ? 'график выше оси Ox.' : problem.op === '<' ? 'график ниже оси Ox.' :
-      'график ниже оси Ox или на ней.')]
+    ['Введём функцию', math('y = ' + note.polynomial)],
+    ['Опишем график', `
+      ${math(`a = ${note.a} ${a > 0 ? '> 0' : '< 0'}`)}
+      <p>График — парабола, ветви направлены ${a > 0 ? 'вверх ↑' : 'вниз ↓'}.</p>`],
+    ['Найдём нули функции', `
+      ${math(note.polynomial + ' = 0')}
+      ${note.equivalent ? `<p>Умножим обе части уравнения на −1.</p>${math(note.equivalent)}` : ''}
+      ${math(note.discriminant)}
+      ${note.d < 0 ? `<p>${note.zeros}</p>` : math(note.zeros)}`],
+    ['Сделаем эскиз параболы', `<p>Отметим знаки функции и выберем значения x, при которых ${
+      problem.op === '>' ? 'график выше оси Ox.' : problem.op === '<' ? 'график ниже оси Ox.' :
+      'график ниже оси Ox или на ней.'}</p>`]
   ];
 
   const card = document.createElement('article');
@@ -226,14 +229,10 @@ function example(note,index) {
     <h3 id="title-${index}">Пример ${index+1}. <strong>${problem.label}</strong></h3>
     <div class="working">
       <ol aria-live="polite" id="steps-${index}">
-        ${steps.map(([title,formula,text,extra],i) => `
+        ${steps.map(([title,body],i) => `
           <li ${i ? 'hidden' : ''}>
-            <span class="step-index">Шаг ${i+1}</span>
-            <div><b>${title}</b>
-              ${formula ? `<div class="math">${formula}</div>` : ''}
-              ${text ? `<p>${text}</p>` : ''}
-              ${extra ? `<div class="math">${extra}</div>` : ''}
-            </div>
+            <span class="step-index">${i+1})</span>
+            <div><b>${title}</b>${body}</div>
           </li>`).join('')}
       </ol>
       <div class="drawing${problem.op === '≤' ? '' : ' strict'}" hidden>${sketch(a,note.d,note.labels)}</div>
@@ -241,7 +240,7 @@ function example(note,index) {
     <div class="step-controls">
       <button type="button" class="previous" aria-controls="steps-${index}">Назад</button>
       <span></span>
-      <button type="button" class="advance" aria-controls="steps-${index}">Следующий шаг →</button>
+      <button type="button" class="advance" aria-controls="steps-${index}">Следующий пункт →</button>
     </div>`;
   const form = question(problem,index+2);
   form.setAttribute('aria-labelledby','title-'+index);
@@ -262,18 +261,18 @@ function example(note,index) {
   previous.onclick = () => show(visible-1);
   advance.onclick = () => show(visible+1);
   show(1);
-  return show;
+  return expanded => show(expanded ? steps.length : 1);
 }
 
 const examples = notes.map(example);
 const all = $('#all-steps');
 all.onclick = () => {
   const expanded = !$('#practice li[hidden]');
-  examples.forEach(show => show(expanded ? 1 : 5));
+  examples.forEach(toggle => toggle(!expanded));
   updateToggle();
 };
 function updateToggle() {
-  all.textContent = $('#practice li[hidden]') ? 'Показать все шаги' : 'Свернуть шаги';
+  all.textContent = $('#practice li[hidden]') ? 'Показать все пункты' : 'Свернуть пункты';
 }
 $('#practice').addEventListener('click', event => {
   if (event.target.closest('.step-controls')) updateToggle();

@@ -134,7 +134,7 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .working {display:flex;align-items:center;gap:24px}
 .working ol {flex:1;margin:0;padding:0;list-style:none}
 .working li {display:flex;gap:16px;margin-top:20px;align-items:baseline}
-.step-index {color:var(--blue);font-weight:800;font-size:14px;white-space:nowrap}
+.step-index {color:var(--blue);font-weight:800;white-space:nowrap}
 .working b {font-weight:750}
 .working .math {font-size:clamp(20px,1.7vw,24px);margin-top:4px}
 .working p {margin-top:4px}
@@ -164,7 +164,6 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
   .chart .sketch .axis {stroke-width:2.6}
   .chart .axis-name {display:none}
   .working li {gap:8px}
-  .step-index {font-size:12px}
   .step-controls {gap:8px;justify-content:space-between}
   .step-controls button {font-size:13px;padding:8px}
   .step-controls span {font-size:12px;white-space:nowrap}
