@@ -16,29 +16,50 @@ p,h1,h2,h3 {margin:0}
   display:grid; gap:clamp(12px,1.3vw,20px); width:45%; padding:28px 0;
 }
 .shortcuts a {
-  --accent:157,123,255;
+  --light:#ebd6ff; --accent:#bc81ff; --glow:#923aff; --deep:#5021d6;
   display:flex; align-items:center; gap:clamp(14px,1.6vw,24px);
   padding:clamp(16px,1.75vw,26px) clamp(18px,2vw,30px);
   color:white; font-size:clamp(22px,2.4vw,34px); font-weight:750;
   line-height:1.2; letter-spacing:-.04em;
-  border:1px solid rgba(var(--accent),.4); border-radius:24px;
-  background:linear-gradient(110deg,rgba(var(--accent),.19),rgba(var(--accent),.04)),#101124;
-  transition:transform .2s,border-color .2s,box-shadow .2s;
+  border:1px solid transparent; border-radius:24px;
+  background:
+    radial-gradient(ellipse 42% 100% at 13% 108%,color-mix(in srgb,var(--glow) 55%,transparent),transparent),
+    radial-gradient(ellipse 35% 140% at 102% 0%,color-mix(in srgb,var(--deep) 56%,transparent),transparent),
+    linear-gradient(115deg,color-mix(in srgb,var(--deep) 52%,#111027),#141128 61%,#101021) padding-box,
+    linear-gradient(125deg,var(--light),var(--glow) 23%,#ffffff26 55%,var(--accent) 94%,var(--light)) border-box;
+  box-shadow:inset 0 1px 5px #ffffff18,0 5px 24px color-mix(in srgb,var(--glow) 16%,transparent);
+  transition:transform .2s,box-shadow .2s;
 }
-.shortcuts a:nth-child(2) {--accent:255,122,168}
-.shortcuts a:nth-child(3) {--accent:77,214,254}
+.shortcuts a:nth-child(2) {
+  --light:#fff3b8; --accent:#ffda64; --glow:#ffab18; --deep:#f35a1b;
+}
+.shortcuts a:nth-child(3) {
+  --light:#cdffff; --accent:#52edff; --glow:#00baff; --deep:#1457ec;
+}
 .shortcuts span {
   display:grid; place-items:center; width:1.9em; aspect-ratio:1; border-radius:30%;
-  color:rgb(var(--accent)); background:rgba(var(--accent),.14);
+  flex:none; color:var(--light); border:1px solid transparent;
+  background:
+    linear-gradient(150deg,#ffffff63,transparent 42%,#10052a52 77%,#ffffff40) padding-box,
+    linear-gradient(135deg,var(--accent),var(--glow) 28%,var(--deep) 72%) padding-box,
+    linear-gradient(140deg,white,var(--accent) 29%,var(--deep) 58%,var(--light)) border-box;
+  box-shadow:0 0 20px color-mix(in srgb,var(--glow) 55%,transparent),inset 0 1px 4px #ffffff66;
 }
-.shortcuts span svg {width:1em; height:1em; stroke-width:1.65}
+.shortcuts span svg {width:1.06em; height:1.06em; stroke-width:1.85; filter:drop-shadow(0 1px 2px #16062573)}
 .shortcuts a > svg {
-  margin-left:auto; color:rgb(var(--accent)); width:.94em; height:.94em; transition:transform .2s;
+  margin-left:auto; color:var(--accent); width:.94em; height:.94em; transition:transform .2s;
+  filter:drop-shadow(0 0 6px var(--glow));
 }
 .shortcuts a:is(:hover,:focus-visible) {
-  border-color:rgb(var(--accent)); transform:translateY(-2px); box-shadow:0 6px 26px rgba(var(--accent),.14);
+  transform:translateY(-2px);
+  box-shadow:inset 0 0 16px color-mix(in srgb,var(--glow) 28%,transparent),
+    0 6px 26px color-mix(in srgb,var(--glow) 30%,transparent);
 }
+.shortcuts a:focus-visible {outline:2px solid var(--light); outline-offset:3px}
 .shortcuts a:is(:hover,:focus-visible) > svg {transform:translateX(4px)}
+@media(prefers-reduced-motion:reduce) {
+  .shortcuts a:is(:hover,:focus-visible),.shortcuts a:is(:hover,:focus-visible) > svg {transition:none;transform:none}
+}
 .intro {position:relative;display:flex;align-items:center;min-height:clamp(460px,40vw,550px);isolation:isolate}
 .delta {
   position:absolute; width:52%; height:auto; top:52%; right:-1%; transform:translateY(-50%);
