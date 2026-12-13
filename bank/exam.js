@@ -84,7 +84,6 @@ function catalog() {
   document.title = 'Задания ОГЭ по математике — Аксиома';
   main.innerHTML = `
     <div class="hub-intro">
-      <p class="eyebrow">Математика · ОГЭ</p>
       <h1 tabindex="-1">Банк заданий</h1>
       <input type="search" aria-label="Поиск по банку" placeholder="Номер или тема задания">
     </div>
