@@ -15,7 +15,6 @@ import groups23 from './tasks23.js';
 import groups22 from './tasks22.js';
 import { byRounds, practiceMenu } from './rounds.js?v=labels1';
 import { diagram } from './diagrams.js';
-import { lessons, challenges } from '../geometry-course/lessons.js';
 
 import { practical, practicalIndex, practicalExercise } from './practical.js?v=axioma';
 
@@ -50,9 +49,7 @@ const sections = [
   { number: 22, title: 'Построение графиков', groups: groups22, tasks: byRounds(groups22) },
   { number: 23, title: 'Вычисления в геометрии', groups: groups23, tasks: byRounds(groups23) },
   { number: 24, title: 'Геометрические доказательства', tasks: [] },
-  { number: 25, title: 'Сложная планиметрия', tasks: [...lessons, ...Object.entries(challenges).map(([id, task]) => ({
-    ...task, method: lessons.find(lesson => lesson.id === id).method
-  }))] }
+  { number: 25, title: 'Сложная планиметрия', tasks: [] }
 ];
 const geometry = { 15: oge15Bank, 16: oge16Bank, 17: oge17Bank };
 for (const section of sections) {
