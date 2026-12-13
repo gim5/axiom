@@ -3,7 +3,7 @@
 function openGeometryBank(number, subject, bank) {
   const root = document.querySelector('#root');
   const figures = new URL('oge' + number + '/figures/', document.baseURI);
-  const title = subject + ' — ОГЭ № ' + number + ' — Пиксель';
+  const title = subject + ' — ОГЭ № ' + number + ' — Аксиома';
   const taskLink = (block, task) => '#' + block.number + '/' + task.number;
   const blockId = block => 'oge' + number + '-block-' + block.number;
 

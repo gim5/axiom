@@ -1,0 +1,38 @@
+// Add a URL when the lesson is ready. Plans without a URL are never links.
+const subjects = [
+  { id: 'geometry', name: 'Геометрия', lessons: [
+    { title: 'Длина окружности и площадь круга', url: 'circle.html', art: 'ring',
+      detail: 'Два урока · Дуги, секторы и вывод формул' },
+    { title: 'Сложная планиметрия', url: 'book25.html', art: 'crystal',
+      detail: 'Курс для 8–9 классов · 16 занятий и справочник' }
+  ] },
+  { id: 'algebra', name: 'Алгебра', lessons: [
+    { title: 'Решение квадратных неравенств' }
+  ] },
+  { id: 'statistics', name: 'Вероятность и статистика', lessons: [] }
+];
+
+function lessonRow({ title, url, art, detail }) {
+  if (!url) return `<div class="planned">${title}<span>В планах</span></div>`;
+  return `<a href="${url}" class="lesson ${art || ''}">
+    ${art ? `<img alt="" src="assets/${art}.webp" width="110" height="110">` : ''}
+    <div><h3>${title}</h3><p>${detail || ''}</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>`;
+}
+
+function showLessons() {
+  const subject = subjects.find(item => '#' + item.id === location.hash);
+  for (const link of document.querySelectorAll('.tabs a')) {
+    if (link.hash === '#' + (subject?.id || 'all')) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  document.querySelector('#list').innerHTML = (subject ? [subject] : subjects).map(item =>
+    `<section><h2>${item.name}</h2>
+      ${item.lessons.map(lessonRow).join('') || '<p>Здесь появятся первые уроки по этому предмету.</p>'}
+    </section>`
+  ).join('');
+}
+
+addEventListener('hashchange', showLessons);
+showLessons();

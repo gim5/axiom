@@ -328,7 +328,7 @@ function render(focus = false) {
   else lessonPage(section, item);
 
   const heading = content.querySelector('h1');
-  document.title = heading.textContent + ' — Пиксель';
+  document.title = heading.textContent + ' — Аксиома';
   if (focus) {
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
