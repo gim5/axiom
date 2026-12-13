@@ -221,6 +221,15 @@ output:not(:empty) { display: block; margin-top: 8px; }
   .task-statement math[display="block"] { font-size: 15px; }
 }
 
+.graph-definition {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  white-space: nowrap;
+  font: clamp(17px, 4vw, 23px)/1.65 var(--serif);
+}
+.graph-definition .algebra-expression { margin-inline: 0; }
 .algebra-expression {
   width: fit-content;
   max-width: 100%;

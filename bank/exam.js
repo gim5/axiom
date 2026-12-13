@@ -11,6 +11,7 @@ import tasks18 from './tasks18.js';
 import tasks20 from './tasks20.js';
 import { prototypes } from './prototypes.js?v=labels1';
 import groups21 from './tasks21.js?v=labels1';
+import groups22 from './tasks22.js';
 import { byRounds, practiceMenu } from './rounds.js?v=labels1';
 import { diagram } from './diagrams.js';
 import { lessons, challenges } from '../geometry-course/lessons.js';
@@ -45,7 +46,7 @@ const sections = [
   { number: 19, title: 'Геометрические утверждения', tasks: oge19Bank },
   { number: 20, title: 'Выражения, уравнения, неравенства и системы', tasks: tasks20 },
   { number: 21, title: 'Текстовые задачи', groups: groups21, tasks: byRounds(groups21) },
-  { number: 22, title: 'Построение графиков', tasks: [] },
+  { number: 22, title: 'Построение графиков', groups: groups22, tasks: byRounds(groups22) },
   { number: 23, title: 'Вычисления в геометрии', tasks: [] },
   { number: 24, title: 'Геометрические доказательства', tasks: [] },
   { number: 25, title: 'Сложная планиметрия', tasks: [...lessons, ...Object.entries(challenges).map(([id, task]) => ({
@@ -176,11 +177,16 @@ function algebraTask(number, task) {
   const check = task.solution
     ? `<details class="self-check"><summary>Показать ответ</summary><p>${formatMath(task.solution)}</p></details>`
     : answerForm(number, task);
+  if (number === 22) {
+    return `<p>Постройте график функции</p>
+      <div class="graph-definition">y = ${formula}</div>
+      <p>${formatMath(task.question)}</p>${check}`;
+  }
   return `<p>${formatMath(task.text)}</p>${formula}${figure}${options}${check}`;
 }
 
 function problem(number, task) {
-  if (number === 13 || number === 20) return algebraTask(number, task);
+  if (number === 13 || number === 20 || number === 22) return algebraTask(number, task);
   if (task.html) {
     const options = task.options ? `<div class="task-options">${task.options.map((option, i) =>
       `<div><b>${i + 1})</b><span>${option}</span></div>`).join('')}</div>` : '';
