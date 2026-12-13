@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070818">
+  <title>Решение квадратных неравенств — Аксиома</title>
+  <script type="module" src="quadratic/lesson.js"></script>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="site-nav.css?v=axioma">
+  <link rel="stylesheet" href="quadratic/lesson.css">
+</head>
+<body class="algebra">
+  <header>
+    <div class="bar">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
+      <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк заданий</a><a href="index.html#practice">Практика</a><a href="lessons.html" aria-current="page">Уроки</a></nav>
+      <a class="random" href="bank.html#/random"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>Случайная задача</a>
+    </div>
+  </header>
+  <main>
+    <a class="back" href="lessons.html#algebra">← Уроки алгебры</a>
+    <h1>Решение квадратных неравенств</h1>
+    <div class="toolbar">
+      <nav aria-label="Этапы урока">
+        <a href="#graph">График</a>
+        <a href="#parabola">Парабола</a>
+        <a href="#solve">Практика</a>
+      </nav>
+      <div class="score"><progress max="6" value="0" aria-label="Решено заданий"></progress>
+        <span id="count" aria-live="polite">Решено 0 из 6</span>
+      </div>
+    </div>
+    <noscript>Для графиков и проверки ответов включи JavaScript.</noscript>
+
+    <section id="graph">
+      <h2>Как определить знак функции?</h2>
+      <p>Выше оси <i>Ox</i> функция положительна, ниже оси отрицательна. В точках пересечения с осью значение функции равно нулю.</p>
+      <div class="pair">
+        <figure class="panel">
+          <div id="curve"></div>
+          <div class="readout"><label for="probe">Проверь точку</label><output for="probe" id="reading"></output></div>
+          <input type="range" min="-6" max="2" step="0.1" value="-3.5" id="probe">
+          <figcaption>Передвигай ползунок и следи за точкой на графике. В ответ запиши все подходящие значения <i>x</i>.</figcaption>
+        </figure>
+        <div id="warmup" class="questions"></div>
+      </div>
+      <details class="help">
+        <summary>Как записать ответ</summary>
+        <p>Разделяй границы точкой с запятой. Круглая скобка исключает границу, квадратная включает её. У бесконечности всегда ставь круглую скобку.</p>
+        <p>Объединяй промежутки знаком ∪ или буквой U. Можно записать неравенство с переменной x, а несколько условий разделить словом «или».</p>
+        <p>Одиночную точку запиши числом, обыкновенную дробь через /, десятичную через запятую или точку. Знак ℝ обозначает все действительные числа, ∅ означает, что решений нет.</p>
+      </details>
+    </section>
+
+    <section id="parabola">
+      <h2>Как устроена парабола</h2>
+      <p>Квадратное неравенство можно записать так, чтобы слева стояло выражение <span class="math">ax² + bx + c</span>, а справа — ноль. Между ними ставят знак &lt;, &gt;, ≤ или ≥. Здесь <i>x</i> — переменная, <i>a</i>, <i>b</i> и <i>c</i> — числа, причём <i>a ≠ 0</i>.</p>
+      <div class="panel lab">
+        <div>
+          <h3>Выбери вид графика</h3>
+          <p>График функции <span class="math">y = ax² + bx + c</span> — парабола. Знак коэффициента <i>a</i> задаёт направление ветвей. Дискриминант <span class="math">D = b² − 4ac</span> определяет число нулей функции.</p>
+          <fieldset id="direction"><legend>Направление ветвей</legend>
+            <label><input type="radio" name="a" value="1" checked><span>a &gt; 0 ↑</span></label>
+            <label><input type="radio" name="a" value="-1"><span>a &lt; 0 ↓</span></label>
+          </fieldset>
+          <fieldset id="discriminant"><legend>Дискриминант</legend>
+            <label><input type="radio" name="d" value="1" checked><span>D &gt; 0</span></label>
+            <label><input type="radio" name="d" value="0"><span>D = 0</span></label>
+            <label><input type="radio" name="d" value="-1"><span>D &lt; 0</span></label>
+          </fieldset>
+        </div>
+        <figure>
+          <div id="model"></div>
+          <figcaption id="explain" aria-live="polite"></figcaption>
+        </figure>
+      </div>
+      <div class="method">
+        <h3>Как решить неравенство по графику</h3>
+        <ol>
+          <li>Перенеси всё в левую часть. Замени знак неравенства на равенство и вычисли дискриминант.</li>
+          <li>Если <i>D &gt; 0</i>, найди два корня по формуле <span class="math">x₁,₂ = (−b ± √D) / (2a)</span>. При <i>D = 0</i> получится один корень <span class="math">x₀ = −b / (2a)</span>. При <i>D &lt; 0</i> действительных корней нет.</li>
+          <li>Отметь корни на оси <i>Ox</i> и набросай параболу с учётом знака <i>a</i>. Для &gt; и ≥ выбери участки выше оси, для &lt; и ≤ ниже оси.</li>
+          <li>При знаках ≤ и ≥ добавь точки на оси. Проверь, не состоит ли всё решение из одной точки.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="solve">
+      <h2>Реши самостоятельно</h2>
+      <p>Сделай эскиз каждой параболы в тетради. Введи множество решений и проверь себя.</p>
+      <div id="practice"></div>
+      <div id="finished" hidden role="status">Все шесть заданий решены верно!</div>
+    </section>
+    <footer><a class="back" href="lessons.html#algebra">← Уроки алгебры</a><a href="#top">Наверх ↑</a></footer>
+  </main>
+</body>
+</html>

@@ -7,7 +7,8 @@ const subjects = [
       detail: '16 занятий и справочник для 8–9 классов' }
   ] },
   { id: 'algebra', name: 'Алгебра', lessons: [
-    { title: 'Решение квадратных неравенств' }
+    { title: 'Решение квадратных неравенств', url: 'quadratic-inequalities.html', art: 'wave',
+      detail: 'Графический способ решения и шесть заданий для самопроверки' }
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [] }
 ];

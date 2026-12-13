@@ -1,0 +1,100 @@
+* {box-sizing:border-box}
+h1,h2,h3,p,figure,fieldset,ol {margin:0}
+main {width:min(1120px,91%);margin:38px auto 0}
+a {color:var(--blue);text-decoration:none;font-weight:700}
+main a:hover {text-decoration:underline}
+body.algebra main h1 {margin:16px 0 24px;font-size:clamp(29px,4.2vw,50px)}
+.toolbar,.score,.toolbar nav,.readout,.entry,footer,.exercise label {display:flex;align-items:center}
+.toolbar,.readout,footer {justify-content:space-between;gap:14px}
+.toolbar {flex-wrap:wrap;border-bottom:1px solid #d5d8e9;padding-bottom:22px}
+.toolbar nav {gap:8px}
+.toolbar nav a {padding:10px 18px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:15px}
+.toolbar nav a:hover {background:#eeeaff;text-decoration:none}
+.score {gap:12px;color:var(--muted);font-size:14px;font-weight:700}
+progress {accent-color:var(--blue);width:116px;height:12px}
+section {margin-top:42px;scroll-margin-top:20px}
+section > p,.lab p {margin:10px 0 22px;max-width:85ch;color:var(--muted)}
+main :is(h1,h2,h3) {text-wrap:balance}
+.pair,.questions,.lab,#practice {display:grid;gap:18px}
+.pair,.lab,#practice {grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel,.method,.help {border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2vw,28px);background:white;box-shadow:0 6px 26px #38317608}
+.pair figure {display:flex;flex-direction:column;justify-content:center;gap:14px}
+figure svg {display:block;width:100%;height:auto;background:#f6f7ff;border-radius:16px}
+figure text {font:600 17px var(--sans);text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:#f6f7ff;stroke-width:4px}
+.axis,.curve {stroke:#5f6581;stroke-width:1.75;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.curve {stroke:var(--blue);stroke-width:4}
+.zero {fill:var(--blue);stroke:white;stroke-width:1.5}
+#point {fill:#d82d79;stroke:white;stroke-width:3}
+#guide {stroke:#d82d79;stroke-width:2;stroke-dasharray:5 4}
+.readout {font-weight:750}
+output {color:#b41a60;font-weight:800}
+#probe {margin:0 5%;width:90%;accent-color:#c22069;cursor:pointer;height:28px}
+figcaption {font-size:15px;color:var(--muted)}
+button,input {font:inherit;min-width:0}
+button {border:1px solid transparent;color:var(--blue);cursor:pointer;font-weight:750}
+button:hover {filter:brightness(.95)}
+.exercise label {gap:14px}
+.number {background:#eeeaff;color:var(--blue);font-weight:800;display:grid;place-items:center;min-width:32px;height:32px;border-radius:10px}
+.expression,.math,fieldset span {font-family:Cambria,Georgia,serif;color:#19183c}
+.expression {font-size:clamp(23px,2.1vw,30px);line-height:1.3}
+.math {font-size:1.16em}
+.entry {gap:10px;margin:18px 0 10px}
+.entry input {flex:1;border:1px solid #bcc0d8;padding:12px 14px;font-size:17px;width:100%;color:var(--ink)}
+.entry button {padding:12px 18px;min-height:50px}
+.symbols {display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+body main .symbols button {background:#f1f1fc;font:600 18px/1.1 Cambria,Georgia,serif;height:38px;padding:0;border-radius:9px;color:#433d84}
+.symbols button:hover {background:#dedafb}
+.message {color:#ab2e30;font-size:14px;font-weight:700}
+.message:not(:empty) {margin-top:12px}
+[data-state=correct] .message {color:#067154}
+[data-state=correct] .number {background:#d6faed;color:#067154}
+[data-state=correct] .entry input {border-color:#149474}
+.help {padding:16px 22px;border-radius:16px;margin-top:16px}
+summary {color:var(--blue);font-weight:750;cursor:pointer}
+.help p {margin-top:10px}
+.lab {align-items:center;gap:clamp(20px,4vw,48px)}
+fieldset {border:0;display:flex;gap:8px;padding:0}
+fieldset + fieldset {margin-top:22px}
+legend {font-size:14px;font-weight:750;padding:0;margin-bottom:8px}
+fieldset label {flex:1;cursor:pointer;position:relative}
+fieldset input {position:absolute;opacity:0}
+fieldset span {border:1px solid var(--line);display:block;text-align:center;padding:11px 0;border-radius:13px;font-size:20px;background:#f6f7ff}
+fieldset input:checked + span {background:var(--blue);color:white;border-color:var(--blue)}
+fieldset input:focus-visible + span {outline:3px solid #649cff;outline-offset:3px}
+.signs text {font-size:26px;fill:var(--blue)}
+#explain {margin-top:14px;min-height:4.7em}
+.method {background:#ecebfc;box-shadow:none;margin-top:18px}
+ol {padding:0 0 0 1.4em}
+li {padding-left:6px;margin-top:12px}
+li::marker {font-weight:800;color:var(--blue)}
+#finished {margin-top:20px;border-radius:18px;background:#daf7ed;color:#04684d;padding:18px;text-align:center;font-weight:800}
+footer {padding:32px 0;margin-top:40px;border-top:1px solid var(--line)}
+@media(max-width:1050px) {
+  .symbols {grid-template-columns:repeat(6,1fr);gap:6px}
+  body main .symbols button {height:42px}
+  .pair {align-items:start}
+}
+@media(max-width:850px) {
+  .pair,.lab,#practice {grid-template-columns:1fr}
+  figure svg {max-width:510px;margin:auto}
+  main {max-width:670px}
+  #explain {min-height:0}
+}
+@media(max-width:560px) {
+  main {margin-top:22px}
+  .toolbar nav,.score {width:100%}
+  .toolbar nav a {flex:1;padding:10px 0;text-align:center;font-size:14px}
+  progress {flex:1}
+  section {margin-top:28px}
+  .panel,.method,.help {padding:16px;border-radius:18px}
+  .exercise {display:grid;grid-template-columns:minmax(0,1fr)}
+  .entry {display:contents}
+  .entry input {margin:14px 0 10px}
+  .entry button {grid-row:4;margin-top:12px}
+  .readout {font-size:14px}
+  .symbols {gap:5px}
+  .expression {font-size:22px}
+  .exercise label {gap:10px}
+  .number {min-width:28px;height:28px}
+  .math {font-size:1.1em}
+}
