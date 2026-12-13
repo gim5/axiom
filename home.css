@@ -88,20 +88,17 @@ body.night h2 {font-size:clamp(32px,3.2vw,44px);letter-spacing:-.05em}
 .activity p {font-size:15px; max-width:64%; color:#d5d4e6; line-height:1.55; margin-bottom:22px}
 .open {display:grid;place-items:center; margin-top:auto; width:43px; height:43px; background:#ffffff0b; border:1px solid #ffffff45; border-radius:50%}
 .open svg {transform:rotate(-40deg)}
-.activity img {position:absolute;width:47%;height:auto;bottom:-6%;right:-3%;mix-blend-mode:screen;z-index:-1;transition:transform .4s}
-.activity:hover img {transform:translate(-5%,-5%) rotate(5deg)}
+.activity > img {position:absolute;width:47%;height:auto;bottom:-6%;right:-3%;mix-blend-mode:screen;z-index:-1;transition:transform .4s}
+.activity:hover > img {transform:translate(-5%,-5%) rotate(5deg)}
 .activity:hover .open {color:#121127;background:white}
 .subjects {margin:62px 0 86px}
 .section-top,footer {display:flex;justify-content:space-between;align-items:center}
-.section-top a,.subjects-grid a {display:flex;align-items:center;gap:10px; font-weight:700}
+.section-top a {display:flex;align-items:center;gap:10px; font-weight:700}
 .section-top a {color:#c3b4ff}
-.subjects-grid a,.lesson,.planned {padding:22px; background:#ffffff06;border-radius:20px;border:1px solid #ffffff21}
-.subjects-grid a span {font-size:23px;color:#c5a5ff;margin-right:6px}
-.subjects-grid a:nth-child(2) span {color:#66e8f4}
-.subjects-grid a:last-child span {color:#ff95bd}
-.subjects-grid svg,.lesson span {margin-left:auto}
-.activity,.lesson,.subjects-grid a {transition:transform .25s,border-color .25s}
-:is(.activity,.subjects-grid a,.lesson):hover {transform:translateY(-4px);border-color:#ffffff75}
+.lesson,.planned {padding:22px; background:#ffffff06;border-radius:20px;border:1px solid #ffffff21}
+.lesson span {margin-left:auto}
+.activity,.lesson {transition:transform .25s,border-color .25s}
+:is(.activity,.lesson):hover {transform:translateY(-4px);border-color:#ffffff75}
 footer {padding:28px 0;border-top:1px solid #ffffff20;font-size:14px;color:#c1c1d5}
 footer a.brand {font-size:21px}
 .library {min-height:75vh;padding:32px 0 86px}
@@ -125,8 +122,7 @@ footer a.brand {font-size:21px}
   .activity {padding:18px;min-height:292px}
   .activity h3 {font-size:20px}
   .activity p {max-width:85%;font-size:14px}
-  .activity img {width:54%}
-  .subjects-grid a {font-size:14px;padding:16px}
+  .activity > img {width:54%}
 }
 @media(max-width:800px) {
   .intro {min-height:365px}
@@ -135,7 +131,7 @@ footer a.brand {font-size:21px}
   body.night h1 {font-size:7vw}
   .activities,.subjects-grid {grid-template-columns:1fr}
   .activity {padding:24px;min-height:238px}
-  .activity img {width:min(43%,245px);bottom:-6%;right:-2%}
+  .activity > img {width:min(43%,245px);bottom:-6%;right:-2%}
   .activity h3 {font-size:24px;margin:14px 0 9px}
   .activity p {max-width:63%;margin-bottom:14px}
 }
@@ -159,4 +155,49 @@ footer a.brand {font-size:21px}
 }
 @media(max-width:360px) {
   .activity h3 {font-size:20px}
+}
+
+/* Compact subject cards share the practice card surface and arrow. */
+.subject {min-height:clamp(182px,15vw,218px)}
+.subject h3 {margin:0 0 18px; min-height:0; font-size:clamp(20px,2vw,29px)}
+.symbol {
+  position:absolute; width:44%; max-width:178px; aspect-ratio:1; right:0; bottom:0;
+  mix-blend-mode:screen; pointer-events:none; transition:transform .4s;
+}
+.symbol img {width:100%;display:block}
+.subject:is(:hover,:focus-visible) .symbol {transform:translate(-5%,-4%) rotate(5deg)}
+.ring .symbol {width:36%;max-width:145px;right:4%;bottom:4%}
+.ring .symbol img {width:44%;position:absolute;transform:rotate(25deg)}
+.ring .symbol img:first-child {left:0;top:6%}
+.ring .symbol img:last-child {right:0;bottom:6%}
+.ring .symbol::before,.square .symbol::before,.square .symbol::after {
+  content:"";position:absolute;left:44%;top:1%;width:12%;height:98%;border-radius:100px;
+  transform:rotate(36deg);background:linear-gradient(90deg,#ff9a54,#dd1064 16%,#ff49bb 36%,#fff5ff 48%,#fc51ac 59%,#980542 88%,#ff9b50);
+  box-shadow:inset 0 3px 4px white,inset 0 -4px 5px #ffae57,0 0 10px #ff308075;
+}
+.square .symbol {width:38%;right:4%;bottom:4%;max-width:154px}
+.square .symbol::before,.square .symbol::after {
+  width:16%;height:85%;top:14%;left:33%;
+  background:linear-gradient(90deg,#98aaff,#5525b2 13%,#a65afa 34%,#ffddff 48%,#c47afa 58%,#5712ba 86%,#ffbafa);
+  box-shadow:inset 0 3px 4px white,inset 0 -4px 5px #faafff,0 0 12px #912affaa;
+}
+.square .symbol::after {transform:rotate(-36deg)}
+.power::after {
+  content:"2";position:absolute;right:2%;top:0;font:800 clamp(38px,4vw,60px)/1 var(--sans);
+  background:linear-gradient(140deg,#ce8eff 22%,white 37%,#aa55ff 53%,#712fea 68%,#ffbeff 80%);
+  background-clip:text;color:transparent;-webkit-text-stroke:1px #e1baff;
+  filter:drop-shadow(0 0 6px #8034ff);
+}
+@media(max-width:800px) {
+  .subject {padding:20px;min-height:156px}
+  .subject h3 {font-size:22px}
+  .subject .symbol {width:min(40%,146px);right:1%;bottom:0}
+  .subject:is(.square,.ring) .symbol {width:min(34%,120px);right:4%;bottom:9%}
+}
+@media(max-width:360px) {
+  .subject h3 {font-size:19px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .subject,.subject .symbol {transition:none}
+  .subject:hover,.subject:is(:hover,:focus-visible) .symbol {transform:none}
 }
