@@ -145,6 +145,36 @@ $('#cases').innerHTML = [1,-1].map(a => `
     ${[1,0,-1].map(d => `<td>${sketch(a,d)}</td>`).join('')}
   </tr>`).join('');
 
+function setupTable() {
+  const cells = [...document.querySelectorAll('#cases td')];
+  const next = $('#case-next');
+  const back = $('#case-back');
+  const reset = $('#case-reset');
+  let shown = 0;
+  function reveal(count) {
+    shown = count;
+    cells.forEach((cell, index) => {
+      cell.classList.toggle('revealed', index < shown);
+      cell.classList.toggle('upcoming', index === shown);
+    });
+    const target = cells[shown];
+    let status = 'Открыто ' + shown + ' из ' + cells.length;
+    if (target) {
+      const row = target.parentElement.cells[0].textContent;
+      const column = target.closest('table').tHead.rows[0].cells[target.cellIndex].textContent;
+      status += '. Далее ' + row + ', ' + column;
+    }
+    $('#case-count').textContent = status;
+    back.disabled = reset.disabled = shown === 0;
+    next.disabled = shown === cells.length;
+  }
+  next.onclick = () => reveal(shown + 1);
+  back.onclick = () => reveal(shown - 1);
+  reset.onclick = () => reveal(0);
+  reveal(0);
+}
+setupTable();
+
 function frac(top,bottom) {
   return `<math><mfrac><mrow><mtext>${top}</mtext></mrow><mrow><mtext>${bottom}</mtext></mrow></mfrac></math>`;
 }
