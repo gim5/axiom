@@ -1,5 +1,5 @@
 * {box-sizing:border-box}
-h1,h2,h3,p,figure,fieldset,ol {margin:0}
+h1,h2,h3,p,figure {margin:0}
 main {width:min(1120px,91%);margin:38px auto 0}
 a {color:var(--blue);text-decoration:none;font-weight:700}
 main a:hover {text-decoration:underline}
@@ -13,11 +13,11 @@ body.algebra main h1 {margin:16px 0 24px;font-size:clamp(29px,4.2vw,50px)}
 .score {gap:12px;color:var(--muted);font-size:14px;font-weight:700}
 progress {accent-color:var(--blue);width:116px;height:12px}
 section {margin-top:42px;scroll-margin-top:20px}
-section > p,.lab p {margin:10px 0 22px;max-width:85ch;color:var(--muted)}
+section > p {margin:10px 0 22px;max-width:85ch;color:var(--muted)}
 main :is(h1,h2,h3) {text-wrap:balance}
-.pair,.questions,.lab,#practice {display:grid;gap:18px}
-.pair,.lab,#practice {grid-template-columns:repeat(2,minmax(0,1fr))}
-.panel,.method,.help {border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2vw,28px);background:white;box-shadow:0 6px 26px #38317608}
+.pair,.questions {display:grid;gap:18px}
+.pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel {border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2vw,28px);background:white;box-shadow:0 6px 26px #38317608}
 .pair figure {display:flex;flex-direction:column;justify-content:center;gap:14px}
 figure svg {display:block;width:100%;height:auto;background:#f6f7ff;border-radius:16px}
 figure text {font:600 17px var(--sans);text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:#f6f7ff;stroke-width:4px}
@@ -35,7 +35,7 @@ button {border:1px solid transparent;color:var(--blue);cursor:pointer;font-weigh
 button:hover {filter:brightness(.95)}
 .exercise label {gap:14px}
 .number {background:#eeeaff;color:var(--blue);font-weight:800;display:grid;place-items:center;min-width:32px;height:32px;border-radius:10px}
-.expression,.math,fieldset span {font-family:Cambria,Georgia,serif;color:#19183c}
+.expression,.math {font-family:Cambria,Georgia,serif;color:#19183c}
 .expression {font-size:clamp(23px,2.1vw,30px);line-height:1.3}
 .math {font-size:1.16em}
 .entry {gap:10px;margin:18px 0 10px}
@@ -49,24 +49,6 @@ body main .symbols button {background:#f1f1fc;font:600 18px/1.1 Cambria,Georgia,
 [data-state=correct] .message {color:#067154}
 [data-state=correct] .number {background:#d6faed;color:#067154}
 [data-state=correct] .entry input {border-color:#149474}
-.help {padding:16px 22px;border-radius:16px;margin-top:16px}
-summary {color:var(--blue);font-weight:750;cursor:pointer}
-.help p {margin-top:10px}
-.lab {align-items:center;gap:clamp(20px,4vw,48px)}
-fieldset {border:0;display:flex;gap:8px;padding:0}
-fieldset + fieldset {margin-top:22px}
-legend {font-size:14px;font-weight:750;padding:0;margin-bottom:8px}
-fieldset label {flex:1;cursor:pointer;position:relative}
-fieldset input {position:absolute;opacity:0}
-fieldset span {border:1px solid var(--line);display:block;text-align:center;padding:11px 0;border-radius:13px;font-size:20px;background:#f6f7ff}
-fieldset input:checked + span {background:var(--blue);color:white;border-color:var(--blue)}
-fieldset input:focus-visible + span {outline:3px solid #649cff;outline-offset:3px}
-.signs text {font-size:26px;fill:var(--blue)}
-#explain {margin-top:14px;min-height:4.7em}
-.method {background:#ecebfc;box-shadow:none;margin-top:18px}
-ol {padding:0 0 0 1.4em}
-li {padding-left:6px;margin-top:12px}
-li::marker {font-weight:800;color:var(--blue)}
 #finished {margin-top:20px;border-radius:18px;background:#daf7ed;color:#04684d;padding:18px;text-align:center;font-weight:800}
 footer {padding:32px 0;margin-top:40px;border-top:1px solid var(--line)}
 @media(max-width:1050px) {
@@ -75,10 +57,9 @@ footer {padding:32px 0;margin-top:40px;border-top:1px solid var(--line)}
   .pair {align-items:start}
 }
 @media(max-width:850px) {
-  .pair,.lab,#practice {grid-template-columns:1fr}
+  .pair {grid-template-columns:1fr}
   figure svg {max-width:510px;margin:auto}
   main {max-width:670px}
-  #explain {min-height:0}
 }
 @media(max-width:560px) {
   main {margin-top:22px}
@@ -86,7 +67,7 @@ footer {padding:32px 0;margin-top:40px;border-top:1px solid var(--line)}
   .toolbar nav a {flex:1;padding:10px 0;text-align:center;font-size:14px}
   progress {flex:1}
   section {margin-top:28px}
-  .panel,.method,.help {padding:16px;border-radius:18px}
+  .panel {padding:16px;border-radius:18px}
   .exercise {display:grid;grid-template-columns:minmax(0,1fr)}
   .entry {display:contents}
   .entry input {margin:14px 0 10px}
@@ -97,4 +78,90 @@ footer {padding:32px 0;margin-top:40px;border-top:1px solid var(--line)}
   .exercise label {gap:10px}
   .number {min-width:28px;height:28px}
   .math {font-size:1.1em}
+}
+.ends text {fill:var(--blue);font:italic 700 20px Cambria,serif}
+.definition,.chart,#practice {margin-top:18px}
+.definition {font-size:clamp(17px,1.5vw,22px);border-left:5px solid var(--blue);margin-bottom:36px}
+.definition i,.notation,.chart th,.example strong {font-family:Cambria,"Times New Roman",serif}
+.notation {display:flex;flex-wrap:wrap;gap:4px 16px;font-size:clamp(22px,2.4vw,32px);margin:7px 0}
+.notation span:first-child,.condition {color:var(--blue)}
+.condition {white-space:nowrap;border-bottom:2px solid #aa99ff}
+body main .chart {padding:0;overflow:hidden}
+table {border-collapse:collapse;table-layout:fixed;width:100%}
+th,td {padding:6px;border:1px solid #d5d9ee;text-align:center}
+th {background:#eeedff;color:#352588;font-size:clamp(18px,2.5vw,30px);font-weight:600;white-space:nowrap}
+thead th {padding-block:14px;border-top:none}
+tr > :first-child {width:13%;border-left:none}
+tr > :last-child {border-right:none}
+tbody tr:last-child > * {border-bottom:none}
+.sketch {display:block;width:100%;margin:auto;max-width:320px}
+.sketch text {font:600 19px Cambria,serif;fill:var(--ink);text-anchor:middle}
+.sketch .curve {stroke-width:3}
+.sketch .signs text {font-size:25px;fill:var(--blue)}
+.sketch .axis-name {font-style:italic}
+.practice-title,.step-controls {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.practice-title {flex-wrap:wrap}
+.practice-title button,.step-controls button {background:#eeecff;color:#4832ae;min-height:44px;padding:8px 16px}
+.practice-title button {background:white;border-color:#cbc8ee}
+.step-controls button:disabled {background:#f4f4fa;color:#777a94;cursor:default}
+.step-controls {justify-content:start;gap:16px;margin:18px 0 0}
+.step-controls span {font-size:14px;font-weight:700;color:var(--muted)}
+#practice {display:grid;gap:22px}
+.example {min-width:0}
+.example h3 {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;color:var(--blue)}
+.example strong {font-size:clamp(24px,2.6vw,34px);color:var(--ink);letter-spacing:normal}
+.working {display:flex;align-items:center;gap:24px}
+.working ol {flex:1;margin:0;padding:0;list-style:none}
+.working li {display:flex;gap:16px;margin-top:20px;align-items:baseline}
+.step-index {color:var(--blue);font-weight:800;font-size:14px;white-space:nowrap}
+.working b {font-weight:750}
+.working .math {font-size:clamp(20px,1.7vw,24px);margin-top:4px}
+.working p {margin-top:4px}
+.drawing {width:38%;padding:16px;background:#f6f7ff;border-radius:20px}
+.example form {margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;align-items:center}
+.example label {grid-column:1/-1;font-weight:750}
+.example .entry {margin:0}
+.example .message {grid-column:1/-1}
+@media(max-width:1050px) {
+  .example form {grid-template-columns:1fr}
+  .example .symbols {grid-template-columns:repeat(11,1fr)}
+}
+@media(max-width:850px) {
+  .working {flex-direction:column;align-items:stretch}
+  .drawing {width:100%;padding:8px}
+  th,td {padding:2px}
+  .sketch text {font-size:22px}
+  .sketch .signs text {font-size:27px}
+}
+@media(max-width:560px) {
+  .definition {padding:16px}
+  table th {font-size:clamp(13px,3.8vw,20px)}
+  td {padding:7px 0}
+  .chart .sketch text {font-size:30px}
+  .chart .sketch .signs text {font-size:34px}
+  .chart .sketch .curve {stroke-width:4}
+  .chart .sketch .axis {stroke-width:2.6}
+  .chart .axis-name {display:none}
+  .working li {gap:8px}
+  .step-index {font-size:12px}
+  .step-controls {gap:8px;justify-content:space-between}
+  .step-controls button {font-size:13px;padding:8px}
+  .step-controls span {font-size:12px;white-space:nowrap}
+  .example .symbols {grid-template-columns:repeat(6,1fr)}
+  .example form {gap:0}
+}
+@media print {
+  header,.back,.toolbar,footer,.step-controls,.practice-title button,.symbols,.entry button,.message {display:none!important}
+  .working li[hidden] {display:flex!important}
+  .working .drawing[hidden] {display:block!important}
+  .chart,.example,.definition {break-inside:avoid}
+  main {width:100%;margin:0}
+}
+
+.strict .zero {fill:white;stroke:var(--blue);stroke-width:2.5}
+.working math {math-style:normal;font-size:.95em;margin-block:5px}
+.working mtext {font-family:Cambria,"Times New Roman",serif}
+@media(max-width:560px) {
+  .chart .sketch {transform:scaleY(1.16)}
+  .chart td {padding-block:11px}
 }
