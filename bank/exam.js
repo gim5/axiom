@@ -18,7 +18,7 @@ import groups22 from './tasks22.js';
 import { byRounds, practiceMenu } from './rounds.js?v=labels1';
 import { diagram } from './diagrams.js';
 
-import { practical, practicalIndex, practicalExercise } from './practical.js?v=axioma';
+import { practical, practicalIndex, practicalExercise } from './practical.js?v=prism2';
 
 const main = document.querySelector('#main');
 const arrow = '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
@@ -69,6 +69,8 @@ function taskCount(count) {
 function sectionCard(section) {
   const { number, title, tasks } = section;
   const count = section === practical ? tasks.length + ' прототипов' : taskCount(tasks.length);
+  const subject = section === practical ? 'practical' : number === 10 ? 'statistics'
+    : (number >= 15 && number <= 19) || number >= 23 ? 'geometry' : 'algebra';
   const content = `
     <b>${section === practical ? '1–5' : number}</b>
     <span class="exam-label">
@@ -76,16 +78,19 @@ function sectionCard(section) {
       ${tasks.length ? `<small class="exam-count">${count}</small>` : ''}
     </span>`;
   return tasks.length
-    ? `<a class="exam" href="#/oge/${number}">${content}${arrow}</a>`
+    ? `<a class="exam ${subject}" href="#/oge/${number}">${content}${arrow}</a>`
     : `<div class="exam exam-empty">${content}</div>`;
 }
 
 function catalog() {
-  document.title = 'Задания ОГЭ по математике — Аксиома';
+  document.title = 'Банк заданий ОГЭ — Аксиома';
   main.innerHTML = `
     <div class="hub-intro">
-      <h1 tabindex="-1">Банк заданий</h1>
-      <input type="search" aria-label="Поиск по банку" placeholder="Номер или тема задания">
+      <h1 tabindex="-1">Банк заданий ОГЭ</h1>
+      <label class="bank-search">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Поиск по банку" placeholder="Номер или тема задания">
+      </label>
     </div>
     <div class="exam-grid">${available.map(sectionCard).join('')}</div>
     <p id="empty" role="status" hidden>Ничего не найдено. Попробуй другую тему или номер.</p>`;
@@ -240,7 +245,7 @@ function exercise(section, position, similar) {
   document.title = 'ОГЭ № ' + number + ', задача ' + position + ' — Аксиома';
   main.innerHTML = `
     <nav class="crumb" aria-label="Навигация">
-      <a href="#/oge">ОГЭ</a><span>/</span> Задание № ${number}
+      <a href="#/oge">Банк ОГЭ</a><span>/</span> Задание № ${number}
     </nav>
     <div class="exam-task">
       <div class="exam-task-heading">

@@ -18,7 +18,7 @@ function lessonRow({ title, url, art, detail }) {
   return `<a href="${url}" class="lesson ${art || ''}">
     ${art ? `<img alt="" src="assets/${art}.webp" width="110" height="110">` : ''}
     <div><h3>${title}</h3><p>${detail || ''}</p></div>
-    <span aria-hidden="true">↗</span>
+    <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
   </a>`;
 }
 

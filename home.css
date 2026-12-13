@@ -96,7 +96,7 @@ body.night h2 {font-size:clamp(32px,3.2vw,44px);letter-spacing:-.05em}
 .section-top a {display:flex;align-items:center;gap:10px; font-weight:700}
 .section-top a {color:#c3b4ff}
 .lesson,.planned {padding:22px; background:#ffffff06;border-radius:20px;border:1px solid #ffffff21}
-.lesson span {margin-left:auto}
+.lesson .open {margin:0 0 0 auto;flex:none}
 .activity,.lesson {transition:transform .25s,border-color .25s}
 :is(.activity,.lesson):hover {transform:translateY(-4px);border-color:#ffffff75}
 footer {padding:28px 0;border-top:1px solid #ffffff20;font-size:14px;color:#c1c1d5}
@@ -112,7 +112,7 @@ footer a.brand {font-size:21px}
 .lesson {background:linear-gradient(120deg,rgba(var(--rgb),.15),transparent),#111127}
 .lesson img {mix-blend-mode:screen}
 .lesson p,#list section>p {color:#c3c4db;margin-top:5px}
-.lesson span {font-size:26px}
+.lesson:is(:hover,:focus-visible) .open {background:white;color:#121127}
 .planned {justify-content:space-between;font-size:18px;padding-block:25px}
 .planned span {color:#ffbea2;font-size:14px;white-space:nowrap}
 @media(max-width:1000px) {
@@ -148,6 +148,7 @@ footer a.brand {font-size:21px}
   .tabs {gap:7px; margin:24px 0}
   .tabs a {padding:10px 14px;font-size:14px}
   .lesson,.planned {gap:10px;padding:18px 12px}
+  .lesson .open {width:34px;height:34px}
   .lesson img {width:17%;height:auto}
   .lesson h3,.planned {font-size:17px}
   .lesson p {font-size:13px}

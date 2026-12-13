@@ -276,3 +276,96 @@ output:not(:empty) { display: block; margin-top: 8px; }
 .practice a { padding-block: 8px; font-weight: 600; }
 .practice a:hover { text-decoration: underline; }
 .practice p { width: 100%; margin: 0; overflow-wrap: anywhere; }
+
+/* Match the homepage while keeping diagrams and answer fields on paper. */
+body.bank:has(.site-nav) {
+  background:radial-gradient(ellipse 75% 620px at 85% 0%,#1b1245,transparent),var(--night);
+  color:#fafaff; min-height:100vh;
+}
+body.bank > header:has(.site-nav) {background:transparent}
+.bank main {padding-top:24px}
+.bank .hub-intro {margin:0 0 30px}
+.bank.catalog .hub-intro {display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.bank .hub-intro h1 {margin:0}
+.bank .hub-intro h1 em {color:#ffd29b}
+.bank .hub-intro h1 + p {margin-top:12px;color:#d7d4ed}
+.bank .topic-start .exam-name {margin:0}
+.bank .topic-start .exam-count {grid-column:1/-1}
+.bank .exam-label {hyphens:auto}
+@media(min-width:1151px) and (max-width:1220px) {
+  .bank.catalog main a.exam {padding:14px;gap:10px}
+}
+@media(max-width:360px) {
+  .bank.catalog main a.exam {padding:12px;gap:10px}
+}
+.bank-search {position:relative;width:min(100%,345px)}
+.bank-search svg {position:absolute;width:20px;left:17px;top:50%;transform:translateY(-50%);color:#bfafff}
+.bank.catalog .bank-search input[type=search] {
+  position:static; width:100%;margin:0;padding:14px 16px 14px 48px; color-scheme:dark;
+  border:1px solid #bba8ff55;background:#ffffff09;color:white;border-radius:18px;
+}
+.bank-search input::placeholder {color:#bcb8d2;opacity:1}
+.bank.catalog .exam-grid {gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bank :is(.exam,.topic) {--rgb:161,107,255;--shine:#e7d4ff;--base:#5428c5}
+.bank .geometry {--rgb:39,208,238;--shine:#c0ffff;--base:#1053bd}
+.bank .statistics {--rgb:255,87,161;--shine:#ffd2eb;--base:#b41764}
+.bank :is(.practical,.topic) {--rgb:255,151,60;--shine:#ffefb4;--base:#c74a19}
+.bank main :is(a.exam,.topic) {
+  background:radial-gradient(ellipse at 98% 110%,rgba(var(--rgb),.24),transparent 63%),
+    linear-gradient(115deg,rgba(var(--rgb),.16),transparent 72%),#101126;
+  border:1px solid rgba(var(--rgb),.37);box-shadow:none;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.bank main a.exam {padding:18px;gap:14px;min-height:116px}
+.bank .exam b {
+  width:52px;height:52px;flex:none;color:white;font:800 21px var(--sans);letter-spacing:-.04em;
+  background:linear-gradient(145deg,#ffffff4a,transparent 38%,#10052a48 75%,#ffffff38),
+    linear-gradient(135deg,rgb(var(--rgb)),var(--base) 76%);
+  border:1px solid rgba(var(--rgb),.75);border-radius:16px;
+  box-shadow:inset 0 1px 3px #ffffff94,0 0 18px rgba(var(--rgb),.35);
+  text-shadow:0 1px 3px #12092966;
+}
+.bank .practical b {font-size:18px;padding:0}
+.bank .exam-name {color:white;font-size:clamp(17px,1.43vw,20px);line-height:1.23}
+.bank .exam-count {color:var(--shine);margin-top:7px;font:600 14px var(--sans)}
+.bank :is(.exam,.topic-start) > .icon {
+  width:34px;height:34px;padding:7px;transform:rotate(-40deg);border-radius:50%;
+  color:var(--shine);border:1px solid #ffffff47;background:#ffffff09;
+}
+.bank main :is(a.exam,.topic):is(:hover,:focus-within) {
+  border-color:rgb(var(--rgb));box-shadow:0 4px 22px rgba(var(--rgb),.18);transform:translateY(-2px);
+}
+.bank :is(.exam,.topic-start):is(:hover,:focus-visible) > .icon {background:white;color:var(--night)}
+.bank .topic-start:hover {background:transparent}
+.bank .topic .example-link {border-color:#ffffff21}
+.bank :is(.crumb,.source,.practice p,#empty,.exercise-selector,.topic-links a) {color:#d7d4ed}
+.bank :is(.crumb a,.source a,.example-link,.practice a,.exam-pager a,.eyebrow,.exercise-step,.exercise-index a) {color:#c8b7ff}
+.bank :is(.practice select,.exercise-selector,.exercise-step,.topic-links a,.exercise-index a) {
+  background:#1c1835;border-color:#514870;border-radius:12px;color-scheme:dark;
+}
+.bank .practice select {color:white}
+.bank .exercise-selector summary::marker {color:#ac94ff}
+.bank :is(.exercise-step,.topic-links a,.exercise-index a):is(:hover,[aria-current]) {
+  background:#5942cb;border-color:#9885ff;color:white;
+}
+.bank .exercise-card {color:var(--ink);background:white;color-scheme:light}
+.bank .exercise-card .example-link {color:var(--blue)}
+.bank #empty {padding-block:26px}
+@media(max-width:1150px) {
+  .bank.catalog .exam-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px) {
+  .bank-search {width:100%}
+  .bank .hub-intro {margin-bottom:20px}
+  .bank main a.exam {gap:10px;padding:14px}
+  .bank .exam b {width:44px;height:44px;min-width:44px;font-size:17px;border-radius:13px}
+}
+@media(max-width:730px) {
+  .bank.catalog .exam-grid {grid-template-columns:1fr;gap:12px}
+  .bank main a.exam {min-height:90px}
+  .bank .exam-count {margin-top:4px}
+  .bank .exam-name {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .bank main :is(a.exam,.topic):is(:hover,:focus-within) {transform:none}
+}

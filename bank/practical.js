@@ -24,7 +24,7 @@ function examples({ id, title }) {
 export function practicalIndex(main, arrow, pager) {
   document.title = 'Практические задачи ОГЭ № 1–5 — Аксиома';
   main.innerHTML = `
-    <nav class="crumb" aria-label="Навигация"><a href="#/oge">ОГЭ</a><span>/</span> Задания № 1–5</nav>
+    <nav class="crumb" aria-label="Навигация"><a href="#/oge">Банк ОГЭ</a><span>/</span> Задания № 1–5</nav>
     <div class="hub-intro">
       <p class="eyebrow">Выбор прототипа</p>
       <h1 tabindex="-1">Практические <em>задачи</em></h1>
@@ -98,7 +98,7 @@ export async function practicalExercise(main, topic, position, controls, matches
   document.title = `${title}, блок ${position} (ОГЭ № 1–5) — Аксиома`;
   main.innerHTML = `
     <nav class="crumb" aria-label="Навигация">
-      <a href="#/oge">ОГЭ</a><span>/</span><a href="${base}">Задания № 1–5</a><span>/</span> Блок ${position}
+      <a href="#/oge">Банк ОГЭ</a><span>/</span><a href="${base}">Задания № 1–5</a><span>/</span> Блок ${position}
     </nav>
     <div class="topic-heading"><h1 tabindex="-1">${title}</h1>${examples(topic)}</div>
     <nav class="topic-links" aria-label="Прототипы">
