@@ -13,6 +13,7 @@ import { prototypes } from './prototypes.js?v=labels1';
 import groups21 from './tasks21.js?v=labels1';
 import groups23 from './tasks23.js';
 import groups24 from './tasks24.js';
+import groups25 from './tasks25.js';
 import groups22 from './tasks22.js';
 import { byRounds, practiceMenu } from './rounds.js?v=labels1';
 import { diagram } from './diagrams.js';
@@ -50,7 +51,7 @@ const sections = [
   { number: 22, title: 'Построение графиков', groups: groups22, tasks: byRounds(groups22) },
   { number: 23, title: 'Вычисления в геометрии', groups: groups23, tasks: byRounds(groups23) },
   { number: 24, title: 'Геометрические доказательства', groups: groups24, tasks: byRounds(groups24) },
-  { number: 25, title: 'Сложная планиметрия', tasks: [] }
+  { number: 25, title: 'Сложная планиметрия', groups: groups25, tasks: byRounds(groups25) }
 ];
 const geometry = { 15: oge15Bank, 16: oge16Bank, 17: oge17Bank };
 for (const section of sections) {
@@ -197,7 +198,7 @@ function algebraTask(number, task) {
 }
 
 function problem(number, task) {
-  if (number === 13 || number === 20 || number === 22 || number === 23 || number === 24) return algebraTask(number, task);
+  if (number === 13 || number === 20 || number === 22 || number === 23 || number === 24 || number === 25) return algebraTask(number, task);
   if (task.html) {
     const options = task.options ? `<div class="task-options">${task.options.map((option, i) =>
       `<div><b>${i + 1})</b><span>${option}</span></div>`).join('')}</div>` : '';
