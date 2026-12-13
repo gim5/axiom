@@ -144,3 +144,17 @@ body .shell .bank-intro em {color:#ffac92}
 @media(min-width:981px) and (max-width:1220px) {
   .bar.bank-bar .site-nav {order:4; width:100%; justify-content:center}
 }
+
+.skip-main {position:fixed;left:12px;top:-200px;z-index:1000}
+.skip-main:focus {top:12px}
+.skip-main,.to-bank {
+  display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;
+  background:#513bc0;color:white!important;border-radius:14px;font-weight:700;text-decoration:none;
+}
+.to-bank {margin:20px auto}
+.to-bank:hover {background:#4330a0}
+footer a,.back {display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:370px) {
+  .bar .site-nav {gap:4px}
+  .bar .site-nav a {font-size:12px}
+}

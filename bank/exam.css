@@ -369,3 +369,49 @@ body.bank > header:has(.site-nav) {background:transparent}
 @media(prefers-reduced-motion:reduce) {
   .bank main :is(a.exam,.topic):is(:hover,:focus-within) {transform:none}
 }
+
+.bank [hidden] {display:none!important}
+.tools,.rows {display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
+.rows {flex-direction:column}
+.rows:empty {display:none}
+.bank .tools :is(a,button),.rows > *, .practice input, #url {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  border:1px solid #ffffff42;border-radius:14px;background:#1c1937;color:#f6f4ff;
+  font:600 15px/1.45 var(--sans);padding:10px 16px;box-shadow:none;
+  width:auto;max-width:100%;overflow-wrap:anywhere;cursor:pointer;
+}
+.bank .tools :is(a,button):hover,.rows a:hover,.bank .tools [aria-pressed=true] {
+  background:#372b68;border-color:#b999ff
+}
+.bank .tools #advance,.bank .tools #start {background:#5841cf;color:white}
+.bank .rows > * {display:block;cursor:default;line-height:1.6}
+.bank .rows a {cursor:pointer}
+.bank .practice input,#url {cursor:text;width:100%;font-size:16px}
+.practice input::placeholder {color:#d5cfe9}
+.practice select {min-width:0}
+.bank .exercise-step {width:46px}
+.bank .exercise-index a {min-width:44px;min-height:44px}
+.bank .exercise-index {grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+.bank .practice a,.clue summary {min-height:44px;padding-block:10px;cursor:pointer}
+.bank .figures img {cursor:zoom-in}
+.bank .exercise-content math {font-size:1.16em}
+.bank .format {display:block;color:#545672;margin-top:10px;font-size:14px}
+.bank progress {display:block;width:100%;height:8px;margin-top:8px;accent-color:#ad91ff}
+.bank fieldset label:has(:checked) {background:#ece8ff;border-radius:10px}
+.bank fieldset label {padding-inline:8px}
+.bank.project .exercise-content {font-size:clamp(24px,2.4vw,38px);line-height:1.6}
+.bank.project :is(header,.practice,.exercise-controls,.crumb,.exam-pager,.exam-task-heading) {display:none}
+.bank.project .figures img {max-height:55vh}
+.bank.project .exam-task {max-width:100%}
+@media(max-width:620px) {
+  .tools {gap:8px}
+  .bank .tools :is(a,button) {flex:1 1 auto;padding-inline:12px}
+  .tools #advance {flex-basis:100%}
+}
+.bank .practice details {flex:1 1 190px}
+.bank .practice summary {min-height:44px;cursor:pointer;padding:10px 0;color:#d4cbff}
+.bank .practice details[open] {flex-basis:100%}
+.bank .practice details input {margin-bottom:8px}
+.bank .tools .primary {white-space:normal}
+.bank .sheet button.primary {white-space:normal;height:auto;min-height:44px}
+.bank .rows > div {cursor:default}

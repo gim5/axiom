@@ -1,65 +1,22 @@
-import tasks6 from './tasks6.js';
-import tasks7 from './tasks7.js';
-import tasks8 from './tasks8.js';
-import tasks9 from './tasks9.js';
-import tasks10 from './tasks10.js';
-import oge17Bank from '../oge17/bank.js';
-import tasks12 from './tasks12.js';
-import tasks13 from './tasks13.js';
-import tasks14 from './tasks14.js';
-import tasks18 from './tasks18.js';
-import tasks20 from './tasks20.js';
-import { prototypes } from './prototypes.js?v=labels1';
-import groups21 from './tasks21.js?v=labels1';
-import groups23 from './tasks23.js';
-import groups24 from './tasks24.js';
-import groups25 from './tasks25.js';
-import groups22 from './tasks22.js';
-import { byRounds, practiceMenu } from './rounds.js?v=labels1';
+import catalogData from './catalog.js';
+import { load } from './load.js';
+import { read, save, reset, valid, evaluate, normalize } from './study.js';
+import { practiceMenu } from './rounds.js';
 import { diagram } from './diagrams.js';
 
-import { practical, practicalIndex, practicalExercise } from './practical.js?v=prism2';
+import { practical, practicalIndex, practicalExercise } from './practical.js?v=study1';
 
 const main = document.querySelector('#main');
 const arrow = '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
 
-// Keep the order of the original editions. Only positions in the combined list
-// are used for navigation; the source numbers restart in each block.
-function geometryTasks(blocks) {
-  return blocks.flatMap(block => block.topics.flatMap(topic => topic.tasks));
-}
-
-// An empty task list reserves the number without linking to an empty exercise.
-const sections = [
-  practical,
-  { number: 6, title: 'Числа и вычисления', tasks: tasks6 },
-  { number: 7, title: 'Координатная прямая', tasks: tasks7 },
-  { number: 8, title: 'Значения выражений', tasks: tasks8 },
-  { number: 9, title: 'Уравнения', tasks: tasks9 },
-  { number: 10, title: 'Теория вероятностей', tasks: tasks10 },
-  { number: 11, title: 'Графики функций', tasks: Object.values(graphCollections).flatMap(pack => pack.tasks) },
-  { number: 12, title: 'Расчёты по формулам', tasks: tasks12 },
-  { number: 13, title: 'Неравенства', tasks: tasks13 },
-  { number: 14, title: 'Прогрессии', tasks: tasks14 },
-  { number: 15, title: 'Треугольники', tasks: geometryTasks(oge15Bank) },
-  { number: 16, title: 'Окружность', tasks: geometryTasks(oge16Bank) },
-  { number: 17, title: 'Четырёхугольники', tasks: geometryTasks(oge17Bank) },
-  { number: 18, title: 'Фигуры на клетчатой бумаге', tasks: tasks18 },
-  { number: 19, title: 'Геометрические утверждения', tasks: oge19Bank },
-  { number: 20, title: 'Выражения, уравнения, неравенства и системы', tasks: tasks20 },
-  { number: 21, title: 'Текстовые задачи', groups: groups21, tasks: byRounds(groups21) },
-  { number: 22, title: 'Построение графиков', groups: groups22, tasks: byRounds(groups22) },
-  { number: 23, title: 'Вычисления в геометрии', groups: groups23, tasks: byRounds(groups23) },
-  { number: 24, title: 'Геометрические доказательства', groups: groups24, tasks: byRounds(groups24) },
-  { number: 25, title: 'Сложная планиметрия', groups: groups25, tasks: byRounds(groups25) }
-];
-const geometry = { 15: oge15Bank, 16: oge16Bank, 17: oge17Bank };
-for (const section of sections) {
-  if (section === practical || !section.tasks.length || section.groups) continue;
-  section.groups = prototypes(section.number, section.tasks, geometry[section.number]);
-  section.tasks = byRounds(section.groups);
-}
-const available = sections.filter(section => section.tasks.length);
+const available = [practical, ...catalogData];
+practical.count = practical.tasks.reduce((sum, item) => sum + item.count, 0);
+practical.topics = practical.tasks.map(item => [item.title, item.id + '/1']);
+let data = read();
+let current;
+let generation = 0;
+const entries = () => Object.entries(data.items).filter(([id]) => valid(id));
+const linkTo = id => '#/oge/' + id;
 
 function taskCount(count) {
   const word = new Intl.PluralRules('ru').select(count);
@@ -67,19 +24,21 @@ function taskCount(count) {
 }
 
 function sectionCard(section) {
-  const { number, title, tasks } = section;
-  const count = section === practical ? tasks.length + ' прототипов' : taskCount(tasks.length);
+  const { number, title, count } = section;
+  const items = entries().filter(([key]) => key.startsWith(number + '/'));
+  const solved = items.filter(([,item]) => item.correct).length;
+  const errors = items.filter(([,item]) => item.correct === false).length;
+  const label = number === '1-5' ? count + ' блоков' : taskCount(count);
   const subject = section === practical ? 'practical' : number === 10 ? 'statistics'
     : (number >= 15 && number <= 19) || number >= 23 ? 'geometry' : 'algebra';
   const content = `
     <b>${section === practical ? '1–5' : number}</b>
     <span class="exam-label">
       <span class="exam-name">${title}</span>
-      ${tasks.length ? `<small class="exam-count">${count}</small>` : ''}
+      <small class="exam-count">${solved || errors ? 'Решено ' + solved + ' из ' + count + (errors ? ' / Повторить ' + errors : '') : label}</small>
+      ${solved || errors ? `<progress value="${solved}" max="${count}" aria-label="Решено"></progress>` : ''}
     </span>`;
-  return tasks.length
-    ? `<a class="exam ${subject}" href="#/oge/${number}">${content}${arrow}</a>`
-    : `<div class="exam exam-empty">${content}</div>`;
+  return `<a class="exam ${subject}" href="#/oge/${number}">${content}${arrow}</a>`;
 }
 
 function catalog() {
@@ -92,18 +51,45 @@ function catalog() {
         <input type="search" aria-label="Поиск по банку" placeholder="Номер или тема задания">
       </label>
     </div>
+    <div class="tools">
+      <a href="#/review">Ошибки (${entries().filter(([,v]) => v.correct === false).length})</a>
+      <a href="#/stars">Избранное</a>
+      <a href="#/stats">Прогресс</a>
+      <a href="#/set">Подборка</a>
+      <a href="#/mock">Пробный вариант</a>
+    </div>
     <div class="exam-grid">${available.map(sectionCard).join('')}</div>
+    <div id="results" class="rows"></div>
     <p id="empty" role="status" hidden>Ничего не найдено. Попробуй другую тему или номер.</p>`;
-  main.querySelector('input').oninput = event => {
-    const query = event.target.value.toLowerCase().trim().replace(/^№\s*/, '');
-    const cards = main.querySelectorAll('.exam');
+  const input = main.querySelector('input');
+  input.value = history.state?.search || '';
+  function filter() {
+    const query = normalize(input.value);
+    const aliases = { пифагор:'пифагор', резина:'шин', парабола:'парабол', проценты:'процент', вероятность:'вероятност' };
+    const tokens = query.split(/\s+/).map(word => aliases[word] || word);
+    const matches = text => tokens.every(word => normalize(text).includes(word));
+    const cards = [...main.querySelectorAll('.exam')];
+    const results = [];
     cards.forEach((card, i) => {
-      const {number, title} = available[i];
-      card.hidden = /^\d+$/.test(query)
-        ? !(available[i] === practical ? +query >= 1 && +query <= 5 : number === +query)
-        : !title.toLowerCase().includes(query);
+      const { number, title, topics } = available[i];
+      const numeric = /^\d+$/.test(query);
+      card.hidden = numeric ? !(i ? number === +query : +query >= 1 && +query <= 5) : !matches(title);
+      if (!query || numeric) return;
+      for (const [name,id] of topics) {
+        if (matches(number + ' ' + name)) results.push(
+          `<a href="#/oge/${number}/${id}${i ? '/similar' : ''}">№ ${i ? number : '1–5'} — ${escapeHtml(name)}</a>`);
+      }
     });
-    main.querySelector('#empty').hidden = [...cards].some(card => !card.hidden);
+    main.querySelector('#results').innerHTML = results.join('');
+    main.querySelector('#empty').hidden = results.length || cards.some(card => !card.hidden);
+  }
+  input.oninput = () => {
+    history.replaceState({ search: input.value }, '');
+    filter();
+  };
+  filter();
+  main.onclick = event => {
+    if (event.target.closest('a')) history.replaceState({search: input.value, y: scrollY}, '');
   };
 }
 
@@ -128,7 +114,7 @@ function controls({ number, tasks, groups }, position, label = 'Задача', s
 }
 
 function neighbors(section) {
-  const index = available.indexOf(section);
+  const index = available.findIndex(item => item.number === section.number);
   const previous = available[index - 1];
   const next = available[index + 1];
   return `<nav class="exam-pager" aria-label="Соседние номера ОГЭ">
@@ -146,7 +132,7 @@ function graphTask(task) {
     <div class="exam-graphs">
       ${task.images.map((src, i) => {
         const name = statements ? 'График параболы' : 'График ' + (task.letters === 'graphs' ? 'АБВГ'[i] : i + 1);
-        return `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${name}"></a>`;
+        return `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${name}${task.line && task.graphs ? lineDescription(task.graphs[i]) : ' — ' + escapeHtml(task.group.title)}"></a>`;
       }).join('')}
     </div>
     <div class="options">
@@ -155,19 +141,23 @@ function graphTask(task) {
     ${statements ? '' : '<p>Запишите номера в порядке, соответствующем буквам.</p>'}`;
 }
 
+let fieldIndex = 0;
 function answerForm(number, part) {
   const choice = number === 13 || part.options;
-  const label = choice ? 'Номер ответа' : part.label ? 'Ответ (' + escapeHtml(part.label) + ')' : 'Ответ';
+  const label = number === 11 ? 'Номера подряд' : choice ? 'Номер ответа' : part.label ? 'Ответ (' + escapeHtml(part.label) + ')' : 'Ответ';
   // A decimal keyboard on some phones has no minus sign.
-  const mode = part.label === 'а:б' ? 'text' : number === 11 || choice ? 'numeric' : part.answer < 0 ? 'text' : 'decimal';
+  const mode = number === 11 || choice ? 'numeric' : 'text';
+  const hintId = 'format-' + (++fieldIndex);
+  const numeric = !choice && ![11,19].includes(number) && part.label !== 'а:б';
   const field = number === 19
     ? `<fieldset><legend>Верно ли утверждение?</legend>
         <label><input type="radio" name="answer" value="true" required> Верно</label>
         <label><input type="radio" name="answer" value="false" required> Неверно</label>
       </fieldset>`
-    : `<label>${label}<input type="text" name="answer" inputmode="${mode}" autocomplete="off" maxlength="32" required></label>`;
+    : `<label>${label}<input type="text" name="answer" inputmode="${mode}" ${numeric ? `aria-describedby="${hintId}"` : ''} autocomplete="off" maxlength="32" required></label>`;
   return `<form>
     <div class="entry">${field}<button class="primary" type="submit">Проверить</button></div>
+    ${numeric ? `<small id="${hintId}" class="format">` + (session?.mock ? 'Целое число или десятичная дробь' : 'Число или дробь через /') + '</small>' : ''}
     <output aria-live="polite"></output>
   </form>`;
 }
@@ -215,25 +205,10 @@ function problem(number, task) {
   return text + `<div class="figures">
     ${(task.parts || [task]).map(part => `
       <div>
-        <img src="oge${number}/figures/${part.figure}.webp" alt="${escapeHtml(part.alt || '')}">
+        <img src="oge${number}/figures/${part.figure}.webp" alt="${escapeHtml(part.alt || task.group.title + '. ' + (part.text || task.text || task.task || ''))}">
         ${answerForm(number, part)}
       </div>`).join('')}
   </div>`;
-}
-
-function matches(number, part, value) {
-  if (number === 19) return value === String(part.ok);
-  if (number === 11) return value.replace(/\s/g, '') === part.key.join('');
-  if (part.label === 'а:б') {
-    const pair = /^([1-9]\d*)\s*[:/]\s*([1-9]\d*)$/.exec(value.trim());
-    if (!pair) return false;
-    const [a, b] = part.answer.split(':').map(BigInt);
-    return BigInt(pair[1]) * b === BigInt(pair[2]) * a;
-  }
-  const input = value.trim().replace('−', '-').replace(',', '.');
-  if (!/^[+-]?\d+(?:\.\d+)?$/.test(input)) return false;
-  return input.replace(/^\+/, '').replace(/^(-?)0+(?=\d)/, '$1')
-    .replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') === String(part.answer);
 }
 
 function exercise(section, position, similar) {
@@ -262,58 +237,329 @@ function exercise(section, position, similar) {
   main.querySelector('.practice select')?.addEventListener('change', event => {
     location.hash = event.target.value;
   });
+  bindStudy(section, task, position);
   main.querySelectorAll('form').forEach((form, i) => {
     const part = task.parts ? task.parts[i] : task;
     const feedback = form.querySelector('output');
-    form.addEventListener('input', () => { feedback.textContent = ''; });
+    form.addEventListener('input', () => {
+      feedback.textContent = '';
+      delete form.dataset.ok;
+      main.querySelector('#advance').hidden = !session;
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      const correct = matches(number, part, form.elements.answer.value);
-      feedback.className = correct ? 'right-text' : 'wrong-text';
-      feedback.textContent = correct ? 'Верно' : 'Неверно';
+      const next = main.querySelector('#advance');
+      if (form.dataset.ok && !main.querySelector('form:not([data-ok])')) return next.click();
+      const result = evaluate(number, part, form.elements.answer.value, session?.mock);
+      feedback.className = result.correct ? 'right-text' : 'wrong-text';
+      feedback.textContent = result.error || (result.correct
+        ? result.fraction ? 'Верно! На ОГЭ запиши ответ десятичной дробью.' : 'Верно!'
+        : 'Пока неверно. Проверь решение и попробуй ещё раз.');
+      if (result.error) return;
+      if (result.correct) form.dataset.ok = 'yes';
+      else delete form.dataset.ok;
+      const complete = !main.querySelector('form:not([data-ok])');
+      if (complete || !result.correct) record(complete);
+      if (complete) next.focus();
+      if (!result.correct && !session?.mock) showHint(task, form, number);
+      if (!result.correct) form.querySelector('input').focus();
     });
   });
 }
 
-// Old geometry links such as ?task=16#2/1 still open the same problem.
-function restoreBookmark() {
-  const number = new URLSearchParams(location.search).get('task');
-  const blocks = number === '15' ? oge15Bank : number === '16' ? oge16Bank : null;
-  if (!blocks) return;
-  const [, block, item] = /^#(\d+)\/(\d+)$/.exec(location.hash) || [];
-  const original = blocks.find(b => b.number === Number(block));
-  const task = original && geometryTasks([original]).find(t => t.number === Number(item));
-  const position = task ? geometryTasks(blocks).indexOf(task) + 1 : 1;
-  history.replaceState(null, '', location.pathname + '#/oge/' + number + '/' + position);
+function lineDescription(pair) {
+  if (!pair) return '';
+  const [k,b] = pair;
+  return ` — прямая через точки (0; ${b}) и (1; ${k+b})`;
 }
 
-function render(event) {
-  if (location.hash === '#/random') {
-    const pick = list => list[Math.floor(Math.random() * list.length)];
-    const section = pick(available);
-    const task = pick(section.tasks);
-    const block = section === practical ? '/' + (1 + Math.floor(Math.random() * task.count)) : '';
-    history.replaceState(null, '', '#/oge/' + section.number + '/' + task.id + block);
+function showHint(task, form, number) {
+  if (form.querySelector('details')) return;
+  const clues = {
+    6:'Выполни действия в скобках, затем умножение и деление. При умножении дробей можно сократить общие множители до вычисления произведения.',
+    9:'Перенеси слагаемые с неизвестным в одну часть. Подставь найденное значение в исходное уравнение.',
+    10:'Для равновозможных исходов раздели число подходящих исходов на общее число исходов.',
+    11:'Сначала сравни направление ветвей или наклон прямых. Затем проверь пересечение с осью Oy.',
+    13:'Отметь граничные точки на прямой. Проверь знак выражения внутри каждого промежутка и включение границ.',
+    15:'Подпиши известные углы и стороны. Сумма внутренних углов треугольника равна 180°.',
+    16:'Проведи радиусы к точкам на окружности. Проверь, какие треугольники стали равнобедренными.'
+  };
+  const hint = task.hint || clues[number] || 'Выпиши известные величины. Проверь, в каких единицах нужно дать ответ.';
+  form.insertAdjacentHTML('beforeend', `<details class="clue"><summary>Подсказка</summary>${escapeHtml(hint)}
+    <details><summary>Как проверить себя</summary>Перечитай вопрос. Оцени, каким должен быть знак и порядок числа. Проверь результат обратным действием.</details></details>`);
+}
+
+let session;
+function record(correct) {
+  const item = data.items[current];
+  item.attempts = (item.attempts || 0) + 1;
+  item.correct = correct;
+  if (session) {
+    if (session.mock) session.results[current] ??= correct;
+    else session.results[current] = correct;
+    persist();
   }
-  document.body.classList.toggle('catalog', ['', '#/oge'].includes(location.hash));
-  const route = /^#\/oge\/1-5(?:\/([a-z]+)(?:\/(\d+))?)?$/.exec(location.hash);
-  const [, number, index, similar] = /^#\/oge\/(\d+)(?:\/(\d+)(\/similar)?)?$/.exec(location.hash) || [];
-  const section = sections.find(item => item.number === Number(number));
-  // Existing bookmarks use source numbers even when rounds change the display order.
-  const position = index && section?.groups
-    ? section.tasks.findIndex(task => task.id === Number(index)) + 1
-    : Number(index || 1);
-  if (route) {
-    const topic = practical.tasks.find(item => item.id === route[1]);
-    if (topic) practicalExercise(main, topic, Number(route[2] || 1), controls, matches);
-    else practicalIndex(main, arrow, neighbors(practical));
-  } else if (!section?.tasks.length) catalog();
-  else if (section.tasks[position - 1]) exercise(section, position, Boolean(similar && section.groups));
-  else main.innerHTML = `<h1 tabindex="-1">Задача не найдена</h1><a href="#/oge/${section.number}">К первой задаче</a>`;
-  if (event) main.querySelector('h1').focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  save(data);
+  main.querySelector('#advance').hidden = !correct && !session && !current.startsWith('1-5/');
 }
 
-restoreBookmark();
-addEventListener('hashchange', render);
-render();
+function bindStudy(section, task, position) {
+  const block = section === practical;
+  current = section.number + '/' + (block ? task.id + '/' + position : task.id);
+  const title = block ? task.title + ' — блок ' + position :
+    '№ ' + section.number + ' — ' + task.group.title + ', задача ' + position;
+  const item = data.items[current] ||= {};
+  Object.assign(item, { title, topic: block ? task.title : task.group.title });
+  data.last = current;
+  data.title = title;
+  save(data);
+  const index = session?.ids.indexOf(current) ?? -1;
+  if (session) {
+    for (const element of main.querySelectorAll('.practice,.exercise-controls,.exam-pager,.topic-links')) element.hidden = true;
+  }
+  const next = session ? (session.ids[index+1] ? sessionLink(index+1) : '#/finish') :
+    main.querySelector('.exercise-step.next')?.hash || (block ? '#/oge/1-5' : '#/oge');
+  const label = next === '#/finish' ? 'Завершить'
+    : next === '#/oge' || next === '#/oge/1-5' ? 'К списку'
+    : block && !session ? 'Следующий блок' : 'Следующая задача';
+  const actions = document.createElement('div');
+  actions.className = 'tools exercise-tools';
+  actions.innerHTML = `<a id="advance" ${session ? '' : 'hidden'} href="${next}">${label} →</a>
+    <button id="star"></button><button id="collect"></button>
+    <button id="project">На проектор</button>`;
+  const content = main.querySelector('.block-layout,article.sheet');
+  content.after(actions);
+  for (const [id,prop,on,off] of [['star','star','В избранном','В избранное'],['collect','selected','В подборке','В подборку']]) {
+    const button = actions.querySelector('#'+id);
+    function paint() {
+      button.textContent = item[prop] ? on : off;
+      button.setAttribute('aria-pressed', !!item[prop]);
+    }
+    button.onclick = () => { item[prop] = !item[prop]; save(data); paint(); };
+    paint();
+  }
+  const project = actions.querySelector('#project');
+  project.setAttribute('aria-pressed', 'false');
+  project.onclick = () => {
+    const active = document.body.classList.toggle('project');
+    project.setAttribute('aria-pressed', active);
+    project.textContent = active ? 'Обычный вид' : 'На проектор';
+    content.scrollIntoView();
+  };
+  if (block && !session) {
+    const duplicate = main.querySelector('.exam-pager .next');
+    if (duplicate) duplicate.remove();
+    actions.querySelector('#advance').hidden = false;
+  }
+  if (session) main.querySelector('h1').insertAdjacentHTML('afterend',
+    `<p>${session.mock ? 'Пробный вариант' : 'Подборка'} — ${index+1} из ${session.ids.length}</p>`);
+  const check = main.querySelector('.self-check');
+  if (check) {
+    const attempt = document.createElement('button');
+    attempt.className = 'primary';
+    attempt.textContent = 'Решение готово, сверить с образцом';
+    check.hidden = true;
+    check.before(attempt);
+    attempt.onclick = () => {
+      check.hidden = false;
+      check.open = true;
+      attempt.remove();
+      check.querySelector('summary').focus();
+    };
+    check.insertAdjacentHTML('beforeend','<div class="tools"><button>Решено верно</button><button>Нужно повторить</button></div>');
+    check.querySelectorAll('button').forEach((button,i) => button.onclick = () => {
+      record(!i);
+      check.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === button));
+    });
+  }
+  for (const img of main.querySelectorAll('.figures img')) {
+    const a = document.createElement('a');
+    a.href = img.src;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = 'Открыть рисунок в полном размере';
+    img.replaceWith(a);
+    a.append(img);
+  }
+  const select = main.querySelector('.practice select');
+  if (select && select.options.length > 10) {
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.placeholder = 'Найти прототип или круг';
+    search.setAttribute('aria-label', search.placeholder);
+    const original = select.cloneNode(true);
+    search.oninput = () => {
+      select.innerHTML = original.innerHTML;
+      if (!search.value) return;
+      for (const option of [...select.options]) {
+        if (!normalize(option.text).includes(normalize(search.value))) option.remove();
+      }
+      select.add(new Option(select.length ? 'Выбери из найденных' : 'Нет совпадений', '', true, true), 0);
+      select.options[0].disabled = true;
+    };
+    const details = document.createElement('details');
+    details.innerHTML = '<summary>Поиск по прототипам</summary>';
+    details.append(search);
+    details.ontoggle = () => {
+      if (details.open) search.focus();
+      else {
+        search.value = '';
+        select.innerHTML = original.innerHTML;
+      }
+    };
+    select.after(details);
+  }
+}
+
+const sessionKey = 'axiom.run';
+function persist() {
+  try { sessionStorage.setItem(sessionKey, JSON.stringify(session)); } catch {}
+}
+function sessionLink(i) {
+  return '#/run/' + session.ids[i];
+}
+function start(ids, mock = false) {
+  session = { ids, mock, results:{}, started:Date.now() };
+  persist();
+  location.hash = sessionLink(0);
+}
+function panel(title, html) {
+  main.innerHTML = `<nav class="crumb"><a href="#/oge">← Банк ОГЭ</a></nav><h1 tabindex="-1">${title}</h1>${html}`;
+  document.title = title + ' — Аксиома';
+}
+function library(page) {
+  const all = entries();
+  const items = all.filter(([,v]) => page === 'review' ? v.correct === false : page === 'stars' ? v.star : v.selected);
+  const title = {review:'Работа над ошибками', stars:'Избранное', set:'Подборка для класса'}[page];
+  const empty = {review:'Здесь появятся задания с ошибками.',stars:'Нажми «В избранное» под задачей.',set:'Нажми «В подборку» под нужными задачами. Здесь появится общая ссылка.'};
+  panel(title, items.length ? `<div class="tools"><button id="start">Начать</button>
+    ${page === 'set' ? '<button id="copy">Скопировать ссылку</button><input id="url" aria-label="Ссылка на подборку" readonly>' : ''}</div>
+    <div class="rows">${items.map(([id,item]) => `<a href="${linkTo(id)}">${escapeHtml(item.title)}</a>`).join('')}</div>` : `<p>${empty[page]}</p>`);
+  if (!items.length) return;
+  const ids = items.map(([id]) => id);
+  main.querySelector('#start').onclick = () => start(ids);
+  if (page === 'set') {
+    const url = main.querySelector('#url');
+    url.value = location.href.split('#')[0] + '#/list/' + ids.join(',');
+    main.querySelector('#copy').onclick = async event => {
+      url.select();
+      try { await navigator.clipboard.writeText(url.value); event.target.textContent = 'Скопировано'; }
+      catch { event.target.textContent = 'Скопируй выделенный текст'; }
+    };
+  }
+}
+function stats() {
+  const topics = new Map();
+  for (const [key,item] of entries()) {
+    if (!item.attempts) continue;
+    const name = '№ ' + key.split('/')[0] + ' — ' + item.topic;
+    const row = topics.get(name) || { tries:0, solved:0, count:0 };
+    row.tries += item.attempts;
+    row.count++;
+    if (item.correct) row.solved++;
+    topics.set(name,row);
+  }
+  panel('Прогресс', `<p>Данные хранятся только в этом браузере. В зачёт идёт последняя попытка по каждой задаче или блоку.</p>
+    <div class="rows">${[...topics].map(([name,row]) => `<div><strong>${escapeHtml(name)}</strong><br>Решено ${row.solved} из ${row.count} начатых / Попыток ${row.tries}</div>`).join('') || 'Пока нет попыток'}</div>
+    <div class="tools"><a href="#/review">Повторить ошибки</a><button>Сбросить данные банка</button></div>`);
+  main.querySelector('button').onclick = () => {
+    if (!confirm('Удалить прогресс банка, избранное и подборку в этом браузере?')) return;
+    if (!reset()) return alert('Не удалось удалить данные');
+    data = read();
+    session = null;
+    persist();
+    stats();
+  };
+}
+
+const pick = list => list[Math.floor(Math.random() * list.length)];
+function randomId(section) {
+  const topic = section === practical ? pick(practical.tasks) : section;
+  return section.number + '/' + (section === practical ? topic.id + '/' : '') + (1 + Math.floor(Math.random()*topic.count));
+}
+async function render(event) {
+  const stamp = ++generation;
+  main.onclick = null;
+  if (!document.querySelector('#storage-warning:not([hidden])')) data = read();
+  document.body.classList.remove('project','catalog');
+  const hash = location.hash;
+  if (hash === '#/random') history.replaceState(null, '', linkTo(randomId(pick(available))));
+  let path = location.hash.slice(2);
+  if (path.startsWith('run/') || path === 'finish') {
+    if (!session) {
+      try { session = JSON.parse(sessionStorage.getItem(sessionKey)); } catch {}
+    }
+    if (!session || (path !== 'finish' && !session.ids.includes(path.slice(4)))) path = 'oge';
+    else if (path !== 'finish') path = 'oge/' + path.slice(4);
+  } else session = null;
+  const route = /^oge\/1-5(?:\/([a-z]+)(?:\/(\d+))?)?$/.exec(path);
+  const [, number, index, similar] = /^oge\/(\d+)(?:\/(\d+)(\/similar)?)?$/.exec(path) || [];
+  const meta = available.find(item => item.number === Number(number));
+  if (['review','stars','set'].includes(path)) library(path);
+  else if (path === 'stats') stats();
+  else if (path === 'mock') {
+    panel('Пробный вариант', '<p>Один блок № 1–5 и по одной задаче № 6–25. Проверка сразу после ответа. Для развёрнутых решений оцени себя по образцу. В итогах учитывается первая попытка за каждый блок или задачу. Это тренировка без экзаменационных баллов.</p><div class="tools"><button>Начать вариант</button></div>');
+    main.querySelector('button').onclick = () => start(available.map(randomId), true);
+  } else if (path.startsWith('list/')) {
+    const ids = [...new Set(path.slice(5).split(',').filter(id => {
+      if (!valid(id)) return false;
+      const [n, part, index] = id.split('/');
+      if (n === '1-5') return practical.tasks.some(t => t.id === part && +index <= t.count);
+      return available.some(section => section.number === +n && +part <= section.count);
+    }))];
+    panel('Подборка', ids.length ? `<p>Задач и блоков в подборке — ${ids.length}</p><div class="tools"><button>Начать</button></div>` : 'Пустая подборка');
+    if (ids.length) main.querySelector('button').onclick = () => start(ids);
+  } else if (path === 'finish') {
+    const result = session.results;
+    const missed = session.ids.filter(id => !result[id]);
+    panel('Результаты', `<p>Решено ${session.ids.length-missed.length} из ${session.ids.length}. Время в минутах — ${Math.ceil((Date.now()-session.started)/60000)}</p>
+      ${missed.length ? '<h2>Ошибки и пропуски</h2>' : 'Всё верно!'}
+      <div class="rows">${missed.map(id => `<a href="${linkTo(id)}">${escapeHtml(data.items[id]?.title || id)}</a>`).join('')}</div>`);
+  } else if (route) {
+    const topic = practical.tasks.find(item => item.id === route[1]);
+    if (topic) {
+      const position = Number(route[2] || 1);
+      await practicalExercise(main, topic, position, controls, (n,q,v) => evaluate(n,q,v, session?.mock), record);
+      if (stamp !== generation) return;
+      if (main.querySelector('.block-layout')) bindStudy(practical,topic,position);
+    } else practicalIndex(main, arrow, neighbors(practical));
+  } else if (meta) {
+    main.innerHTML = '<p role="status">Загружаем задание…</p>';
+    const section = { ...meta, ...await load(meta.number) };
+    if (stamp !== generation) return;
+    const position = index ? section.tasks.findIndex(task => task.id === Number(index)) + 1 : 1;
+    if (section.tasks[position-1]) exercise(section, position, Boolean(similar));
+    else panel('Задача не найдена', `<a href="#/oge/${number}">К первой задаче</a>`);
+  } else {
+    document.body.classList.add('catalog');
+    catalog();
+  }
+  if (event) main.querySelector('h1')?.focus({preventScroll:true});
+  window.scrollTo(0, document.body.classList.contains('catalog') ? history.state?.y || 0 : 0);
+}
+
+async function openPage(event) {
+  const hash = location.hash;
+  try {
+    const number = Number(new URLSearchParams(location.search).get('task'));
+    if ([15,16].includes(number)) {
+      const { blocks,source } = await load(number);
+      if (hash !== location.hash) return;
+      const [,block,item] = /^#(\d+)\/(\d+)$/.exec(hash) || [];
+      const task = blocks.find(b => b.number === Number(block))?.topics.flatMap(t => t.tasks).find(t => t.number === Number(item));
+      history.replaceState(null,'',location.pathname + linkTo(number + '/' + (source.indexOf(task)+1 || 1)));
+    }
+    await render(event);
+  } catch (error) {
+    console.error(error);
+    if (hash !== location.hash && !hash.startsWith('#/random') && !hash.match(/^#\d/)) return;
+    panel('Не удалось загрузить задание','<div class="tools"><button>Повторить</button></div>');
+    main.querySelector('button').onclick = () => location.reload();
+  }
+}
+addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.body.classList.contains('project')) main.querySelector('#project')?.click();
+});
+history.scrollRestoration = 'manual';
+addEventListener('hashchange', openPage);
+openPage();
