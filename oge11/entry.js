@@ -12,7 +12,7 @@ async function openPractice() {
     for (const name of ['linear', 'credit-data', 'credit']) {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'oge11/' + name + '.js?v=axioma';
+        script.src = 'oge11/' + name + '.js?v=vertex';
         script.onload = resolve;
         script.onerror = reject;
         document.head.append(script);
