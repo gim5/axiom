@@ -18,7 +18,7 @@
 {
   title: 'Решение квадратных неравенств',
   url: 'quadratic-inequalities.html',
-  detail: 'Алгебра · 9 класс',
+  detail: 'Алгебра для 9 класса',
   art: 'wave'
 }
 ```
