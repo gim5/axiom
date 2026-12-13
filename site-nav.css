@@ -47,9 +47,23 @@ body a.brand {display:inline-flex; align-items:center; gap:10px; font:800 27px/1
   display:inline-flex; align-items:center; gap:10px; color:#fff; font-size:14px; padding:12px 19px;
   border-radius:40px; border:1px solid #ffffff36; background:#ffffff08; margin:0;
 }
-.bar .random:hover,.bar #teacherLink:hover,.bar .tools button:hover {background:#ffffff19}
+.bar #teacherLink:hover,.bar .tools button:hover {background:#ffffff19}
 .random svg, .night svg {width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none}
-.random svg {color:#b899ff}
+/* Use the lower glass edge of the homepage prism. */
+.bar .random {
+  border-color:transparent;
+  background:
+    linear-gradient(180deg,#ffffff42,transparent 16%,#13074344 75%,#ffffff29) padding-box,
+    radial-gradient(ellipse 58% 64% at 50% 52%,#130939ee 14%,#190750a8 72%,transparent) padding-box,
+    url(assets/delta.webp) 52% 74% / 137% auto no-repeat padding-box,
+    linear-gradient(115deg,#89ffff,#497aff 28%,#df99ff 62%,#ff6ecd 84%,#fff5b4) border-box;
+  box-shadow:inset 0 1px 3px #ffffff85,inset 0 -2px 6px #754bff99,
+    -5px 2px 16px #009dff47,0 0 20px #8138ff55,5px 1px 15px #f445c536;
+  text-shadow:0 1px 3px #11052e;
+  transition:filter .2s;
+}
+.bar .random:is(:hover,:focus-visible) {filter:brightness(1.16)}
+.bar .random svg {color:#ebffff;filter:drop-shadow(0 1px 2px #121058)}
 :focus-visible {outline:3px solid #649cff; outline-offset:4px}
 @media(max-width:980px) {
   header .bar:has(.site-nav) {gap:6px; min-height:0; padding-block:14px 6px}
