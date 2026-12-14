@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="glass">
+      <stop stop-color="#98aaff"/>
+      <stop offset=".13" stop-color="#5525b2"/>
+      <stop offset=".34" stop-color="#a65afa"/>
+      <stop offset=".48" stop-color="#ffddff"/>
+      <stop offset=".58" stop-color="#c47afa"/>
+      <stop offset=".86" stop-color="#5712ba"/>
+      <stop offset="1" stop-color="#ffbafa"/>
+    </linearGradient>
+    <linearGradient id="shine" x2=".8" y2="1">
+      <stop stop-color="#ce8eff"/>
+      <stop offset=".37" stop-color="white"/>
+      <stop offset=".53" stop-color="#aa55ff"/>
+      <stop offset=".75" stop-color="#712fea"/>
+      <stop offset="1" stop-color="#ffbeff"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <g id="mark" stroke="#efcaff" stroke-width="1.5" stroke-linejoin="round">
+      <rect x="53" y="23" width="25" height="135" rx="12.5" fill="url(#glass)" transform="rotate(36 65.5 90.5)"/>
+      <rect x="53" y="23" width="25" height="135" rx="12.5" fill="url(#glass)" transform="rotate(-36 65.5 90.5)"/>
+      <path fill="url(#shine)" d="M118 23C118 3 152 2 152 22C152 31 145 36 134 44H152V53H118V45L136 30C146 21 135 12 129 21L128 25Z"/>
+    </g>
+  </defs>
+  <use href="#mark" filter="url(#glow)" opacity=".8"/>
+  <use href="#mark"/>
+</svg>
