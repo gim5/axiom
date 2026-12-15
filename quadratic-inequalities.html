@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070818">
   <title>Решение квадратных неравенств — Аксиома</title>
-  <script type="module" src="quadratic/lesson.js?v=points"></script>
+  <script type="module" src="quadratic/lesson.js?v=intervals"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=axioma">
-  <link rel="stylesheet" href="quadratic/lesson.css?v=points">
+  <link rel="stylesheet" href="quadratic/lesson.css?v=intervals">
 <script defer src="site-nav.js"></script>
 </head>
 <body class="algebra">
@@ -28,15 +28,15 @@
         <a href="#parabola">Таблица</a>
         <a href="#solve">Тренажёры</a>
       </nav>
-      <div class="score"><progress max="6" value="0" aria-label="Решено заданий"></progress>
-        <span id="count" aria-live="polite">Решено 0 из 6</span>
+      <div class="score"><progress max="8" value="0" aria-label="Решено заданий"></progress>
+        <span id="count" aria-live="polite">Решено 0 из 8</span>
       </div>
     </div>
     <noscript>Для графиков и проверки ответов включи JavaScript.</noscript>
 
     <section id="graph">
       <h2>Как определить знак функции?</h2>
-      <p>Выше оси <i>Ox</i> функция положительна, ниже оси отрицательна. В точках пересечения с осью значение функции равно нулю.</p>
+      <p>Выше оси <i>Ox</i> функция положительна, ниже оси отрицательна. Во всех общих точках графика и оси значение функции равно нулю.</p>
       <div class="pair">
         <figure class="panel">
           <div id="curve"></div>
@@ -49,13 +49,27 @@
     </section>
 
     <section id="parabola">
-      <h2>Определение</h2>
+      <h2>А если функция квадратная?</h2>
+      <p>График функции <i>y = ax² + bx + c</i> при <i>a ≠ 0</i> — парабола.
+        Как и на первом рисунке, по положению графика относительно оси Ox можно определить знак функции.</p>
       <div class="panel definition">
         <p><strong>Квадратные неравенства</strong> — неравенства вида</p>
-        <p class="notation"><span>ax² + bx + c ∨ 0</span> <span>(«∨»&#58; &lt;&#59; &gt;&#59; ≤&#59; ≥),</span></p>
+        <p class="notation"><button id="notation" type="button" aria-haspopup="dialog" aria-controls="forms"
+          aria-label="Показать четыре вида квадратных неравенств">ax² + bx + c ∨ 0</button></p>
+        <dialog id="forms" aria-labelledby="forms-title">
+          <h3 id="forms-title">Квадратные неравенства</h3>
+          <div class="variants">
+            <span>ax² + bx + c &gt; 0</span><span>ax² + bx + c &lt; 0</span>
+            <span>ax² + bx + c ≥ 0</span><span>ax² + bx + c ≤ 0</span>
+          </div>
+          <form method="dialog"><button class="primary" autofocus>Закрыть</button></form>
+        </dialog>
         <p>где <i>x</i> — переменная, <i>a, b, c</i> — числа, <strong class="condition"><i>a</i> ≠ 0</strong>.</p>
       </div>
       <h2>Графический способ</h2>
+      <p>Куда направлены ветви параболы? Это зависит от знака <i>a</i>.
+        Сколько общих точек у параболы с осью Ox? Это подскажет дискриминант <i>D = b² − 4ac</i>.
+        Перед открытием каждого графика попробуй нарисовать его в тетради.</p>
       <div class="panel chart">
         <table aria-label="Расположение параболы относительно оси Ox">
           <thead>
@@ -78,7 +92,7 @@
         <button id="all-steps" type="button" aria-controls="practice">Показать все пункты</button>
       </div>
       <div id="practice"></div>
-      <div id="finished" hidden role="status">Все шесть заданий решены верно!</div>
+      <div id="finished" hidden role="status">Все восемь заданий решены верно!</div>
     </section>
     <footer><a class="back" href="lessons.html#algebra">← Уроки алгебры</a><a href="#top">Наверх ↑</a></footer>
   <a class="to-bank" href="bank.html#/oge/13">Решать задание № 13 →</a>
