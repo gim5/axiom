@@ -62,8 +62,6 @@ function question(problem, i) {
     } else {
       message.textContent = messages[result] || '';
     }
-    $('progress').value = solved.size;
-    $('#count').textContent = 'Решено ' + solved.size + ' из ' + exercises.length;
     $('#finished').hidden = solved.size !== exercises.length;
   }
   input.addEventListener('input', () => {
