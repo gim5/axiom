@@ -4,14 +4,12 @@ main {width:min(1120px,91%);margin:38px auto 0}
 a {color:var(--blue);text-decoration:none;font-weight:700}
 main a:hover {text-decoration:underline}
 body.algebra main h1 {margin:16px 0 24px;font-size:clamp(29px,4.2vw,50px)}
-.toolbar,.score,.toolbar nav,.readout,.entry,footer,.exercise label {display:flex;align-items:center}
-.toolbar,.readout,footer {justify-content:space-between;gap:14px}
-.toolbar {flex-wrap:wrap;border-bottom:1px solid #d5d8e9;padding-bottom:22px}
-.toolbar nav {gap:8px}
-.toolbar nav a {padding:10px 18px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:15px}
-.toolbar nav a:hover {background:#eeeaff;text-decoration:none}
-.score {gap:12px;color:var(--muted);font-size:14px;font-weight:700}
-progress {accent-color:var(--blue);width:116px;height:12px}
+.readout,.entry,footer,.exercise label {display:flex;align-items:center}
+.readout,footer {justify-content:space-between;gap:14px}
+.toolbar {display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #d5d8e9;padding-bottom:22px}
+.toolbar > * {padding:10px 18px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:15px;font-weight:700;text-align:center}
+.toolbar [aria-current] {background:var(--blue);color:white;border-color:var(--blue)}
+.toolbar [aria-disabled] {color:#626780;background:#ffffff80;cursor:default}
 section {margin-top:42px;scroll-margin-top:20px}
 section > p {margin:10px 0 22px;max-width:85ch;color:var(--muted)}
 main :is(h1,h2,h3) {text-wrap:balance}
@@ -51,6 +49,10 @@ body main .symbols button {background:#f1f1fc;font:600 18px/1.1 Cambria,Georgia,
 [data-state=correct] .entry input {border-color:#149474}
 #finished {margin-top:20px;border-radius:18px;background:#daf7ed;color:#04684d;padding:18px;text-align:center;font-weight:800}
 footer {padding:32px 0;margin-top:40px;border-top:1px solid var(--line)}
+@media(max-width:640px) {
+  .toolbar {display:grid;grid-template-columns:repeat(3,1fr)}
+  .toolbar > * {padding:10px 0;font-size:14px}
+}
 @media(max-width:1050px) {
   .symbols {grid-template-columns:repeat(6,1fr);gap:6px}
   body main .symbols button {height:42px}
@@ -63,9 +65,6 @@ footer {padding:32px 0;margin-top:40px;border-top:1px solid var(--line)}
 }
 @media(max-width:560px) {
   main {margin-top:22px}
-  .toolbar nav,.score {width:100%}
-  .toolbar nav a {flex:1;padding:10px 0;text-align:center;font-size:14px}
-  progress {flex:1}
   section {margin-top:28px}
   .panel {padding:16px;border-radius:18px}
   .exercise {display:grid;grid-template-columns:minmax(0,1fr)}
