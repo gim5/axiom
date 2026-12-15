@@ -82,8 +82,14 @@ function zeros({a,b,c,roots}) {
 }
 
 export function check(problem, text) {
+  const result = diagnose(problem, text);
+  return result === 'boundary' ? 'wrong' : result;
+}
+
+export function diagnose(problem, text) {
   if (!text.trim()) return 'empty';
-  const cuts = zeros(problem);
+  const roots = zeros(problem);
+  const cuts = [...roots];
   let contains;
   try { contains = parse(text,cuts); }
   catch (error) {
@@ -107,5 +113,8 @@ export function check(problem, text) {
     const [n,d] = cuts[i-1], [m,q] = cuts[i];
     samples.push(fraction(n*q+m*d,2n*d*q));
   }
-  return samples.every(agrees) ? 'correct' : 'wrong';
+  const errors = samples.filter(x => !agrees(x));
+  if (!errors.length) return 'correct';
+  // Only the inclusion of actual zeros differs from the solution.
+  return errors.every(x => roots.some(root => compare(root,x) === 0)) ? 'boundary' : 'wrong';
 }
