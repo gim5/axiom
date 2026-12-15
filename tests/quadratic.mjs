@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {check} from '../quadratic/check.js';
+import {check, diagnose} from '../quadratic/check.js';
 
 // Synthetic examples for the set parser, independent of the student worksheet.
 const interior = {a:2,b:-7,c:3,op:'≤'};
@@ -24,3 +24,9 @@ assert.equal(check({...tangent,op:'≥'},'ℝ'),'correct');
 assert.equal(check({a:-2,b:0,c:-3,op:'>'},'Нет решений'),'correct');
 assert.equal(check({a:-2,b:0,c:-3,op:'>'},''),'empty');
 assert.equal(check({roots:[-4,0,2],op:'>'},'(2;∞) U (-4;0)'),'correct');
+
+assert.equal(diagnose(interior, '(1/2;3]'), 'boundary');
+assert.equal(diagnose(interior, '[1/2;2) ∪ (2;3]'), 'wrong');
+assert.equal(diagnose({...tangent,op:'≤'}, '∅'), 'boundary');
+assert.equal(check({a:1,b:-5,c:6,op:'≤'}, '[2;3]'), 'correct');
+assert.equal(check({a:1,b:2,c:5,op:'>'}, 'ℝ'), 'correct');

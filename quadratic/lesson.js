@@ -1,6 +1,14 @@
-import {check} from './check.js';
+import {diagnose} from './check.js?v=intervals';
 
 const $ = selector => document.querySelector(selector);
+const forms = $('#forms');
+$('#notation').onclick = () => forms.showModal();
+forms.onclick = event => {
+  if (event.target !== forms) return;
+  const box = forms.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) forms.close();
+};
 const roots = [-5, -2, 1];
 const exercises = [
   {roots, op:'>', label:'f(x) > 0'},
@@ -9,13 +17,15 @@ const exercises = [
   {a:-9, b:6, c:-1, op:'<', label:'−9x² + 6x − 1 < 0'},
   {a:3, b:-1, c:1, op:'<', label:'3x² − x + 1 < 0'},
   // Multiply by five to keep the arithmetic exact.
-  {a:1, b:10, c:25, op:'≤', label:'0,2x² + 2x + 5 ≤ 0'}
+  {a:1, b:10, c:25, op:'≤', label:'0,2x² + 2x + 5 ≤ 0'},
+  {a:1, b:-5, c:6, op:'≤', label:'x² − 5x + 6 ≤ 0'},
+  {a:1, b:2, c:5, op:'>', label:'x² + 2x + 5 > 0'}
 ];
 const solved = new Set();
 const messages = {
   empty: 'Введи ответ перед проверкой.',
   syntax: 'Не удалось прочитать ответ. Проверь запись.',
-  wrong: 'Пока неверно. Проверь знаки на промежутках и их границы.',
+  boundary: 'Проверь границы. При строгом неравенстве нули исключаем, при нестрогом — включаем.',
   correct: 'Верно!'
 };
 
@@ -41,7 +51,17 @@ function question(problem, i) {
     else solved.delete(i);
     form.dataset.state = result;
     input.setAttribute('aria-invalid', String(Boolean(result && result !== 'correct')));
-    message.textContent = messages[result] || '';
+    const tangent = problem.a && problem.b**2 === 4*problem.a*problem.c;
+    if (result === 'boundary' && tangent) {
+      message.textContent = 'Парабола касается оси Ox. Подходит ли точка касания при знаке ' + problem.op + '?';
+    } else if (result === 'wrong') {
+      message.textContent = i < 2
+        ? 'Передвигай точку между нулями и за крайними нулями. Где график ' +
+          (problem.op === '>' ? 'выше оси Ox?' : 'ниже оси Ox или на ней?')
+        : notes[i-2].hint;
+    } else {
+      message.textContent = messages[result] || '';
+    }
     $('progress').value = solved.size;
     $('#count').textContent = 'Решено ' + solved.size + ' из ' + exercises.length;
     $('#finished').hidden = solved.size !== exercises.length;
@@ -63,7 +83,7 @@ function question(problem, i) {
   }
   form.onsubmit = event => {
     event.preventDefault();
-    feedback(check(problem,input.value));
+    feedback(diagnose(problem,input.value));
   };
   return form;
 }
@@ -115,7 +135,7 @@ function graph() {
 graph();
 
 // d is the sign of the discriminant. Each diagram has its own vertical scale.
-function sketch(a,d,labels = d > 0 ? ['x₁','x₂'] : ['x₀']) {
+function sketch(a,d,labels = d > 0 ? ['x₁','x₂'] : ['x₀'], selection, index) {
   const sign = a > 0 ? '+' : '−';
   const vertex = 76 + 32*a*d;
   const end = 76 - 64*a;
@@ -125,11 +145,30 @@ function sketch(a,d,labels = d > 0 ? ['x₁','x₂'] : ['x₀']) {
     ? 'Между корнями знак ' + (a > 0 ? 'минус' : 'плюс') + ', снаружи противоположный.'
     : d === 0 ? 'Парабола касается оси. Знак по обе стороны одинаковый.'
     : 'Вся парабола ' + (a > 0 ? 'выше' : 'ниже') + ' оси.';
+  const path = `M${130-radius} ${end} Q130 ${2*vertex-end} ${130+radius} ${end}`;
+  // Horizontal slices in sketch coordinates. Extend rays to the edges of the axis.
+  const ranges = {outside:[[10,78],[182,239]], inside:[[78,182]], all:[[10,239]]};
+  const intervals = ranges[selection] || [];
+  const offsets = selection === 'inside' ? [-25,25] : [-radius*0.86,radius*0.86];
+  const projection = offsets.map(dx => {
+    const y = vertex - 32*a*(dx/52)**2;
+    return `M${130+dx} ${y}V76`;
+  }).join(' ');
+  const overlay = intervals.length ? `
+    <defs><clipPath id="part-${index}">
+      ${intervals.map(([l,r]) => `<rect x="${l}" width="${r-l}" height="152"/>`).join('')}
+    </clipPath></defs>
+    <g class="selection">
+      <path d="${path}" clip-path="url(#part-${index})"/>
+      ${intervals.map(([l,r]) => `<path d="M${l} 76H${r}"/>`).join('')}
+      <path class="projection" d="${projection}"/>
+    </g>` : '';
   return `<svg class="sketch" viewBox="0 0 260 152" role="img"
     aria-label="Ветви ${a > 0 ? 'вверх' : 'вниз'}. ${description}">
     <path class="axis" d="M8 76H250m-8-5 8 5-8 5"/>
     <text class="axis-name" x="244" y="99">x</text>
-    <path class="curve" d="M${130-radius} ${end} Q130 ${2*vertex-end} ${130+radius} ${end}"/>
+    <path class="curve" d="${path}"/>
+    ${overlay}
     ${xs.map((x,i) => `<circle class="zero" cx="${x}" cy="76" r="4.8"/>
       <text x="${d > 0 ? x+(i ? 10 : -10) : x}" y="${82+24*a}">${labels[i]}</text>`).join('')}
     <g class="signs">
@@ -184,23 +223,46 @@ const notes = [
     polynomial:'2x² − x − 1', a:'2', d:1,
     discriminant:'D = (−1)² − 4 · 2 · (−1) = 9 > 0',
     zeros:`x₁ = ${frac('1 − 3','4')} = −${frac('1','2')}<br>x₂ = ${frac('1 + 3','4')} = 1`,
-    labels:['−½','1']
+    labels:['−½','1'], selection:'outside',
+    guide:'Спроецируй обе части графика выше оси на Ox. Нули исключи.',
+    hint:'Проверь знак при x = 0 и при x = 2. Где график выше оси Ox?'
   },
   {
     polynomial:'−9x² + 6x − 1', a:'−9', d:0,
     equivalent:'9x² − 6x + 1 = 0',
     discriminant:'D = (−6)² − 4 · 9 · 1 = 0',
-    zeros:`x₀ = ${frac('6','2 · 9')} = ${frac('1','3')}`, labels:['⅓']
+    zeros:`x₀ = ${frac('6','2 · 9')} = ${frac('1','3')}`, labels:['⅓'], selection:'all',
+    guide:'По обе стороны от точки касания график ниже оси. Саму точку исключи.',
+    hint:'У исходной параболы ветви направлены вниз. Сравни знак функции слева и справа от точки касания.'
   },
   {
     polynomial:'3x² − x + 1', a:'3', d:-1,
     discriminant:'D = (−1)² − 4 · 3 · 1 = −11 < 0',
-    zeros:'Действительных корней нет.'
+    zeros:'Действительных корней нет.', selection:'none',
+    guide:'Вся парабола выше оси. Участков ниже оси нет.',
+    hint:'Подставь x = 0. Может ли функция сменить знак, если её график не пересекает ось Ox?'
   },
   {
     polynomial:'0,2x² + 2x + 5', a:'0,2', d:0,
     discriminant:'D = 2² − 4 · 0,2 · 5 = 0',
-    zeros:`x₀ = ${frac('−2','2 · 0,2')} = −5`, labels:['−5']
+    zeros:`x₀ = ${frac('−2','2 · 0,2')} = −5`, labels:['−5'], selection:'point',
+    guide:'Ниже оси точек нет. При знаке ≤ подходит сама точка касания.',
+    hint:'Сравни значение в вершине со значениями по обе стороны от неё. Для одной точки можно ввести число.'
+  },
+  {
+    polynomial:'x² − 5x + 6', a:'1', d:1,
+    discriminant:'D = (−5)² − 4 · 1 · 6 = 1 > 0',
+    zeros:`x₁ = ${frac('5 − 1','2')} = 2<br>x₂ = ${frac('5 + 1','2')} = 3`,
+    labels:['2','3'], selection:'inside',
+    guide:'Спроецируй на Ox дугу ниже оси. Включи оба нуля.',
+    hint:'Сравни знаки при x = 0 и x = 2,5. Где парабола ниже оси?'
+  },
+  {
+    polynomial:'x² + 2x + 5', a:'1', d:-1,
+    discriminant:'D = 2² − 4 · 1 · 5 = −16 < 0',
+    zeros:'Действительных корней нет.', selection:'all',
+    guide:'Вся парабола выше оси. Её проекция занимает всю числовую прямую.',
+    hint:'При x = 0 значение равно 5. Может ли оно стать отрицательным или нулевым при D < 0?'
   }
 ];
 
@@ -218,9 +280,10 @@ function example(note,index) {
       ${note.equivalent ? `<p>Умножим обе части уравнения на −1.</p>${math(note.equivalent)}` : ''}
       ${math(note.discriminant)}
       ${note.d < 0 ? `<p>${note.zeros}</p>` : math(note.zeros)}`],
-    ['Сделаем эскиз параболы', `<p>Отметим знаки функции и выберем значения x, при которых ${
+    ['Сделаем эскиз параболы', `<p>Отметим знаки функции. Ищем значения x, при которых ${
       problem.op === '>' ? 'график выше оси Ox.' : problem.op === '<' ? 'график ниже оси Ox.' :
-      'график ниже оси Ox или на ней.'}</p>`]
+      'график ниже оси Ox или на ней.'}</p>`],
+    ['Выберем решения на оси Ox', `<p>${note.guide} Запиши ответ самостоятельно.</p>`]
   ];
 
   const card = document.createElement('article');
@@ -235,7 +298,7 @@ function example(note,index) {
             <div><b>${title}</b>${body}</div>
           </li>`).join('')}
       </ol>
-      <div class="drawing${problem.op === '≤' ? '' : ' strict'}" hidden>${sketch(a,note.d,note.labels)}</div>
+      <div class="drawing${problem.op === '≤' ? '' : ' strict'}" hidden>${sketch(a,note.d,note.labels,note.selection,index)}</div>
     </div>
     <div class="step-controls">
       <button type="button" class="previous" aria-controls="steps-${index}">Назад</button>
@@ -253,7 +316,9 @@ function example(note,index) {
   function show(n) {
     visible = n;
     items.forEach((item,i) => item.hidden = i >= n);
-    card.querySelector('.drawing').hidden = n < steps.length;
+    const drawing = card.querySelector('.drawing');
+    drawing.hidden = n < 4;
+    drawing.classList.toggle('selected', n === steps.length);
     previous.disabled = n === 1;
     advance.disabled = n === steps.length;
     card.querySelector('.step-controls span').textContent = n + ' из ' + steps.length;

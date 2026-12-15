@@ -84,7 +84,7 @@ footer {padding:32px 0;margin-top:40px;border-top:1px solid var(--line)}
 .definition {font-size:clamp(17px,1.5vw,22px);border-left:5px solid var(--blue);margin-bottom:36px}
 .definition i,.notation,.chart th,.example strong {font-family:Cambria,"Times New Roman",serif}
 .notation {display:flex;flex-wrap:wrap;gap:4px 16px;font-size:clamp(22px,2.4vw,32px);margin:7px 0}
-.notation span:first-child,.condition {color:var(--blue)}
+.condition {color:var(--blue)}
 .condition {white-space:nowrap;border-bottom:2px solid #aa99ff}
 body main .chart {padding:0;overflow:hidden}
 table {border-collapse:collapse;table-layout:fixed;width:100%}
@@ -185,3 +185,17 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
   .chart .sketch {transform:scaleY(1.16)}
   .chart td {padding-block:11px}
 }
+
+#notation {font:inherit;background:#eeecff;padding:6px 12px;border-radius:12px;border:1px solid #cbc8ee}
+#notation:hover,#notation:focus-visible {border-color:var(--blue)}
+#forms {margin:auto;color:var(--ink);border:0;border-radius:20px;padding:20px;max-width:94vw;text-align:center}
+#forms::backdrop {background:#15103870}
+#forms button {padding:10px 24px;min-height:44px}
+.variants {display:grid;grid-template-columns:repeat(2,1fr);gap:12px 26px;margin:20px 0;font:clamp(22px,3vw,30px) Cambria,serif}
+.variants span {white-space:nowrap}
+@media(max-width:540px) {.variants {grid-template-columns:1fr}}
+.drawing:not(.selected) .selection {display:none}
+.selection {stroke:#00765c;stroke-width:5;fill:none}
+.selection .projection {stroke-dasharray:4 3;stroke-width:1.6}
+.selected .zero {stroke:#00765c;stroke-width:2.5;fill:#00765c}
+.selected.strict .zero {fill:white}
