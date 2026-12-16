@@ -198,3 +198,32 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .selection .projection {stroke-dasharray:4 3;stroke-width:1.6}
 .selected .zero {stroke:#00765c;stroke-width:2.5;fill:#00765c}
 .selected.strict .zero {fill:white}
+
+.sketch .root-fraction text {font-size:16px}
+#second-lesson :is(.quick,.tasks,.plot-reader) {margin-top:16px}
+#second-lesson .pair {align-items:start}
+#second-lesson details {font:clamp(21px,2vw,28px)/1.4 Cambria,Georgia,serif}
+#second-lesson summary {cursor:pointer;padding:9px 0}
+#second-lesson summary::marker {color:var(--blue)}
+#second-lesson details > div {color:var(--blue);padding:0 0 10px 24px}
+#second-lesson details + details {border-top:1px solid var(--line)}
+#second-lesson h3 {margin-bottom:10px}
+#second-lesson .tasks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
+#second-lesson .tasks details:nth-child(2) {border:0}
+#second-lesson #mistakes details {font:inherit}
+#second-lesson .plot-reader .pair {align-items:center;margin-top:12px}
+.plot-reader [role=group] {display:flex;flex-wrap:wrap;gap:8px}
+.plot-reader button {background:#eeecff;border-radius:12px;min-height:44px;padding:8px 16px}
+.plot-reader button[aria-pressed=true] {background:var(--blue);color:white}
+#plot .sketch {max-width:430px}
+#operators {margin:14px 0}
+#operators button {font:700 24px Cambria,serif;min-width:44px}
+#function-name {font-size:clamp(23px,2.4vw,32px)}
+#graph-answer {min-height:94px}
+#second-lesson math {font-size:1.28em}
+@media(max-width:850px) {
+  #second-lesson .tasks {grid-template-columns:1fr}
+  #second-lesson .tasks details:nth-child(2) {border-top:1px solid var(--line)}
+  #plot .sketch {max-width:310px}
+  .plot-reader button {padding:6px 10px}
+}
