@@ -8,14 +8,14 @@ const subjects = [
   ] },
   { id: 'algebra', name: 'Алгебра', lessons: [
     { title: 'Решение квадратных неравенств', url: 'quadratic-inequalities.html', art: 'wave',
-      detail: '6 уроков · Доступен урок 1' },
+      detail: 'Доступны уроки 1 и 2 из 6' },
     { title: 'Системы уравнений с двумя переменными', detail: '5 уроков' }
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [] }
 ];
 
 function lessonRow({ title, url, art, detail }) {
-  if (!url) return `<div class="planned">${title}<span>${detail ? detail + ' · ' : ''}В планах</span></div>`;
+  if (!url) return `<div class="planned">${title}<span>${detail ? detail + ' — ' : ''}В планах</span></div>`;
   return `<a href="${url}" class="lesson ${art || ''}">
     ${art ? `<img alt="" src="assets/${art}.webp" width="110" height="110">` : ''}
     <div><h3>${title}</h3><p>${detail || ''}</p></div>

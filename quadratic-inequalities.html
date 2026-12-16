@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070818">
   <title>Решение квадратных неравенств — Аксиома</title>
-  <script type="module" src="quadratic/lesson.js?v=topic1"></script>
+  <script type="module" src="quadratic/lesson.js?v=topic2"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=axioma">
-  <link rel="stylesheet" href="quadratic/lesson.css?v=topic1">
+  <link rel="stylesheet" href="quadratic/lesson.css?v=topic2">
 <script defer src="site-nav.js"></script>
 </head>
-<body class="algebra">
+<body class="algebra" id="lesson-2">
   <header>
     <div class="bar">
       <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
@@ -24,7 +24,7 @@
     <h1>Решение квадратных неравенств</h1>
     <nav class="toolbar" aria-label="Уроки темы">
       <a href="#top" aria-current="page">Урок 1</a>
-      <span aria-disabled="true" title="В планах">Урок 2</span>
+      <a href="#lesson-2">Урок 2</a>
       <span aria-disabled="true" title="В планах">Урок 3</span>
       <span aria-disabled="true" title="В планах">Урок 4</span>
       <span aria-disabled="true" title="В планах">Урок 5</span>
@@ -32,6 +32,7 @@
     </nav>
     <noscript>Для графиков и проверки ответов включи JavaScript.</noscript>
 
+    <div id="first-lesson">
     <section id="graph">
       <h2>Как определить знак функции?</h2>
       <p>Выше оси <i>Ox</i> функция положительна, ниже оси отрицательна. Во всех общих точках графика и оси значение функции равно нулю.</p>
@@ -92,6 +93,40 @@
       <div id="practice"></div>
       <div id="finished" hidden role="status">Все восемь заданий решены верно!</div>
     </section>
+    </div>
+    <div id="second-lesson" hidden>
+      <section>
+        <h2>Разминка</h2>
+        <div class="pair quick">
+          <div class="panel"><h3>Куда направлены ветви?</h3><div id="branches"></div></div>
+          <div class="panel"><h3>Сколько общих точек с осью Ox?</h3><div id="crossings"></div></div>
+        </div>
+      </section>
+      <section>
+        <h2>Читаем график</h2>
+        <div class="panel plot-reader">
+          <div id="plots" role="group" aria-label="Выбор графика"></div>
+          <div class="pair">
+            <div id="plot"></div>
+            <div class="compare">
+              <div id="function-name" class="expression"></div>
+              <div id="operators" role="group" aria-label="Знак неравенства"></div>
+              <div id="graph-answer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section><h2>№ 404 — Два различных корня</h2><div class="panel tasks" id="two-roots"></div></section>
+      <section><h2>№ 404 — Случаи D = 0 и D &lt; 0</h2><div class="panel tasks" id="special"></div></section>
+      <section><h2>№ 404 — Самопроверка</h2><div class="pair quick" id="training"></div></section>
+      <details class="panel quick"><summary>Дополнительно — № 404 (6, 8)</summary><div id="extra"></div></details>
+      <section><h2>Найди ошибку</h2>
+        <div class="panel quick" id="mistakes"></div>
+      </section>
+      <section><h2>Домашнее задание</h2>
+        <div class="panel quick">№ 405 (1, 4, 5, 7, 9, 11) и № 407 (2, 3)<br>Дополнительно — № 418 (1)</div>
+      </section>
+    </div>
     <footer><a class="back" href="lessons.html#algebra">← Уроки алгебры</a><a href="#top">Наверх ↑</a></footer>
   <a class="to-bank" href="bank.html#/oge/13">Решать задание № 13 →</a>
   </main>
