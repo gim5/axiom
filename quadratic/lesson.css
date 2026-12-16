@@ -275,9 +275,9 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 @media print {#fullscreen-toggle {display:none}}
 
 #plot:not(.selected) .selection {display:none}
-#plot.selected {--interval:#c24b06}
-#plot.selected :is(.interval,.zero) {stroke:var(--interval)}
-#plot.selected:not(.strict) .zero {fill:var(--interval)}
+:is(#plot.selected,.q-third .selected) {--interval:#c24b06}
+:is(#plot.selected,.q-third .selected) :is(.interval,.zero) {stroke:var(--interval)}
+:is(#plot.selected,.q-third .selected):not(.strict) .zero {fill:var(--interval)}
 #score {display:inline-block;font-size:.62em;color:var(--blue)}
 #training [data-state=correct] {border-color:#149474}
 #second-lesson .options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -314,11 +314,13 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .q-third .switches {align-items:center;justify-content:center;gap:14px;margin-bottom:0}
 .q-third .switches .primary {background:var(--blue);color:white}
 .q-third .switches button:disabled {opacity:.5;cursor:default}
-.q-third .q-error {color:#b12237}
-.q-third .q-note {border-left:4px solid #d28211;padding-left:14px;margin-top:12px}
+.q-third .q-items {margin:0;padding-left:1.6em}
+.q-third .q-items li::marker {content:counter(list-item) ")  "}
+.q-third .q-items li+li {margin-top:14px}
+.q-third .q-formula {white-space:nowrap}
 .q-third figcaption {text-align:center}
 .q-third figcaption b {color:var(--blue)}
-.q-third figcaption strong {color:#00765c}
+.q-third figcaption strong {color:#475569}
 .q-third .q-key {width:100%;text-align:left;border-collapse:collapse;font:inherit}
 .q-third .q-key :is(th,td) {padding:6px;border-bottom:1px solid var(--line)}
 .q-third .q-key th {white-space:nowrap;font-size:inherit}

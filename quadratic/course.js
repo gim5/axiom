@@ -1,4 +1,4 @@
-import {thirdLesson,bindThird} from './third.js?v=40';
+import {thirdLesson,bindThird} from './third.js?v=41';
 const root = value => `<math><msqrt><mtext>${value}</mtext></msqrt></math>`;
 const quotient = (a,b) => `<math display="inline"><mstyle displaystyle="true"><mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac></mstyle></math>`;
 const fraction = (a,b) => quotient(`<mtext>${a}</mtext>`,`<mtext>${b}</mtext>`);
