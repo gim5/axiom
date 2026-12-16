@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070818">
+  <title>Контрольная работа № 2 — разбор нулевого варианта — Аксиома</title>
+  <script defer src="math-format.js"></script>
+  <script defer src="geometry-review.js"></script>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="site-nav.css?v=axioma">
+  <link rel="stylesheet" href="geometry-review.css">
+<script defer src="site-nav.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
+      <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice">Тренажёры</a><a href="lessons.html" aria-current="page">Уроки</a></nav>
+      <a class="random" href="bank.html#/random"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>Случайная задача</a>
+    </div>
+  </header>
+  <main>
+    <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
+    <h1>Разбор нулевого варианта контрольной работы № 2</h1>
+    <div class="controls">
+      <nav aria-label="Задачи">
+        <a href="#task-1">1</a>
+        <a href="#task-2">2</a>
+        <a href="#task-3">3</a>
+        <a href="#task-4">4</a>
+        <a href="#task-5">5</a>
+        <a href="#task-6">6</a>
+      </nav>
+      <button hidden type="button" id="screen">На весь экран</button>
+    </div>
+
+    <article>
+      <h2>Найдите углы правильного тридцатиугольника.</h2>
+      <svg viewBox="0 0 360 260" role="img" aria-label="Две соседние стороны и продолжение первой образуют смежные углы α и β">
+        <path class="guide" d="M170 125H340"/>
+        <path d="M23 125H170L313.8 155.6"/>
+        <path class="accent" d="M110 125A60 60 0 0 0 228.7 137.5M270 125A100 100 0 0 1 267.8 145.8"/>
+        <text x="165" y="163">α</text><text x="289" y="113">β</text>
+      </svg>
+      <ol>
+        <li>Внешние углы правильного многоугольника равны. При обходе всех вершин получаем полный оборот.<b>β = (360°)/30 = 12°</b></li>
+        <li>Внутренний угол α и внешний угол β смежные.<b>α = 180° − 12° = 168°</b></li>
+        <li>Каждый из 30 углов равен 168°.</li>
+      </ol>
+    </article>
+
+    <article>
+      <h2>Найдите площадь круга, описанного около квадрата со стороной 16 см.</h2>
+      <svg viewBox="0 0 360 280" role="img" aria-label="Диагональ квадрата проходит через центр круга O">
+        <circle cx="180" cy="140" r="120.21"/>
+        <path d="M95 55H265V225H95Z"/>
+        <path class="accent" d="M95 225L265 55"/>
+        <text x="180" y="47">16 см</text><text x="164" y="133">O</text><text x="233" y="108">R</text>
+      </svg>
+      <ol>
+        <li>Диагональ квадрата — диаметр круга. По теореме Пифагора<b>d² = 16² + 16² = 512 см².</b></li>
+        <li>Радиус вдвое меньше диаметра.<b>R² = (d²)/4 = 128 см²</b></li>
+        <li>Площадь круга S = πR² = 128π см².</li>
+      </ol>
+    </article>
+
+    <article>
+      <h2>Около окружности описан квадрат со стороной 36 см. Найдите сторону правильного треугольника, вписанного в эту окружность.</h2>
+      <svg viewBox="0 0 360 300" role="img" aria-label="Квадрат касается окружности, все три вершины треугольника лежат на ней">
+        <path class="guide" d="M60 42H300V282H60Z"/>
+        <circle cx="180" cy="162" r="120"/>
+        <path d="M180 42L283.92 222H76.08Z"/>
+        <path class="accent" d="M180 42V162L283.92 222"/>
+        <text x="180" y="30">36 см</text><text x="163" y="174">O</text>
+        <text x="197" y="117">R</text><text x="180" y="247">a</text>
+      </svg>
+      <ol>
+        <li>Диаметр окружности равен стороне квадрата.<b>R = 36/2 = 18 см</b></li>
+        <li>Для правильного треугольника радиус описанной окружности R = a/(√3). Выразим сторону.<b>a = R · √3</b></li>
+        <li>Сторона треугольника равна 18√3 см.</li>
+      </ol>
+    </article>
+
+    <article>
+      <h2>Радиус окружности, вписанной в правильный многоугольник, равен 12 см, а сторона многоугольника — 8√3 см. Найдите радиус описанной окружности и количество сторон многоугольника.</h2>
+      <svg viewBox="0 0 360 285" role="img" aria-label="Радиус OM перпендикулярен стороне AB и делит её пополам">
+        <path class="guide" d="M12 120A194 194 0 0 0 348 120M12 23A168 168 0 0 0 348 23"/>
+        <path d="M83 191L180 23L277 191Z"/>
+        <path class="accent" d="M180 23V191M165 191V176H180M132 184V198M228 184V198"/>
+        <text x="180" y="20">O</text><text x="68" y="211">A</text><text x="293" y="211">B</text>
+        <text x="180" y="214">M</text><text x="115" y="103">R</text><text x="198" y="137">12</text>
+        <text x="180" y="259">8√3 см</text>
+      </svg>
+      <ol>
+        <li>Радиус OM делит сторону AB пополам. В прямоугольном треугольнике OMA катет AM = 4√3 см.<b>R² = 12² + (4√3)² = 192</b></li>
+        <li>OA = √192 = 8√3 см. Значит, OA = OB = AB. Треугольник OAB равносторонний, поэтому ∠AOB = 60°.</li>
+        <li>Радиус равен 8√3 см. Число сторон n = (360°)/(60°) = 6.</li>
+      </ol>
+    </article>
+
+    <article>
+      <h2>Сторона треугольника равна 10√3 см, а прилежащие к ней углы равны 10° и 50°. Найдите длины дуг, на которые делят описанную окружность треугольника его вершины.</h2>
+      <svg viewBox="0 0 360 300" role="img" aria-label="Угол A равен 10°, угол B равен 50°. Точка C лежит на меньшей дуге AB">
+        <path class="major" d="M180 32A120 120 0 1 0 283.92 212"/>
+        <path class="minor" d="M180 32A120 120 0 0 1 298.18 172.84"/>
+        <path class="short" d="M298.18 172.84A120 120 0 0 1 283.92 212"/>
+        <path d="M180 32L298.18 172.84L283.92 212Z"/>
+        <text x="180" y="23">A</text><text x="300" y="229">B</text><text x="317" y="179">C</text>
+        <text x="216" y="142" transform="rotate(60 216 142)">10√3 см</text>
+        <circle class="dot" cx="180" cy="152" r="3"/><text x="161" y="160">O</text>
+      </svg>
+      <ol>
+        <li>Пусть ∠A = 10°, ∠B = 50°. Тогда ∠C = 180° − 10° − 50° = 120°. По теореме синусов при sin 120° = (√3)/2 получаем<b>2R = (10√3)/(sin 120°) = 20 см.</b></li>
+        <li>Умножим каждый вписанный угол на 2, чтобы найти градусную меру соответствующей дуги. Угол C опирается на большую дугу AB, которая не содержит C.<b><span class="short">BC — 20°</span> <span class="minor">AC — 100°</span> <span class="major">AB — 240°</span></b></li>
+        <li>Длина дуги с градусной мерой α равна 20π · (α)/(360°).<b><span class="short">BC — (10π)/9 см</span> <span class="minor">AC — (50π)/9 см</span> <span class="major">AB — (40π)/3 см</span></b></li>
+      </ol>
+    </article>
+
+    <article>
+      <h2>Углы квадрата срезали так, что получили правильный восьмиугольник со стороной 4 см. Найдите сторону данного квадрата.</h2>
+      <svg viewBox="0 0 360 300" role="img" aria-label="Сторона квадрата состоит из двух катетов x и стороны восьмиугольника длиной 4 см">
+        <path class="guide" d="M60 42H300V282H60Z"/>
+        <path class="accent" d="M60 42H130.3L60 112.3Z"/>
+        <path d="M130.3 42H229.7L300 112.3V211.7L229.7 282H130.3L60 211.7V112.3Z"/>
+        <text x="95" y="31">x</text><text x="265" y="31">x</text><text x="44" y="83">x</text>
+        <text x="180" y="31">4 см</text><text x="113" y="101">4</text>
+      </svg>
+      <ol>
+        <li>Внешний угол правильного восьмиугольника равен (360°)/8 = 45°. Каждый срезанный треугольник прямоугольный с двумя углами по 45°.</li>
+        <li>Катеты равны x, гипотенуза равна 4 см. По теореме Пифагора<b>2x² = 16, поэтому x = √8 = 2√2 см.</b></li>
+        <li>Сторона квадрата равна x + 4 + x = (4 + 4√2) см.</li>
+      </ol>
+    </article>
+    <footer><a href="https://algeomath.ru/геометрия-9-контрольная-2-в34/">Источник заданий — Algeomath</a></footer>
+  </main>
+</body>
+</html>

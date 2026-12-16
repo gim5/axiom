@@ -3,6 +3,8 @@ const subjects = [
   { id: 'geometry', name: 'Геометрия', lessons: [
     { title: 'Длина окружности и площадь круга', url: 'circle.html', art: 'ring',
       detail: 'Два урока о дугах, секторах и выводе формул' },
+    { title: 'Разбор нулевого варианта контрольной работы № 2', url: 'geometry-review.html', art: 'square',
+      detail: '9 класс — правильные многоугольники, круг и дуги' },
     { title: 'Сложная планиметрия', url: 'book25.html', art: 'crystal',
       detail: '16 занятий и справочник для 8–9 классов' }
   ] },
