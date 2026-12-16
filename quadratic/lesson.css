@@ -301,3 +301,33 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .course :is(.steps,.sheet-tasks) li+li,.course .panel p+p {margin-top:12px}
 .course .sheet-tasks {font:clamp(20px,2vw,28px)/1.5 Cambria,serif}
 .course .exercise .expression {overflow-wrap:anywhere}
+
+/* Lesson 3 */
+.q-third .panel {font:clamp(20px,1.9vw,27px)/1.45 Cambria,Georgia,serif;overflow-wrap:anywhere}
+.q-third .result {color:var(--ink);padding-left:0}
+.q-third .sketch {max-width:342px}
+.q-third .pair {align-items:stretch}
+.q-third .pair > * {min-width:0}
+.q-third .q-steps {margin-top:12px;padding:14px;background:#f6f7ff;border-radius:16px}
+.q-third .q-caption,.q-third .switches,.q-third button {font:600 clamp(15px,1.3vw,18px)/1.4 Manrope,sans-serif}
+.q-third .q-caption {color:var(--blue);margin-bottom:10px}
+.q-third .switches {align-items:center;justify-content:center;gap:14px;margin-bottom:0}
+.q-third .switches .primary {background:var(--blue);color:white}
+.q-third .switches button:disabled {opacity:.5;cursor:default}
+.q-third .q-error {color:#b12237}
+.q-third .q-note {border-left:4px solid #d28211;padding-left:14px;margin-top:12px}
+.q-third figcaption {text-align:center}
+.q-third figcaption b {color:var(--blue)}
+.q-third figcaption strong {color:#00765c}
+.q-third .q-key {width:100%;text-align:left;border-collapse:collapse;font:inherit}
+.q-third .q-key :is(th,td) {padding:6px;border-bottom:1px solid var(--line)}
+.q-third .q-key th {white-space:nowrap;font-size:inherit}
+.q-third .q-key tr > :first-child {width:32%}
+.q-third .exercise summary {font-size:18px}
+.q-third .q-final label {font:700 clamp(17px,1.55vw,22px) Manrope,sans-serif}
+@media(max-width:760px) {
+  .q-third .pair {grid-template-columns:1fr}
+  .q-third .switches {gap:6px}
+  .q-third .switches button {padding:8px}
+  .q-third .q-steps {padding:9px}
+}
