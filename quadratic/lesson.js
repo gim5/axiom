@@ -1,4 +1,4 @@
-import {buildLessons} from './course.js?v=intervals5';
+import {buildLessons} from './course.js?v=third40';
 import {setupSecondLesson} from './second.js?v=practice3';
 import {diagnose} from './check.js?v=intervals5';
 
@@ -168,7 +168,7 @@ function rootLabel(label,x,y) {
   if (typeof label === 'string') return `<text x="${x}" y="${y}">${label}</text>`;
   return `<g class="root-fraction" transform="translate(${x} ${y-10})">
     ${label.negative ? '<text x="-14" y="5">−</text>' : ''}
-    <text y="-3">1</text><path d="M-7 0H7" stroke="currentColor"/>
+    <text y="-3">${label.top ?? 1}</text><path d="M-7 0H7" stroke="currentColor"/>
     <text y="15">${label.bottom}</text></g>`;
 }
 
@@ -381,7 +381,7 @@ $('#practice').addEventListener('click', event => {
 });
 
 setupSecondLesson({question, sketch, frac});
-const lessons = [$('#first-lesson'), $('#second-lesson'), ...buildLessons(question, frac)];
+const lessons = [$('#first-lesson'), $('#second-lesson'), ...buildLessons(question, frac, sketch)];
 const links = [...document.querySelectorAll('.toolbar a')];
 function selectLesson() {
   const index = Math.max(0, links.findIndex(link => link.hash === location.hash));
