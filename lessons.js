@@ -8,7 +8,7 @@ const subjects = [
   ] },
   { id: 'algebra', name: 'Алгебра', lessons: [
     { title: 'Решение квадратных неравенств', url: 'quadratic-inequalities.html', art: 'wave',
-      detail: 'Доступны уроки 1 и 2 из 6' },
+      detail: '6 уроков по графическому способу и методу рационализации' },
     { title: 'Системы уравнений с двумя переменными', detail: '5 уроков' }
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [] }
