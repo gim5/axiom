@@ -105,7 +105,7 @@ function home() {
   const credit = element('p', '', 'course-credit');
   const author = element('a', 'Андрея Яковличева');
   author.href = 'https://yakovlichev.ru/p/workbooks/';
-  credit.append('Методический источник — задачник ', author, ' по геометрии для ОГЭ № 25.');
+  credit.append('Методический источник – задачник ', author, ' по геометрии для ОГЭ № 25.');
   content.append(
     intro('Сложная планиметрия', 'Научись выбирать первый ход и обосновывать решение геометрической задачи.', 'ОГЭ № 25'),
     cards, credit
@@ -118,7 +118,7 @@ function catalog(section) {
   const grade = section.id.startsWith('grade-');
   for (const item of items) {
     const label = grade ? 'Занятие ' + lessonNumber(item.id) +
-      (saved.has(item.id) ? ' — пройдено' : '') : '';
+      (saved.has(item.id) ? ' – пройдено' : '') : '';
     grid.append(card(section.id, item.id, item.title, item.cue ?? item.idea ?? item.intro, label));
   }
   content.append(intro(section.title, section.description, 'Планиметрия'));
@@ -204,7 +204,7 @@ function methodPage(section, method) {
   const related = panel('Связанные темы');
   related.append(link(reference.title, 'reference', reference.id, 'course-text-link'));
   for (const lesson of apply) {
-    related.append(link('Занятие ' + lessonNumber(lesson.id) + ' — ' + lesson.title,
+    related.append(link('Занятие ' + lessonNumber(lesson.id) + ' – ' + lesson.title,
       'grade-' + lesson.id[0], lesson.id, 'course-text-link'));
   }
   content.append(back(section), intro(method.title, method.cue, 'Методы'), body);
@@ -328,7 +328,7 @@ function render(focus = false) {
   else lessonPage(section, item);
 
   const heading = content.querySelector('h1');
-  document.title = heading.textContent + ' — Аксиома';
+  document.title = heading.textContent + ' – Аксиома';
   if (focus) {
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);

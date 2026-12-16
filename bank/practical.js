@@ -22,7 +22,7 @@ function examples({ id, title }) {
 }
 
 export function practicalIndex(main, arrow, pager) {
-  document.title = 'Практические задачи ОГЭ № 1–5 — Аксиома';
+  document.title = 'Практические задачи ОГЭ № 1–5 – Аксиома';
   main.innerHTML = `
     <nav class="crumb" aria-label="Навигация"><a href="#/oge">Банк ОГЭ</a><span>/</span> Задания № 1–5</nav>
     <div class="hub-intro">
@@ -96,7 +96,7 @@ function bindAnswers(form, key, questions, matches, record) {
 
 export async function practicalExercise(main, topic, position, controls, matches, record) {
   const { id, title, count } = topic;
-  document.title = `${title}, блок ${position} (ОГЭ № 1–5) — Аксиома`;
+  document.title = `${title}, блок ${position} (ОГЭ № 1–5) – Аксиома`;
   main.innerHTML = `
     <nav class="crumb" aria-label="Навигация">
       <a href="#/oge">Банк ОГЭ</a><span>/</span><a href="${base}">Задания № 1–5</a><span>/</span> Блок ${position}

@@ -1,7 +1,7 @@
 'use strict';
 
 function openCredit(){
-  document.title='Зачёт по свойствам функции — Аксиома';
+  document.title='Зачёт по свойствам функции – Аксиома';
   const hub=document.querySelector('#root');
   const storageKey='axioma.credit.v1';
   const cases=Object.fromEntries(creditCases.map(item=>[item.id,item]));

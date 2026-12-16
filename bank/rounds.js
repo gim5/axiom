@@ -22,7 +22,7 @@ export function practiceMenu(section, task, similar) {
     return `<option value="${href}${target}/similar" ${similar && item === group ? 'selected' : ''}>${item.title}</option>`;
   });
   const starts = tasks.filter((item, index) => item.round !== tasks[index - 1]?.round);
-  const rounds = starts.map(item => `<option value="${href}${item.id}">Круг ${item.round} — с задачи ${tasks.indexOf(item) + 1}</option>`);
+  const rounds = starts.map(item => `<option value="${href}${item.id}">Круг ${item.round} – с задачи ${tasks.indexOf(item) + 1}</option>`);
   return `<div class="practice">
     <select aria-label="Выбор прототипа или круга">
       <option value="${href}${id}">Все прототипы по кругу</option>

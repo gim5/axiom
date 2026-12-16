@@ -6,7 +6,7 @@ async function openPractice() {
     const content = document.querySelector('#geometry').content.cloneNode(true);
     document.body.replaceChildren(content);
     document.querySelector('#graphStyle').disabled = true;
-    document.title = 'Геометрические утверждения — Аксиома';
+    document.title = 'Геометрические утверждения – Аксиома';
     openGeometry();
   } else if (task === 'credit') {
     for (const name of ['linear', 'credit-data', 'credit']) {

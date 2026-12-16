@@ -148,7 +148,7 @@ function inputMarkup(t,r,locked){
   }).join('')+'</div>';
   return '<div class="answer-row">'+t.key.map((_,i)=>{
     const correct=locked && r.last[i]===t.key[i];
-    return '<label>'+answerLetters[i]+'<select data-pair="'+i+'" aria-label="Ответ для '+answerLetters[i]+'" '+(locked?'disabled class="'+(correct?'right':'wrong')+'"':'')+'>'+ticks(t.key.length+1).map(n=>'<option value="'+n+'" '+(r.draft[i]===n?'selected':'')+'>'+(n||'—')+'</option>').join('')+'</select>'+(locked?'<small class="'+(correct?'right-text':'wrong-text')+'">'+(correct?'✓ Верно':'× Ошибка')+'</small>':'')+'</label>';
+    return '<label>'+answerLetters[i]+'<select data-pair="'+i+'" aria-label="Ответ для '+answerLetters[i]+'" '+(locked?'disabled class="'+(correct?'right':'wrong')+'"':'')+'>'+ticks(t.key.length+1).map(n=>'<option value="'+n+'" '+(r.draft[i]===n?'selected':'')+'>'+(n||'–')+'</option>').join('')+'</select>'+(locked?'<small class="'+(correct?'right-text':'wrong-text')+'">'+(correct?'✓ Верно':'× Ошибка')+'</small>':'')+'</label>';
   }).join('')+'</div>';
 }
 function bank(id,pack,f,s,t) {
@@ -202,7 +202,7 @@ function bankEnd(id,pack,s,first){
   root.innerHTML=nav(id,set.group)+'<section class="sheet stack"><div class="meta">'+set.group+' / Подборка '+set.number+'</div><h1>Итоги подборки</h1><p class="stats">С первой попытки: '+hits+' из '+set.tasks.length+'.</p>'+
     '<div class="stack">'+set.tasks.map((t,i)=>{
       const r=s.records[t.id],msg=!r?.last?'Без ответа':r.first?'Верно с первой попытки':correctAnswer(t,r.last)?'Верно после повторения':'Есть ошибки';
-      return '<p><a href="'+page(id,'bank/'+t.id)+'">Задание '+(i+1)+'</a> — '+msg+'</p>';
+      return '<p><a href="'+page(id,'bank/'+t.id)+'">Задание '+(i+1)+'</a> – '+msg+'</p>';
     }).join('')+'</div><div class="actions">'+(next?link(page(id,'bank/'+next.id),'Следующая подборка',true):'')+link(page(id,'catalog'),'Все подборки')+'</div></section>';
 }
 function render(event){
@@ -217,7 +217,7 @@ function render(event){
   else if(mode==='lab' && missions[Number(item)-1])runMission(id,s,Number(item)-1,null);
   else if(mode==='practice' && task && missions[Number(detail)-1])runMission(id,s,Number(detail)-1,task);
   else home(id,pack,f,s);
-  document.title=(root.querySelector('h1')?.innerText.replace(/\s+/g,' ') || pack.title)+' — Аксиома';
+  document.title=(root.querySelector('h1')?.innerText.replace(/\s+/g,' ') || pack.title)+' – Аксиома';
   const previous = event?.oldURL ? new URL(event.oldURL).hash : '';
   if (task && mode==='bank' && previous.startsWith(page(id,'practice/'+task.id+'/'))) {
     root.querySelector('#bank-result').scrollIntoView({block:'center'});
