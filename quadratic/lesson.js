@@ -1,3 +1,4 @@
+import {setupSecondLesson} from './second.js?v=1';
 import {diagnose} from './check.js?v=intervals';
 
 const $ = selector => document.querySelector(selector);
@@ -29,11 +30,12 @@ const messages = {
   correct: 'Верно!'
 };
 
-function question(problem, i) {
+function question(problem, i, practice = false) {
+  const numbered = practice || i < 2;
   const form = document.createElement('form');
-  form.className = i < 2 ? 'panel exercise' : 'exercise';
-  const label = i < 2
-    ? '<span class="number">'+(i+1)+'</span><span class="expression">'+problem.label+'</span>'
+  form.className = numbered ? 'panel exercise' : 'exercise';
+  const label = numbered
+    ? '<span class="number">'+(practice ? problem.number : i+1)+'</span><span class="expression">'+problem.label+'</span>'
     : 'Ответ';
   form.innerHTML = `
     <label for="answer-${i}">${label}</label>
@@ -47,10 +49,16 @@ function question(problem, i) {
   const input = form.querySelector('input');
   const message = form.querySelector('.message');
   function feedback(result) {
-    if (result === 'correct') solved.add(i);
-    else solved.delete(i);
+
     form.dataset.state = result;
     input.setAttribute('aria-invalid', String(Boolean(result && result !== 'correct')));
+    if (practice) {
+      message.textContent = result === 'wrong' ? 'Пока неверно.' :
+        result === 'boundary' ? 'Проверь границы.' : messages[result] || '';
+      return;
+    }
+    if (result === 'correct') solved.add(i);
+    else solved.delete(i);
     const tangent = problem.a && problem.b**2 === 4*problem.a*problem.c;
     if (result === 'boundary' && tangent) {
       message.textContent = 'Парабола касается оси Ox. Подходит ли точка касания при знаке ' + problem.op + '?';
@@ -70,7 +78,10 @@ function question(problem, i) {
   for (const key of ['(',')','[',']',';','−','/','∞','∪','ℝ','∅']) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = key;
+    if (key === '/') {
+      button.innerHTML = frac('□','□');
+      button.setAttribute('aria-label','Дробная черта');
+    } else button.textContent = key;
     button.addEventListener('mousedown', event => event.preventDefault());
     button.onclick = () => {
       input.focus({preventScroll:true});
@@ -133,6 +144,14 @@ function graph() {
 graph();
 
 // d is the sign of the discriminant. Each diagram has its own vertical scale.
+function rootLabel(label,x,y) {
+  if (typeof label === 'string') return `<text x="${x}" y="${y}">${label}</text>`;
+  return `<g class="root-fraction" transform="translate(${x} ${y-10})">
+    ${label.negative ? '<text x="-14" y="5">−</text>' : ''}
+    <text y="-3">1</text><path d="M-7 0H7" stroke="currentColor"/>
+    <text y="15">${label.bottom}</text></g>`;
+}
+
 function sketch(a,d,labels = d > 0 ? ['x₁','x₂'] : ['x₀'], selection, index) {
   const sign = a > 0 ? '+' : '−';
   const vertex = 76 + 32*a*d;
@@ -168,7 +187,7 @@ function sketch(a,d,labels = d > 0 ? ['x₁','x₂'] : ['x₀'], selection, inde
     <path class="curve" d="${path}"/>
     ${overlay}
     ${xs.map((x,i) => `<circle class="zero" cx="${x}" cy="76" r="4.8"/>
-      <text x="${d > 0 ? x+(i ? 10 : -10) : x}" y="${82+24*a}">${labels[i]}</text>`).join('')}
+      ${rootLabel(labels[i], d > 0 ? x+(i ? 10 : -10) : x, 82+24*a)}`).join('')}
     <g class="signs">
       <text x="29" y="${84-22*a}">${sign}</text>
       <text x="222" y="${84-22*a}">${sign}</text>
@@ -221,7 +240,7 @@ const notes = [
     polynomial:'2x² − x − 1', a:'2', d:1,
     discriminant:'D = (−1)² − 4 · 2 · (−1) = 9 > 0',
     zeros:`x₁ = ${frac('1 − 3','4')} = −${frac('1','2')}<br>x₂ = ${frac('1 + 3','4')} = 1`,
-    labels:['−½','1'], selection:'outside',
+    labels:[{bottom:2, negative:true},'1'], selection:'outside',
     guide:'Спроецируй обе части графика выше оси на Ox. Нули исключи.',
     hint:'Проверь знак при x = 0 и при x = 2. Где график выше оси Ox?'
   },
@@ -229,7 +248,7 @@ const notes = [
     polynomial:'−9x² + 6x − 1', a:'−9', d:0,
     equivalent:'9x² − 6x + 1 = 0',
     discriminant:'D = (−6)² − 4 · 9 · 1 = 0',
-    zeros:`x₀ = ${frac('6','2 · 9')} = ${frac('1','3')}`, labels:['⅓'], selection:'all',
+    zeros:`x₀ = ${frac('6','2 · 9')} = ${frac('1','3')}`, labels:[{bottom:3}], selection:'all',
     guide:'По обе стороны от точки касания график ниже оси. Саму точку исключи.',
     hint:'У исходной параболы ветви направлены вниз. Сравни знак функции слева и справа от точки касания.'
   },
@@ -278,7 +297,7 @@ function example(note,index) {
       ${note.equivalent ? `<p>Умножим обе части уравнения на −1.</p>${math(note.equivalent)}` : ''}
       ${math(note.discriminant)}
       ${note.d < 0 ? `<p>${note.zeros}</p>` : math(note.zeros)}`],
-    ['Сделаем эскиз параболы', `<p>Отметим знаки функции. Ищем значения x, при которых ${
+    ['Схематичное изображение параболы', `<p>Отметим знаки функции. Ищем значения x, при которых ${
       problem.op === '>' ? 'график выше оси Ox.' : problem.op === '<' ? 'график ниже оси Ox.' :
       'график ниже оси Ox или на ней.'}</p>`],
     ['Выберем решения на оси Ox', `<p>${note.guide} Запиши ответ самостоятельно.</p>`]
@@ -340,3 +359,19 @@ function updateToggle() {
 $('#practice').addEventListener('click', event => {
   if (event.target.closest('.step-controls')) updateToggle();
 });
+
+setupSecondLesson({question, sketch, frac});
+function selectLesson() {
+  const second = location.hash === '#lesson-2';
+  $('#first-lesson').hidden = second;
+  $('#second-lesson').hidden = !second;
+  document.querySelectorAll('.toolbar a').forEach(link => {
+    if ((link.hash === '#lesson-2') === second) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  document.title = 'Решение квадратных неравенств — Урок ' + (second ? 2 : 1) + ' — Аксиома';
+  $('footer a:last-child').href = second ? '#lesson-2' : '#top';
+  if (second) window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', selectLesson);
+selectLesson();
