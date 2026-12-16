@@ -54,6 +54,31 @@ function assessment(n,variants) {
     '<button type="button" class="primary print-work">Печать обоих вариантов</button>'));
 }
 
+// One trial at a time. Leave the interval chart for the class to construct.
+function probe(kind) {
+  return `<div class="probe" data-kind="${kind}">
+    <div class="switches" role="group" aria-label="Выбери значение x">
+      ${[-4,-3,-2,0,1,2,3,4,5].map(x=>`<button type="button" aria-pressed="false" value="${x}">${String(x).replace('-','−')}</button>`).join('')}
+    </div><output>Выбери значение x</output></div>`;
+}
+
+function bindProbe(box) {
+  const sign = n => n > 0 ? '+' : n < 0 ? '−' : '0';
+  const kind = box.dataset.kind;
+  for (const button of box.querySelectorAll('button')) {
+    button.onclick = () => {
+      for (const other of box.querySelectorAll('button')) other.setAttribute('aria-pressed',String(other===button));
+      const x = Number(button.value);
+      const a = x+3, b = x-1, c = x-3;
+      const middle = kind === 'square' ? b*b : b;
+      const result = kind === 'ratio'
+        ? (b === 0 ? 'Дробь не определена' : `Числитель: ${sign(a*c)}, знаменатель: ${sign(b)}, дробь: ${sign(a*c/b)}`)
+        : `Множители: ${[a,middle,c].map(sign).join(', ')}. Произведение: ${sign(a*middle*c)}`;
+      box.querySelector('output').textContent = `x = ${button.textContent}. ${result}`;
+    };
+  }
+}
+
 export function buildLessons(question,frac) {
   const half = frac(1,2);
   const third = frac(1,3);
@@ -62,8 +87,18 @@ export function buildLessons(question,frac) {
   const practice = {
     3: [['x(x + 5) − 2 < 4x',1,1,-2,'<'],['11 − (x + 1)² ≤ x',-1,-3,10,'≤']],
     4: [[`D(y), y = ${root('9 − x²')}`,-1,0,9,'≥'],[`D(y), y = ${inverseRoot(1,'4x − x²')}`,-1,4,0,'>']],
-    5: [['|2x − 1| > |x + 2|',3,-8,-3,'>'],['|3x + 1| ≤ |x − 5|',8,16,-24,'≤']],
-    6: [[`${fraction('2x + 1','x − 4')} < 0`,2,-7,-4,'<'],['|x| (x² − 5x + 6) < 0',1,-5,6,'<']]
+    5: [
+      ['(x + 2)(x − 1)(x − 4) < 0',[-2,1,4],'<'],
+      ['x(x + 3)(x − 2) ≥ 0',[-3,0,2],'≥'],
+      ['(x² − 4)(x − 5) ≤ 0',[-2,2,5],'≤'],
+      ['(x² − 1)(x² − 9) > 0',[-3,-1,1,3],'>']
+    ],
+    6: [
+      ['(x − 2)²(x + 1) ≤ 0',[-1,2,2],'≤'],
+      [`${fraction('x − 1','x + 3')} ≥ 0`,[1],'≥',[-3]],
+      [`${fraction('x² − 4','x − 1')} < 0`,[-2,2],'<',[1]],
+      [`${fraction('x + 4','(x − 2)²')} > 0`,[-4],'>',[2,2]]
+    ]
   };
   const thirdLesson = warm([
     ['Раскрой скобки в −(x + 2)²','−x² − 4x − 4'],
@@ -114,68 +149,67 @@ export function buildLessons(question,frac) {
     ['x² − 5x + 4 ≤ 0','−2x² + 3x + 2 < 0','x² + 6x + 9 > 0','x(x − 4) − 3 < 2 − 8x','Сколько целых решений у неравенства x² + 2x − 8 < 0?']
   ]) + home('№ 409 (1, 2), № 413, № 415 (1), № 420, № 425 (1)<br>Дополнительно – № 422 (1) или № 427 (1)');
 
-  const fifthLesson = warm([
-    ['Сравни |−7| и |5|, затем (−7)² и 5²','7 > 5, 49 > 25'],
-    [`Сравни ${root(13)} и ${root(17)}`,`${root(13)} < ${root(17)}`],
-    ['Разложи (x − 1)² − 9 на множители','(x − 4)(x + 2)'],
-    ['Если a > b ≥ 0, какой знак у a² − b²?','Положительный']
-  ]) + tasks('Разбор ошибок',[
-    ['При D = 0 решение всегда одно?','Нет. Например, (x − 4)² > 0 при x ≠ 4.'],
-    ['Сколько целых чисел в (−2; 4)?','5']
-  ]) + tasks('Как сравнить модули?',[
-    ['|x − 3| < |2x + 1|',`(x − 3)² < (2x + 1)²<br>(−∞; −4) ∪ (${frac(2,3)}; +∞)`]
-  ]) + section('Метод рационализации',panel(`
-    <p>На области допустимых значений заменяем выражение более простым с тем же знаком и теми же нулями.</p>
-    <div class="rule">|A| > |B| ⇔ (A − B)(A + B) > 0</div>
-    <div class="rule">${root('A')} > ${root('B')} ⇔ A > B <small>при A ≥ 0 и B ≥ 0</small></div>`)) +
-  training() + tasks('Сравниваем квадратные корни',[
-    [`${root('x + 5')} > ${root('2x − 1')}`,`[${half}; 6)`],
-    [`${root('x² − 4')} ≤ ${root('3x')}`,'[2; 4]'],
-    ['№ 429 (1) – замена t = |x| в x² − 8|x| − 33 < 0','(−11; 11)']
-  ]);
-
-  const endpoints = [-4,-3,5];
-  const sets = [
-    ['(−4; −3) ∪ (5; +∞)',[[-4,-3],[5,null]]],
-    ['[−4; −3] ∪ [5; +∞)',[[-4,-3,true,true],[5,null,true]]],
-    ['(−∞; −4)',[[null,-4]]],
-    ['(−∞; −4] ∪ {−3; 5}',[[null,-4,false,true],[-3,-3,true,true],[5,5,true,true]]]
-  ];
-  const sixthLesson = warm([
-    [`Где равны нулю x², |x|, ${root('x')} и (x − 3)²?`,'0, 0, 0 и 3 соответственно'],
-    ['Чем заменить |x − 2| − |x + 3| с сохранением знака?','−5(2x + 1)'],
-    [`Чем заменить ${root('x + 4')} − ${root('2x − 1')}?`,`5 − x при x ≥ ${half}`],
-    [`Совпадают ли знаки ${fraction('A','B')} и AB?`,'Да, при B ≠ 0.']
-  ]) + section('Рационализация дробей',panel(`
-    <p>При B ≠ 0 умножаем обе части на B² > 0.</p>
-    <div class="rule">${fraction('A','B')} ≥ 0 ⇔ AB ≥ 0 <small>при B ≠ 0</small></div>`+
-    answer(`${fraction('x − 2','x + 3')} ≥ 0`,'(−∞; −3) ∪ [2; +∞)'))) +
-  tasks('№ 431 – неотрицательные множители',[
-    ['1) |x| (x² + 3x − 10) < 0','(−5; 0) ∪ (0; 2)'],
-    ['3) (x − 2)²(x² − 8x − 9) < 0','(−1; 2) ∪ (2; 9)'],
-    [`5) ${fraction('x² + 7x − 8','(x − 4)²')} ≥ 0`,'(−∞; −8] ∪ [1; 4) ∪ (4; +∞)']
+  const fifthLesson = section('Что изменит третий множитель?',panel(`
+    <div class="rule">(x + 3)(x − 1) > 0</div>
+    <div class="rule">(x + 3)(x − 1)(x − 3) > 0</div>
+    <p>Первое неравенство удобно решить с помощью параболы. А у второго три разных нуля. Может ли парабола пересечь ось Ox трижды?</p>
+    <p>При x = 2 и x = 4 первые два множителя положительны. В обоих ли случаях подходит x?</p>`)) +
+  section('Где может измениться знак?',panel(`
+    <p>Сравни x = 4 и x = 5. Придумай ещё одно число из того же промежутка. Придётся ли проверять каждое число?</p>
+    ${probe('product')}
+    <p>Каждый линейный множитель меняет знак только при переходе через свой нуль. Между соседними нулями знаки всех множителей постоянны. Поэтому достаточно одной пробы на каждом промежутке.</p>`)) +
+  section('Метод интервалов',panel(`
+    <ol class="steps"><li>Сравни произведение с нулём. Отметь нули множителей на оси.</li>
+    <li>Выбери по одному числу из каждого промежутка, включая крайние. Определи знак произведения.</li>
+    <li>Выбери подходящие промежутки. Проверь, входят ли в ответ сами нули.</li></ol>`)) +
+  tasks('У доски',[
+    ['1) (x + 3)(x − 1)(x − 3) > 0','(−3; 1) ∪ (3; +∞)'],
+    ['2) (x + 3)(x − 1)(x − 3) ≤ 0','(−∞; −3] ∪ [1; 3]'],
+    ['3) (4 − x)(x + 2)(x − 1) ≥ 0','(−∞; −2] ∪ [1; 4]'],
+    ['4) x(x + 4)(x − 2)(x − 5) < 0','(−4; 0) ∪ (2; 5)']
   ]) + training() +
-  section('№ 433 – четыре неравенства',panel(
-    `<div class="rule">F(x) = (x + 4)${root('x² − 2x − 15')}</div>`+
-    answer('ОДЗ','(−∞; −3] ∪ [5; +∞)')+answer('Нули функции','−4, −3, 5')+
-    switcher(['F(x) &gt; 0','F(x) ≥ 0','F(x) &lt; 0','F(x) ≤ 0'],'sign',
-      sets.map(([label,segments])=>answer('Ответ',line(endpoints,segments,label)+label))))) +
-  assessment(2,[
-    ['|x − 3| ≤ |x + 1|','|2x + 1| > |x − 2|',`${root('x + 4')} ≥ ${root('2x − 1')}`,`${fraction('x − 3','x + 2')} ≤ 0`,'(x − 1)²(x² − 5x + 4) < 0'],
-    ['|x + 4| ≤ |x − 2|','|2x − 1| > |x + 2|',`${root('x + 5')} ≥ ${root('2x + 1')}`,`${fraction('x + 3','x − 2')} ≤ 0`,'(x + 1)²(x² + 5x + 4) < 0']
-  ]) + home('№ 430 (2), № 432 (1, 3, 4), № 434 (1, 4), № 443<br>Дополнительно – № 435 (1)');
+  tasks('Какой способ удобнее?',[
+    ['x² − 7x + 8 < 0. Нужно ли раскладывать на множители?','Нет. Удобно использовать параболу.'],
+    ['(x² − 9)(x − 2) ≥ 0. Стоит ли раскрывать скобки?','Удобнее сохранить произведение. Ответ: [−3; 2] ∪ [3; +∞)']
+  ]) + home('<ol class="sheet-tasks"><li>(x + 5)(x − 2)(x − 4) < 0</li><li>x(3 − x)(x + 1) ≥ 0</li><li>(x² − 16)(x − 1) ≤ 0</li><li>Сколько целых решений у неравенства (x² − 1)(x² − 25) < 0?</li></ol>');
+
+  const sixthLesson = section('Всегда ли знаки чередуются?',panel(`
+    <div class="rule">(x + 3)(x − 1)(x − 3) > 0</div>
+    <div class="rule">(x + 3)(x − 1)²(x − 3) > 0</div>
+    <p>Нули остались прежними. Сравни знаки при x = 0 и x = 2. Что происходит с квадратом при переходе через 1?</p>
+    ${probe('square')}
+    <p>Множитель чётной степени сохраняет знак при переходе через свой нуль. Саму точку проверяй отдельно.</p>`)) +
+  section('Нуль или запрет?',panel(`
+    <div class="rule">${fraction('(x + 3)(x − 3)','x − 1')} ≥ 0</div>
+    <p>Сравни знаки дроби и произведения из первого примера при x ≠ 1. Что произойдёт при x = 1?</p>
+    ${probe('ratio')}
+    <p>Отметь на оси нули числителя и знаменателя. Нули знаменателя всегда выкалывай, даже при нестрогом знаке. На каждом промежутке сравни знаки числителя и знаменателя.</p>`)) +
+  tasks('У доски',[
+    ['1) (x + 2)(x − 1)² ≤ 0','(−∞; −2] ∪ {1}'],
+    ['2) (x + 2)(x − 1)² > 0','(−2; 1) ∪ (1; +∞)'],
+    [`3) ${fraction('x − 4','x + 2')} ≤ 0`,'(−2; 4]'],
+    [`4) ${fraction('(x + 3)(x − 3)','x − 1')} ≥ 0`,'[−3; 1) ∪ [3; +∞)'],
+    [`5) ${fraction('x − 2','(x + 1)²')} < 0`,'(−∞; −1) ∪ (−1; 2)']
+  ]) + training() +
+  tasks('Проверь ответ ученика',[
+    [`${fraction('(x − 2)(x + 1)','x − 2')} ≥ 0<br>Ответ ученика: [−1; +∞)`,'Неверно. Ответ: [−1; 2) ∪ (2; +∞)']
+  ]) + assessment(2,[
+    ['(x + 1)(x − 2)(x − 5) > 0','(x − 3)²(x + 2) ≤ 0',`${fraction('x + 4','x − 1')} ≥ 0`,`${fraction('x(x − 3)','x + 2')} < 0`],
+    ['(x + 5)(x + 2)(x − 1) < 0','(x + 3)²(x − 2) ≥ 0',`${fraction('x − 4','x + 1')} ≤ 0`,`${fraction('x(x + 3)','x − 2')} > 0`]
+  ]) + home(`<ol class="sheet-tasks"><li>(x − 5)(x + 1)² ≥ 0</li><li>${fraction('x + 2','x − 3')} < 0</li><li>${fraction('x² − 9','x + 1')} ≤ 0</li><li>${fraction('x − 4','(x − 2)²')} ≥ 0</li></ol>`);
 
   const titles = ['Неравенства, сводящиеся к квадратным','Применение квадратных неравенств',
-    'Метод рационализации','Применение метода рационализации'];
+    'Метод интервалов','Метод интервалов. Кратные нули и дроби'];
   return [thirdLesson,fourthLesson,fifthLesson,sixthLesson].map((html,i)=>{
     const lesson = document.createElement('div');
     lesson.className = 'course';
     lesson.hidden = true;
     lesson.innerHTML = `<p class="lesson-title">${titles[i]}</p>` + html;
     document.querySelector('main footer').before(lesson);
+    lesson.querySelectorAll('.probe').forEach(bindProbe);
     practice[i+3].forEach(([label,a,b,c,op],j)=>{
-      const container = lesson.querySelector('.pair');
-      container.append(question({label,a,b,c,op,number:j+1},`${i+3}-${j+1}`,true));
+      const data = Array.isArray(a) ? {roots:a,op:b,poles:c} : {a,b,c,op};
+      lesson.querySelector('.pair').append(question({...data,label,number:j+1},`${i+3}-${j+1}`,true));
     });
     for (const group of lesson.querySelectorAll('.switcher')) {
       const buttons = group.querySelectorAll('button');
