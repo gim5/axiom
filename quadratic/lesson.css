@@ -275,9 +275,9 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 @media print {#fullscreen-toggle {display:none}}
 
 #plot:not(.selected) .selection {display:none}
-:is(#plot.selected,.q-third .selected) {--interval:#c24b06}
-:is(#plot.selected,.q-third .selected) :is(.interval,.zero) {stroke:var(--interval)}
-:is(#plot.selected,.q-third .selected):not(.strict) .zero {fill:var(--interval)}
+:is(#plot.selected,.q-third .selected,.q-fourth .selected) {--interval:#c24b06}
+:is(#plot.selected,.q-third .selected,.q-fourth .selected) :is(.interval,.zero) {stroke:var(--interval)}
+:is(#plot.selected,.q-third .selected,.q-fourth .selected):not(.strict) .zero {fill:var(--interval)}
 #score {display:inline-block;font-size:.62em;color:var(--blue)}
 #training [data-state=correct] {border-color:#149474}
 #second-lesson .options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -314,11 +314,11 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .q-third .switches {align-items:center;justify-content:center;gap:14px;margin-bottom:0}
 .q-third .switches .primary {background:var(--blue);color:white}
 .q-third .switches button:disabled {opacity:.5;cursor:default}
-.q-third section:first-of-type > .panel {counter-reset:warmup}
-.q-third section:first-of-type > .panel > details {counter-increment:warmup}
-.q-third section:first-of-type > .panel > details > summary {display:block;padding-left:1.55em}
-.q-third section:first-of-type > .panel > details > summary::-webkit-details-marker {display:none}
-.q-third section:first-of-type > .panel > details > summary::before {content:counter(warmup) ")";display:inline-block;width:1.55em;margin-left:-1.55em}
+:is(.q-third,.q-fourth) section:first-of-type > .panel {counter-reset:warmup}
+:is(.q-third,.q-fourth) section:first-of-type > .panel > details {counter-increment:warmup}
+:is(.q-third,.q-fourth) section:first-of-type > .panel > details > summary {display:block;padding-left:1.55em}
+:is(.q-third,.q-fourth) section:first-of-type > .panel > details > summary::-webkit-details-marker {display:none}
+:is(.q-third,.q-fourth) section:first-of-type > .panel > details > summary::before {content:counter(warmup) ")";display:inline-block;width:1.55em;margin-left:-1.55em}
 .q-third .q-items {margin:0;padding-left:1.6em}
 .q-third .q-items li::marker {content:counter(list-item) ")  "}
 .q-third .q-items li+li {margin-top:14px}
@@ -338,3 +338,29 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
   .q-third .switches button {padding:8px}
   .q-third .q-steps {padding:9px}
 }
+
+/* Lesson 4 */
+.q-fourth .panel:not(.exercise) {font:clamp(20px,1.9vw,27px)/1.45 Cambria,Georgia,serif}
+.q-fourth summary {list-style:none}
+.q-fourth summary::-webkit-details-marker {display:none}
+.q-fourth summary:hover {color:var(--blue)}
+.q-fourth .q-index {display:inline-block;width:1.55em}
+.q-fourth .result {color:var(--ink);padding-left:0}
+.q-fourth .sketch {max-width:330px}
+.q-fourth .q-domains {align-items:stretch;text-align:center}
+.q-fourth .q-domains summary {display:flex;align-items:center;justify-content:center;min-height:90px}
+.q-fourth .q-set {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:12px}
+.q-fourth .q-set:last-child {color:#a63d04}
+.q-fourth .set-line {max-width:620px}
+.q-fourth :is(.switches,.print-work,.q-score) {font:600 clamp(15px,1.3vw,18px)/1.5 Manrope,sans-serif}
+.q-fourth .q-score {margin:14px 0}
+.q-fourth .q-score summary {color:var(--blue);list-style:inside disclosure-closed}
+.q-fourth .q-score[open] summary {list-style-type:disclosure-open}
+@media(max-width:760px) {
+  .q-fourth .q-set {grid-template-columns:1fr;gap:0}
+  .q-fourth .q-domains {grid-template-columns:1fr}
+  .q-fourth .set-line {font-size:22px}
+}
+@media print {.printing .q-score {display:none}}
+.q-fourth .q-system {display:inline-flex;align-items:center;vertical-align:middle;gap:.35em}
+.q-fourth .q-system svg {width:.6em;height:2.9em;margin:0}
