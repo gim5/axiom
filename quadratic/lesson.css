@@ -364,3 +364,22 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 @media print {.printing .q-score {display:none}}
 .q-fourth .q-system {display:inline-flex;align-items:center;vertical-align:middle;gap:.35em}
 .q-fourth .q-system svg {width:.6em;height:2.9em;margin:0}
+
+.toolbar button:disabled {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  color:#646980;
+  background:#f4f4fa;
+  cursor:default;
+}
+.toolbar button:disabled::after {
+  content:"";
+  width:10px;
+  height:8px;
+  margin-top:4px;
+  border-radius:2px;
+  background:currentColor;
+  box-shadow:0 -4px 0 -2px #f4f4fa,0 -5px 0 -1px currentColor;
+}

@@ -1,4 +1,3 @@
-import {buildLessons} from './course.js?v=fourth40';
 import {setupSecondLesson} from './second.js?v=practice3';
 import {diagnose} from './check.js?v=intervals5';
 
@@ -381,7 +380,7 @@ $('#practice').addEventListener('click', event => {
 });
 
 setupSecondLesson({question, sketch, frac});
-const lessons = [$('#first-lesson'), $('#second-lesson'), ...buildLessons(question, frac, sketch)];
+const lessons = [$('#first-lesson'), $('#second-lesson')];
 const links = [...document.querySelectorAll('.toolbar a')];
 function selectLesson() {
   const index = Math.max(0, links.findIndex(link => link.hash === location.hash));
