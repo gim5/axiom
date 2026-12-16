@@ -338,3 +338,22 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
   .q-third .switches button {padding:8px}
   .q-third .q-steps {padding:9px}
 }
+
+.toolbar button:disabled {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  color:#646980;
+  background:#f4f4fa;
+  cursor:default;
+}
+.toolbar button:disabled::after {
+  content:"";
+  width:10px;
+  height:8px;
+  margin-top:4px;
+  border-radius:2px;
+  background:currentColor;
+  box-shadow:0 -4px 0 -2px #f4f4fa,0 -5px 0 -1px currentColor;
+}
