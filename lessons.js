@@ -10,7 +10,7 @@ const subjects = [
   ] },
   { id: 'algebra', name: 'Алгебра', lessons: [
     { title: 'Решение квадратных неравенств', url: 'quadratic-inequalities.html', art: 'wave',
-      detail: '6 уроков по графическому способу и методу рационализации' },
+      detail: 'Из 6 уроков доступны первые два' },
     { title: 'Системы уравнений с двумя переменными', detail: '5 уроков' }
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [] }
