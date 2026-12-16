@@ -1,4 +1,4 @@
-import {setupSecondLesson} from './second.js?v=1';
+import {setupSecondLesson} from './second.js?v=practice3';
 import {diagnose} from './check.js?v=intervals';
 
 const $ = selector => document.querySelector(selector);
@@ -53,8 +53,23 @@ function question(problem, i, practice = false) {
     form.dataset.state = result;
     input.setAttribute('aria-invalid', String(Boolean(result && result !== 'correct')));
     if (practice) {
-      message.textContent = result === 'wrong' ? 'Пока неверно.' :
-        result === 'boundary' ? 'Проверь границы.' : messages[result] || '';
+      message.textContent = messages[result] || '';
+      if (!problem.final) {
+        const d = problem.b**2 - 4*problem.a*problem.c;
+        if (result === 'boundary') {
+          message.textContent = d === 0 ? 'Проверь точку касания. Подходит ли она?' :
+            'Проверь границы. Допускает ли знак равенство нулю?';
+        }
+        if (result === 'wrong') {
+          const side = ['<','≤'].includes(problem.op) ? 'ниже' : 'выше';
+          message.textContent = d < 0 ? 'Проверь направление ветвей и положение графика относительно оси Ox.' :
+            d === 0 ? 'Проверь знак функции по обе стороны от точки касания.' :
+            `Проверь корни. Где график ${side} оси Ox?`;
+        }
+      } else if (['wrong','boundary'].includes(result)) {
+        message.textContent = 'Пока неверно.';
+      }
+      form.dispatchEvent(new Event('checked', {bubbles:true}));
       return;
     }
     if (result === 'correct') solved.add(i);
