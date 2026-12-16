@@ -5,7 +5,7 @@ const links = [...document.querySelectorAll('.controls a')];
 
 for (const task of tasks) {
   const steps = [...task.querySelectorAll('li')];
-  for (const part of task.querySelectorAll('h2, li, span')) {
+  for (const part of task.querySelectorAll('h2, .answer, li, span')) {
     for (const node of [...part.childNodes]) {
       if (node.nodeType !== Node.TEXT_NODE) continue;
       const template = document.createElement('template');

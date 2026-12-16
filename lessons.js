@@ -3,8 +3,8 @@ const subjects = [
   { id: 'geometry', name: 'Геометрия', lessons: [
     { title: 'Длина окружности и площадь круга', url: 'circle.html', art: 'ring',
       detail: 'Два урока о дугах, секторах и выводе формул' },
-    { title: 'Разбор нулевого варианта контрольной работы № 2', url: 'geometry-review.html', art: 'square',
-      detail: '9 класс — правильные многоугольники, круг и дуги' },
+    { title: 'Разбор нулевого варианта контрольной работы № 2', url: 'geometry-review.html', art: 'square', icon: 'polygon.svg',
+      detail: 'Правильные многоугольники, круг и дуги' },
     { title: 'Сложная планиметрия', url: 'book25.html', art: 'crystal',
       detail: '16 занятий и справочник для 8–9 классов' }
   ] },
@@ -16,10 +16,10 @@ const subjects = [
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [] }
 ];
 
-function lessonRow({ title, url, art, detail }) {
+function lessonRow({ title, url, art, detail, icon }) {
   if (!url) return `<div class="planned">${title}<span>${detail ? detail + ' — ' : ''}В планах</span></div>`;
   return `<a href="${url}" class="lesson ${art || ''}">
-    ${art ? `<img alt="" src="assets/${art}.webp" width="110" height="110">` : ''}
+    ${art ? `<img alt="" src="assets/${icon || art + '.webp'}" width="110" height="110">` : ''}
     <div><h3>${title}</h3><p>${detail || ''}</p></div>
     <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
   </a>`;
