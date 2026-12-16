@@ -268,3 +268,9 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .course .lesson-title + section {margin-top:20px}
 .sheet li::marker {content:counter(list-item) ") "}
 @media print {.printing .lesson-title {display:none}}
+
+#fullscreen-toggle {min-height:44px;padding:8px 16px;margin-bottom:12px}
+:root:fullscreen body.algebra > header,
+:root:fullscreen body.algebra main :is(.toolbar,.back) {display:none}
+:root:fullscreen body.algebra main footer {justify-content:flex-end}
+@media print {#fullscreen-toggle {display:none}}
