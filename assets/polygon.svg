@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-58 -58 116 116">
+  <defs>
+    <linearGradient id="glass" x2=".7" y2="1">
+      <stop stop-color="#fff5c3"/><stop offset=".18" stop-color="#ffb02d"/>
+      <stop offset=".42" stop-color="#ff576d"/><stop offset=".6" stop-color="#ffdf91"/>
+      <stop offset=".82" stop-color="#ff7535"/><stop offset="1" stop-color="#ae286d"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2=".3">
+      <stop stop-color="#ff6979"/><stop offset=".45" stop-color="#fff9cd"/>
+      <stop offset="1" stop-color="#ff8f3d"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-13)" stroke-linejoin="round">
+    <path d="M-50 0 -25 -43.3H25L50 0 25 43.3H-25Z" fill="#ff8035" fill-opacity=".09" stroke="url(#glass)" stroke-width="9"/>
+    <path d="M-53 0 -26.5 -45.9H26.5L53 0 26.5 45.9H-26.5Z" fill="none" stroke="url(#edge)" stroke-width="2"/>
+    <circle r="38.8" fill="none" stroke="url(#edge)" stroke-width="3"/>
+    <path d="M-25 43.3 0 0 25 43.3M0 0V43.3" stroke="#ffdc95" stroke-width="2.5" fill="#ff8e36" fill-opacity=".2"/>
+    <circle r="4" fill="#fff3b7"/>
+    <path d="M-25 -56 -23 -45 -13 -43 -23 -41 -25 -30 -27 -41 -37 -43 -27 -45Z" fill="white"/>
+  </g>
+</svg>
