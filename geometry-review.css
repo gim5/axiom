@@ -22,12 +22,13 @@ svg text { text-anchor:middle; font:700 19px var(--sans); fill:var(--ink); strok
 .minor { color:#007369 }
 .short { color:#934500 }
 svg :is(.major,.minor,.short) { stroke:currentColor; stroke-width:6 }
-ol { padding:0; margin:0; list-style:none }
-li { margin-bottom:14px; padding-left:14px; border-left:4px solid #dcd7ff }
-li:last-child { color:#352299; font-weight:750; border-color:var(--blue) }
-b { display:block; margin-top:5px; font-size:1.06em }
-b:has(span) { display:flex; flex-wrap:wrap; gap:6px 16px }
-b span { white-space:nowrap }
+ol { margin:0; padding-left:1.55em; font-size:1.1em; font-variant-numeric:lining-nums }
+li { margin-bottom:.55em; padding-left:.3em }
+li::marker { color:var(--blue); font:750 .85em var(--sans) }
+li:last-child { color:#352299; font-weight:750 }
+li span { display:inline-block }
+li span + span { margin-left:.45em }
+li sub { font-size:.68em }
 math { font-size:1.12em }
 math:has(mfrac) { font-size:1.38em; vertical-align:middle }
 footer { margin-top:20px }

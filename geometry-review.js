@@ -5,7 +5,7 @@ const links = [...document.querySelectorAll('.controls a')];
 
 for (const task of tasks) {
   const steps = [...task.querySelectorAll('li')];
-  for (const part of task.querySelectorAll('h2, li, b, span')) {
+  for (const part of task.querySelectorAll('h2, li, span')) {
     for (const node of [...part.childNodes]) {
       if (node.nodeType !== Node.TEXT_NODE) continue;
       const template = document.createElement('template');
@@ -23,7 +23,9 @@ for (const task of tasks) {
   let count = 0;
   function reveal() {
     steps.forEach((step, index) => step.hidden = index >= count);
-    button.textContent = ['Показать решение', 'Следующий шаг', 'Показать ответ', 'Скрыть решение'][count];
+    if (count === 0) button.textContent = 'Показать решение';
+    else if (count === steps.length) button.textContent = 'Скрыть решение';
+    else button.textContent = 'Следующий шаг';
     button.classList.toggle('primary', count < steps.length);
   }
   button.onclick = () => {
