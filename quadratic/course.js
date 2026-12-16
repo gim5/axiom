@@ -1,3 +1,4 @@
+import {thirdLesson,bindThird} from './third.js?v=40';
 const root = value => `<math><msqrt><mtext>${value}</mtext></msqrt></math>`;
 const quotient = (a,b) => `<math display="inline"><mstyle displaystyle="true"><mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac></mstyle></math>`;
 const fraction = (a,b) => quotient(`<mtext>${a}</mtext>`,`<mtext>${b}</mtext>`);
@@ -13,22 +14,6 @@ const choices = (names,id) => `<div class="switches">${names.map((name,i) =>
 function switcher(names,id,items) {
   return `<div class="switcher">${choices(names,id)}${items.map((item,i) =>
     `<div id="${id}-${i}" ${i ? 'hidden' : ''}>${item}</div>`).join('')}</div>`;
-}
-
-// Coordinates use x from −6 to 6 and y from −18 to 12.
-function comparison() {
-  const x = t => 200+28*t;
-  const y = t => 110-8*t;
-  const f = t => -t*t/2+1.5*t+9;
-  return `<svg class="comparison" viewBox="0 0 400 270" role="img" aria-label="Прямая и парабола пересекаются при x, равном −5 и 4">
-    <path class="axis" d="M12 110H387l-8 -5m8 5-8 5 M200 256V9l-5 8m5-8 5 8"/>
-    <text x="378" y="133">x</text><text x="176" y="20">y</text><text x="180" y="131">0</text>
-    <path stroke="#00765c" stroke-width="3" d="M32 ${y(-13)}L368 ${y(11)}"/>
-    <path class="curve" d="M32 ${y(f(-6))} Q200 ${y(27)} 368 ${y(f(6))}"/>
-    ${[-5,4].map(t=>`<path stroke="#535875" stroke-dasharray="4 3" d="M${x(t)} 110V${y(f(t))}"/>
-    <circle cx="${x(t)}" cy="${y(f(t))}" r="5" fill="#17183b"/>
-    <text x="${x(t)-8}" y="${t<0?100:132}">${t<0?'−5':'4'}</text>`).join('')}
-  </svg>`;
 }
 
 // Each interval stores its endpoints and whether they belong to the set.
@@ -79,13 +64,11 @@ function bindProbe(box) {
   }
 }
 
-export function buildLessons(question,frac) {
-  const half = frac(1,2);
-  const third = frac(1,3);
+export function buildLessons(question,frac,sketch) {
   const training = () => section('Самопроверка','<div class="pair"></div>');
   // Coefficients describe the equivalent quadratic on the full real line.
   const practice = {
-    3: [['x(x + 5) − 2 < 4x',1,1,-2,'<'],['11 − (x + 1)² ≤ x',-1,-3,10,'≤']],
+    3: [],
     4: [[`D(y), y = ${root('9 − x²')}`,-1,0,9,'≥'],[`D(y), y = ${inverseRoot(1,'4x − x²')}`,-1,4,0,'>']],
     5: [
       ['(x + 2)(x − 1)(x − 4) < 0',[-2,1,4],'<'],
@@ -100,31 +83,6 @@ export function buildLessons(question,frac) {
       [`${fraction('x + 4','(x − 2)²')} > 0`,[-4],'>',[2,2]]
     ]
   };
-  const thirdLesson = warm([
-    ['Раскрой скобки в −(x + 2)²','−x² − 4x − 4'],
-    ['Найди нули функции y = 3x² − 12x','0 и 4'],
-    ['−2x > 6','x < −3'],
-    ['Целые числа из (−2; 3]','−1, 0, 1, 2, 3']
-  ]) + tasks('Проверяем домашнюю работу',[
-    ['№ 405 (9, 11) – сравни ответы','9) {3} и 11) ∅']
-  ]) + tasks('№ 406 – неполные квадратные неравенства',[
-    ['1) x² ≤ 49','[−7; 7]'],
-    ['2) x² > 5',`(−∞; −${root(5)}) ∪ (${root(5)}; +∞)`],
-    ['3) 7x² ≤ 4x',`[0; ${frac(4,7)}]`],
-    ['Можно ли разделить обе части на x?','Знак x неизвестен. При x = 0 делить нельзя.']
-  ]) + tasks('№ 408 – приведи к стандартному виду',[
-    ['1) x(x + 5) − 2 < 4x','x² + x − 2 < 0'],
-    ['2) 11 − (x + 1)² ≤ x','−x² − 3x + 10 ≤ 0'],
-    ['3) (2x + 1)² − (x + 1)(x − 7) ≤ 5',`3x² + 10x + 3 ≤ 0, ответ [−3; −${third}]`]
-  ]) + training() + tasks('Сравниваем значения функций',[
-    [`№ 410 (1) – когда −3x² + 6x + 1 больше −${frac(4,3)}?`,`(−${third}; ${frac(7,3)})`],
-    [`№ 412 – когда −${half}x² + ${frac(3,2)}x + 9 > 2x − 1?`,comparison()+'(−5; 4)']
-  ]) + tasks('Целые решения',[
-    ['№ 414 (2) – перечисли целые решения x² − 10 < 0','−3, −2, −1, 0, 1, 2, 3'],
-    ['№ 415 (2) – сколько целых решений у 4x² − 15x − 4 < 0?','4'],
-    ['№ 416 (1) – наименьшее целое решение 42 − x² − x > 0','−6']
-  ]);
-
   const ticks = [-2,0,3];
   const fourthLesson = warm([
     [`Когда определены ${root('A')}, ${fraction(1,'A')} и ${inverseRoot(1,'A')}?`,'A ≥ 0, A ≠ 0 и A > 0 соответственно'],
@@ -200,13 +158,14 @@ export function buildLessons(question,frac) {
 
   const titles = ['Неравенства, сводящиеся к квадратным','Применение квадратных неравенств',
     'Метод интервалов','Метод интервалов. Кратные нули и дроби'];
-  return [thirdLesson,fourthLesson,fifthLesson,sixthLesson].map((html,i)=>{
+  return [thirdLesson({section,panel,answer,sketch,frac,root}),fourthLesson,fifthLesson,sixthLesson].map((html,i)=>{
     const lesson = document.createElement('div');
     lesson.className = 'course';
     lesson.hidden = true;
     lesson.innerHTML = `<p class="lesson-title">${titles[i]}</p>` + html;
     document.querySelector('main footer').before(lesson);
     lesson.querySelectorAll('.probe').forEach(bindProbe);
+    if (i===0) bindThird(lesson,question);
     practice[i+3].forEach(([label,a,b,c,op],j)=>{
       const data = Array.isArray(a) ? {roots:a,op:b,poles:c} : {a,b,c,op};
       lesson.querySelector('.pair').append(question({...data,label,number:j+1},`${i+3}-${j+1}`,true));
