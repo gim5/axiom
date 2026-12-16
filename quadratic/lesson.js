@@ -382,3 +382,22 @@ for (const link of [...links, $('footer a:last-child')]) {
 }
 window.addEventListener('hashchange', selectLesson);
 selectLesson();
+
+const fullscreenButton = $('#fullscreen-toggle');
+const lessonPage = document.documentElement;
+if (document.fullscreenEnabled && lessonPage.requestFullscreen) {
+  fullscreenButton.hidden = false;
+  document.addEventListener('fullscreenchange', () => {
+    fullscreenButton.textContent = document.fullscreenElement === lessonPage
+      ? 'Выйти из полноэкранного режима'
+      : 'На весь экран';
+  });
+  fullscreenButton.onclick = async () => {
+    try {
+      if (document.fullscreenElement === lessonPage) await document.exitFullscreen();
+      else await lessonPage.requestFullscreen();
+    } catch {
+      fullscreenButton.textContent = 'Полноэкранный режим недоступен. Повторить';
+    }
+  };
+}
