@@ -227,3 +227,44 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
   #plot .sketch {max-width:310px}
   .plot-reader button {padding:6px 10px}
 }
+
+.course section > :is(.panel,.pair) {margin-top:16px}
+.course details {font:clamp(20px,1.9vw,27px)/1.45 Cambria,Georgia,serif}
+.course summary {padding:12px 0;cursor:pointer}
+.course summary::marker {color:var(--blue)}
+.course details + details {border-top:1px solid var(--line)}
+.course .result {color:var(--blue);padding:0 0 12px 20px}
+.course .rule,.sheet li {font:clamp(21px,2vw,29px)/1.5 Cambria,Georgia,serif;margin:12px 0}
+.rule small {display:inline-block;color:var(--muted)}
+.course math {font-family:Cambria,Georgia,serif}
+.course .switches {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.course button:is(.switches *,.print-work) {padding:10px 16px;min-height:44px}
+.course .switches button {background:#eeecff;border-radius:12px}
+.course .switches [aria-pressed=true] {background:var(--blue);color:white}
+.course svg {display:block;width:100%;max-width:520px;margin:6px auto;fill:var(--ink);font:20px Cambria,serif}
+.course .sheet h3,.sheet p:first-of-type {display:none}
+.course .sheet ol {padding-left:1.55em}
+.course .pair {align-items:start}
+@media(max-width:560px) {
+  .course .result {padding-left:4px}
+  .course .panel {padding:12px}
+  .course .expression {font-size:20px}
+  .course .sheet li {font-size:19px}
+  .course button:is(.switches *,.print-work) {padding:8px}
+}
+@media print {
+  body:has(.printing) {background:white!important;color:black!important}
+  body:has(.printing) :is(header,footer,main > :not(.printing),.printing section:not(:has(.sheet)),.printing h2,.switches,.print-work) {display:none!important}
+  .printing section,.printing section > .panel {border:0;box-shadow:none;padding:0;margin:0;background:white}
+  .printing .switcher > div:not(.switches),.printing .sheet h3,.printing .sheet p {display:block!important}
+  body main .printing .sheet {padding:7mm 4mm;min-height:47vh;break-inside:avoid;box-shadow:none;border:0;border-radius:0}
+  .printing .switcher > div:last-child {border-top:1px dashed #777}
+  .printing .sheet h3 {font-size:15pt;margin-bottom:3mm}
+  .printing .sheet p {font-size:11pt;margin:2mm 0}
+  .printing .sheet li {font-size:15pt;margin:3mm 0}
+  .printing .sheet ol {margin:0}
+}
+.lesson-title {margin:24px 0 0;color:var(--blue);font-size:clamp(20px,2.2vw,30px);font-weight:750}
+.course .lesson-title + section {margin-top:20px}
+.sheet li::marker {content:counter(list-item) ") "}
+@media print {.printing .lesson-title {display:none}}
