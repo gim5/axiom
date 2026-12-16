@@ -1,5 +1,5 @@
 // Е. А. Ширяева, «Задачник ОГЭ 2027», № 24. Доказательства составлены для банка.
-// source = 0 — пример. Нумерация тренажёра начинается заново во втором блоке.
+// source = 0 – пример. Нумерация тренажёра начинается заново во втором блоке.
 function group(block, prototype, title, proof, rows) {
   const tasks = rows.map(([source, text, solution = proof]) => ({ source, text, solution }));
   return { block, prototype, title, tasks };

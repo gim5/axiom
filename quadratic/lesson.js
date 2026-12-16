@@ -26,7 +26,7 @@ const solved = new Set();
 const messages = {
   empty: 'Введи ответ перед проверкой.',
   syntax: 'Не удалось прочитать ответ. Проверь запись.',
-  boundary: 'Проверь границы. При строгом неравенстве нули исключаем, при нестрогом — включаем.',
+  boundary: 'Проверь границы. При строгом неравенстве нули исключаем, при нестрогом – включаем.',
   correct: 'Верно!'
 };
 
@@ -291,7 +291,7 @@ function example(note,index) {
     ['Введём функцию', math('y = ' + note.polynomial)],
     ['Опишем график', `
       ${math(`a = ${note.a} ${a > 0 ? '> 0' : '< 0'}`)}
-      <p>График — парабола, ветви направлены ${a > 0 ? 'вверх ↑' : 'вниз ↓'}.</p>`],
+      <p>График – парабола, ветви направлены ${a > 0 ? 'вверх ↑' : 'вниз ↓'}.</p>`],
     ['Найдём нули функции', `
       ${math(note.polynomial + ' = 0')}
       ${note.equivalent ? `<p>Умножим обе части уравнения на −1.</p>${math(note.equivalent)}` : ''}
@@ -370,7 +370,7 @@ function selectLesson() {
     if (i === index) links[i].setAttribute('aria-current','page');
     else links[i].removeAttribute('aria-current');
   });
-  document.title = 'Решение квадратных неравенств — Урок ' + (index+1) + ' — Аксиома';
+  document.title = 'Решение квадратных неравенств – Урок ' + (index+1) + ' – Аксиома';
   $('footer a:last-child').href = links[index].hash;
   if (index || location.hash === '#top') window.scrollTo(0,0);
 }

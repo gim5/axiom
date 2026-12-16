@@ -3,7 +3,7 @@
 function openGeometryBank(number, subject, bank) {
   const root = document.querySelector('#root');
   const figures = new URL('oge' + number + '/figures/', document.baseURI);
-  const title = subject + ' — ОГЭ № ' + number + ' — Аксиома';
+  const title = subject + ' – ОГЭ № ' + number + ' – Аксиома';
   const taskLink = (block, task) => '#' + block.number + '/' + task.number;
   const blockId = block => 'oge' + number + '-block-' + block.number;
 
@@ -28,7 +28,7 @@ function openGeometryBank(number, subject, bank) {
       <div class="cards">
         ${bank.map(block => `
           <section class="sheet stack" id="${blockId(block)}">
-            <h2 tabindex="-1">Блок ${block.number} — ${escapeHtml(block.title)}</h2>
+            <h2 tabindex="-1">Блок ${block.number} – ${escapeHtml(block.title)}</h2>
             ${block.topics.map(topic => `
               <section>
                 <h3 class="geometry-bank-topic">${escapeHtml(topic.title)}</h3>
@@ -42,7 +42,7 @@ function openGeometryBank(number, subject, bank) {
           </section>
         `).join('')}
       </div>
-      <p class="muted geometry-bank-source">Источник — Е. А. Ширяева, «Задачник ОГЭ 2027 (примеры прототипов)».</p>
+      <p class="muted geometry-bank-source">Источник – Е. А. Ширяева, «Задачник ОГЭ 2027 (примеры прототипов)».</p>
     `;
   }
 
@@ -53,13 +53,13 @@ function openGeometryBank(number, subject, bank) {
     const previous = tasks[index - 1];
     const next = tasks[index + 1];
 
-    document.title = 'Задание ' + task.number + ', блок ' + block.number + ' — ' + title;
+    document.title = 'Задание ' + task.number + ', блок ' + block.number + ' – ' + title;
     root.innerHTML = `
       <nav class="crumb" aria-label="Навигация по банку">
         <a href="#${blockId(block)}">← К банку заданий № ${number}</a>
       </nav>
       <section class="sheet stack">
-        <p class="eyebrow">Блок ${block.number} — ${escapeHtml(block.title)}</p>
+        <p class="eyebrow">Блок ${block.number} – ${escapeHtml(block.title)}</p>
         <h1 tabindex="-1">Задание ${task.number}</h1>
         <p class="muted">${escapeHtml(topic.title)}</p>
         ${task.parts ? `

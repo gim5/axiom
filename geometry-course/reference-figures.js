@@ -149,7 +149,7 @@ const figures = {
     labels(['φ',182,101],['d₁',74,114],['d₂',127,52]);
   }],
   bisector: ['AD делит угол A пополам. BD = m, DC = n, BC = a.',triangle('bisector')],
-  median: ['AM — медиана к стороне a. Засечки показывают, что BM = MC.',triangle('median')],
+  median: ['AM – медиана к стороне a. Засечки показывают, что BM = MC.',triangle('median')],
   supplementary: ['Смежные углы в сумме дают 180°. Их синусы равны.',({line,labels,arc})=>{
     line([[20,130],[260,130]]); line([[140,130],[208,28]],blue);
     arc(140,130,30,-56.31,0); arc(140,130,37,180,303.69,blue);
@@ -176,8 +176,8 @@ const figures = {
     tick(A,O); tick(O,C); tick(B,O,2); tick(O,D,2);
     labels(['A',20,160],['B',80,30],['C',260,30],['D',200,160],['O',146,76]);
   }],
-  right: ['Сторона c лежит напротив прямого угла C. Стороны a и b — катеты.',rightTriangle(false)],
-  hypotenuse: ['M — центр описанной окружности. AM = BM = CM.',rightTriangle(true)],
+  right: ['Сторона c лежит напротив прямого угла C. Стороны a и b – катеты.',rightTriangle(false)],
+  hypotenuse: ['M – центр описанной окружности. AM = BM = CM.',rightTriangle(true)],
   tangent: ['Радиус OT образует прямой угол с касательной в точке T.',({line,circle,labels,dot})=>{
     circle(140,90,65); dot(140,90);
     line([[26,155],[254,155]]); line([[140,90],[140,155]],blue);
@@ -190,7 +190,7 @@ const figures = {
     tick(P,A); tick(P,B);
     labels(['A',146,23],['B',146,167],['P',13,95],['O',189,95]);
   }],
-  tangentSecant: ['PA — внешняя часть секущей. В произведение входит и весь отрезок PB.',({line,circle,labels,dot})=>{
+  tangentSecant: ['PA – внешняя часть секущей. В произведение входит и весь отрезок PB.',({line,circle,labels,dot})=>{
     const P=[25,95], A=[115,95], B=[235,95], T=[151,40.01];
     circle(175,95,60); line([P,B]); line([P,T],blue); line([P,A],green);
     dot(...A); dot(...B);
@@ -247,7 +247,7 @@ const figures = {
     labels(['A',112,16],['B',24,163],['C',188,163],['D',254,163]);
   }],
   cosine: ['Угол A заключён между сторонами b и c. Напротив него лежит сторона a.',triangle('cosine')],
-  sine: ['Сторона a лежит напротив A, сторона b — напротив B, сторона c — напротив C.',triangle('sines')],
+  sine: ['Сторона a лежит напротив A, сторона b – напротив B, сторона c – напротив C.',triangle('sines')],
   extended: ['Хорда BC имеет длину a. Радиус R проведён из центра O описанной окружности.',circumcircle],
   circumscribed: ['Вершины A, B и C лежат на окружности. OA = OB = OC = R.',circumcircle],
   incircle: ['Радиусы из центра I к точкам касания перпендикулярны сторонам треугольника.',({line,circle,labels,dot})=>{

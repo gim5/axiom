@@ -56,7 +56,7 @@ function lineClue([k,b],kind) {
   if(kind==='intercept') return 'Прямые параллельны. Нужная пересекает Oy в точке (0; '+signed(b)+').';
   if(kind==='sign') return 'При движении вправо нужная прямая '+(k<0?'опускается, поэтому k < 0.':k>0?'поднимается, поэтому k > 0.':'остаётся горизонтальной, поэтому k = 0.');
   if(kind==='slope') return 'Сравни изменение y при шаге на 1 вправо. Для нужной прямой оно равно '+coefficient(k)+'.';
-  return 'У нужной прямой k = '+coefficient(k)+', пересечение с Oy — (0; '+signed(b)+').';
+  return 'У нужной прямой k = '+coefficient(k)+', пересечение с Oy – (0; '+signed(b)+').';
 }
 const graphFamilies = {
   linear:{

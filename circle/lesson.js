@@ -197,7 +197,7 @@ function mountModel(root) {
   const initialValue = polygon ? (mode === 'area' ? 4 : 3) : 90;
   const construction = mode === 'circumference' ? `
     <button type="button" class="construction-toggle" aria-pressed="false">Показать построение</button>
-    <p class="construction-note" hidden>OA и OB — радиусы. Высота OM делит сторону AB пополам. В треугольнике OMB угол при O равен <math><mfrac><mrow><mn>180</mn><mo>°</mo></mrow><mi>n</mi></mfrac></math>, поэтому MB = R · sin(<math><mfrac><mrow><mn>180</mn><mo>°</mo></mrow><mi>n</mi></mfrac></math>).</p>` : '';
+    <p class="construction-note" hidden>OA и OB – радиусы. Высота OM делит сторону AB пополам. В треугольнике OMB угол при O равен <math><mfrac><mrow><mn>180</mn><mo>°</mo></mrow><mi>n</mi></mfrac></math>, поэтому MB = R · sin(<math><mfrac><mrow><mn>180</mn><mo>°</mo></mrow><mi>n</mi></mfrac></math>).</p>` : '';
   const comparison = mode === 'circumference' ? `
     <details class="model-comparison"><summary>Сравнить две окружности</summary>
       <p>Оставь одинаковое число сторон. Меняется ли отношение периметра к диаметру?</p>
@@ -330,7 +330,7 @@ function mountSegment(card) {
       regions.forEach(item => item.setAttribute('aria-pressed', String(item === region)));
       next.hidden = !matched;
       message.textContent = matched ? 'Верно. Теперь вырази площадь выделенной области через сторону квадрата.'
-        : 'У этой области две стороны — радиусы. Найди область, ограниченную хордой и дугой.';
+        : 'У этой области две стороны – радиусы. Найди область, ограниченную хордой и дугой.';
     }
     region.onclick = choose;
     region.onkeydown = event => {

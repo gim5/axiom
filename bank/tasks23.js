@@ -1,5 +1,5 @@
 // Е. А. Ширяева, «Задачник ОГЭ 2027», № 23.
-// source = 0 — пример, остальные номера относятся к тренажёру внутри блока.
+// source = 0 – пример, остальные номера относятся к тренажёру внутри блока.
 function group(block, prototype, title, rows) {
   return { block, prototype, title, tasks: rows.map(([source, text, solution]) =>
     ({ source, text, solution })) };

@@ -42,7 +42,7 @@ function sectionCard(section) {
 }
 
 function catalog() {
-  document.title = 'Банк заданий ОГЭ — Аксиома';
+  document.title = 'Банк заданий ОГЭ – Аксиома';
   main.innerHTML = `
     <div class="hub-intro">
       <h1 tabindex="-1">Банк заданий ОГЭ</h1>
@@ -77,7 +77,7 @@ function catalog() {
       if (!query || numeric) return;
       for (const [name,id] of topics) {
         if (matches(number + ' ' + name)) results.push(
-          `<a href="#/oge/${number}/${id}${i ? '/similar' : ''}">№ ${i ? number : '1–5'} — ${escapeHtml(name)}</a>`);
+          `<a href="#/oge/${number}/${id}${i ? '/similar' : ''}">№ ${i ? number : '1–5'} – ${escapeHtml(name)}</a>`);
       }
     });
     main.querySelector('#results').innerHTML = results.join('');
@@ -132,7 +132,7 @@ function graphTask(task) {
     <div class="exam-graphs">
       ${task.images.map((src, i) => {
         const name = statements ? 'График параболы' : 'График ' + (task.letters === 'graphs' ? 'АБВГ'[i] : i + 1);
-        return `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${name}${task.line && task.graphs ? lineDescription(task.graphs[i]) : ' — ' + escapeHtml(task.group.title)}"></a>`;
+        return `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${name}${task.line && task.graphs ? lineDescription(task.graphs[i]) : ' – ' + escapeHtml(task.group.title)}"></a>`;
       }).join('')}
     </div>
     <div class="options">
@@ -217,7 +217,7 @@ function exercise(section, position, similar) {
   const navigation = similar
     ? controls({ number, tasks: tasks.filter(item => item.group === task.group) }, task.round, 'Вариант', true)
     : controls(section, position);
-  document.title = 'ОГЭ № ' + number + ', задача ' + position + ' — Аксиома';
+  document.title = 'ОГЭ № ' + number + ', задача ' + position + ' – Аксиома';
   main.innerHTML = `
     <nav class="crumb" aria-label="Навигация">
       <a href="#/oge">Банк ОГЭ</a><span>/</span> Задание № ${number}
@@ -270,7 +270,7 @@ function exercise(section, position, similar) {
 function lineDescription(pair) {
   if (!pair) return '';
   const [k,b] = pair;
-  return ` — прямая через точки (0; ${b}) и (1; ${k+b})`;
+  return ` – прямая через точки (0; ${b}) и (1; ${k+b})`;
 }
 
 function showHint(task, form, number) {
@@ -306,8 +306,8 @@ function record(correct) {
 function bindStudy(section, task, position) {
   const block = section === practical;
   current = section.number + '/' + (block ? task.id + '/' + position : task.id);
-  const title = block ? task.title + ' — блок ' + position :
-    '№ ' + section.number + ' — ' + task.group.title + ', задача ' + position;
+  const title = block ? task.title + ' – блок ' + position :
+    '№ ' + section.number + ' – ' + task.group.title + ', задача ' + position;
   const item = data.items[current] ||= {};
   Object.assign(item, { title, topic: block ? task.title : task.group.title });
   data.last = current;
@@ -352,7 +352,7 @@ function bindStudy(section, task, position) {
     actions.querySelector('#advance').hidden = false;
   }
   if (session) main.querySelector('h1').insertAdjacentHTML('afterend',
-    `<p>${session.mock ? 'Пробный вариант' : 'Подборка'} — ${index+1} из ${session.ids.length}</p>`);
+    `<p>${session.mock ? 'Пробный вариант' : 'Подборка'} – ${index+1} из ${session.ids.length}</p>`);
   const check = main.querySelector('.self-check');
   if (check) {
     const attempt = document.createElement('button');
@@ -425,7 +425,7 @@ function start(ids, mock = false) {
 }
 function panel(title, html) {
   main.innerHTML = `<nav class="crumb"><a href="#/oge">← Банк ОГЭ</a></nav><h1 tabindex="-1">${title}</h1>${html}`;
-  document.title = title + ' — Аксиома';
+  document.title = title + ' – Аксиома';
 }
 function library(page) {
   const all = entries();
@@ -452,7 +452,7 @@ function stats() {
   const topics = new Map();
   for (const [key,item] of entries()) {
     if (!item.attempts) continue;
-    const name = '№ ' + key.split('/')[0] + ' — ' + item.topic;
+    const name = '№ ' + key.split('/')[0] + ' – ' + item.topic;
     const row = topics.get(name) || { tries:0, solved:0, count:0 };
     row.tries += item.attempts;
     row.count++;
@@ -507,12 +507,12 @@ async function render(event) {
       if (n === '1-5') return practical.tasks.some(t => t.id === part && +index <= t.count);
       return available.some(section => section.number === +n && +part <= section.count);
     }))];
-    panel('Подборка', ids.length ? `<p>Задач и блоков в подборке — ${ids.length}</p><div class="tools"><button>Начать</button></div>` : 'Пустая подборка');
+    panel('Подборка', ids.length ? `<p>Задач и блоков в подборке – ${ids.length}</p><div class="tools"><button>Начать</button></div>` : 'Пустая подборка');
     if (ids.length) main.querySelector('button').onclick = () => start(ids);
   } else if (path === 'finish') {
     const result = session.results;
     const missed = session.ids.filter(id => !result[id]);
-    panel('Результаты', `<p>Решено ${session.ids.length-missed.length} из ${session.ids.length}. Время в минутах — ${Math.ceil((Date.now()-session.started)/60000)}</p>
+    panel('Результаты', `<p>Решено ${session.ids.length-missed.length} из ${session.ids.length}. Время в минутах – ${Math.ceil((Date.now()-session.started)/60000)}</p>
       ${missed.length ? '<h2>Ошибки и пропуски</h2>' : 'Всё верно!'}
       <div class="rows">${missed.map(id => `<a href="${linkTo(id)}">${escapeHtml(data.items[id]?.title || id)}</a>`).join('')}</div>`);
   } else if (route) {
