@@ -274,3 +274,20 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 :root:fullscreen body.algebra main :is(.toolbar,.back) {display:none}
 :root:fullscreen body.algebra main footer {justify-content:flex-end}
 @media print {#fullscreen-toggle {display:none}}
+
+#plot:not(.selected) .selection {display:none}
+#score {display:inline-block;font-size:.62em;color:var(--blue)}
+#training [data-state=correct] {border-color:#149474}
+#second-lesson .options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#second-lesson .options button {
+  display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--line);
+  background:white;color:var(--ink);border-radius:16px;font:clamp(19px,2vw,26px) Cambria,serif
+}
+#second-lesson .options svg {width:100%;min-width:0}
+#second-lesson .options button[data-state=correct] {border-color:#149474}
+#second-lesson .options button[data-state=wrong] {border-color:#ab2e30}
+#second-lesson .options + [role=status] {margin-top:10px;font-weight:700}
+@media(max-width:850px) {
+  #second-lesson .options {grid-template-columns:1fr}
+  #second-lesson .options button {padding:6px;gap:6px}
+}
