@@ -1,3 +1,4 @@
+import {buildLessons} from "./course.js?v=1";
 import {setupSecondLesson} from './second.js?v=1';
 import {diagnose} from './check.js?v=intervals';
 
@@ -361,17 +362,23 @@ $('#practice').addEventListener('click', event => {
 });
 
 setupSecondLesson({question, sketch, frac});
+const lessons = [$('#first-lesson'), $('#second-lesson'), ...buildLessons(question, frac)];
+const links = [...document.querySelectorAll('.toolbar a')];
 function selectLesson() {
-  const second = location.hash === '#lesson-2';
-  $('#first-lesson').hidden = second;
-  $('#second-lesson').hidden = !second;
-  document.querySelectorAll('.toolbar a').forEach(link => {
-    if ((link.hash === '#lesson-2') === second) link.setAttribute('aria-current','page');
-    else link.removeAttribute('aria-current');
+  const index = Math.max(0, links.findIndex(link => link.hash === location.hash));
+  lessons.forEach((lesson,i) => {
+    lesson.hidden = i !== index;
+    if (i === index) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
   });
-  document.title = 'Решение квадратных неравенств — Урок ' + (second ? 2 : 1) + ' — Аксиома';
-  $('footer a:last-child').href = second ? '#lesson-2' : '#top';
-  if (second) window.scrollTo(0,0);
+  document.title = 'Решение квадратных неравенств — Урок ' + (index+1) + ' — Аксиома';
+  $('footer a:last-child').href = links[index].hash;
+  if (index || location.hash === '#top') window.scrollTo(0,0);
+}
+for (const link of [...links, $('footer a:last-child')]) {
+  link.addEventListener('click', () => {
+    if (link.hash === location.hash) window.scrollTo(0,0);
+  });
 }
 window.addEventListener('hashchange', selectLesson);
 selectLesson();
