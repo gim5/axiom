@@ -7,7 +7,6 @@ const section = (title,body) => `<section><h2>${title}</h2>${body}</section>`;
 const panel = content => `<div class="panel">${content}</div>`;
 const answer = (task,result) => `<details><summary>${task}</summary><div class="result">${result}</div></details>`;
 const tasks = (title,items) => section(title,panel(items.map(pair => answer(...pair)).join('')));
-const warm = items => tasks('Разминка на 5 минут',items);
 const home = content => section('Домашнее задание',panel(content));
 const choices = (names,id) => `<div class="switches">${names.map((name,i) =>
   `<button type="button" aria-controls="${id}-${i}" aria-pressed="${i===0}">${name}</button>`).join('')}</div>`;
@@ -17,14 +16,29 @@ function switcher(names,id,items) {
 }
 
 // Each interval stores its endpoints and whether they belong to the set.
-function line(ticks,segments,label) {
+function line(ticks,segments,label,color) {
   const pos = n => 64+(n-ticks[0])*272/(ticks.at(-1)-ticks[0]);
-  return `<svg class="set-line" viewBox="0 0 400 62" role="img" aria-label="${label}">
+  return `<svg class="set-line" viewBox="0 0 400 58" role="img" aria-label="${label}">
     <path class="axis" d="M10 19H386l-8 -5m8 5-8 5"/>
-    ${segments.map(([a,b,left,right])=>`<path stroke="#00765c" stroke-width="5" d="M${a==null?10:pos(a)} 19H${b==null?376:pos(b)}"/>
-    ${[[a,left],[b,right]].map(([n,closed])=>n==null?'':`<circle cx="${pos(n)}" cy="19" r="5" stroke="#00765c" stroke-width="3" fill="${closed?'#00765c':'white'}"/>`).join('')}`).join('')}
-    ${ticks.map(n=>`<text x="${pos(n)}" y="49" text-anchor="middle">${String(n).replace('-','−')}</text>`).join('')}
+    ${ticks.map(n=>`<path class="axis" d="M${pos(n)} 14v10"/>
+      <text x="${pos(n)}" y="49" text-anchor="middle">${String(n).replace('-','−')}</text>`).join('')}
+    ${segments.map(([a,b,left,right])=>`<path stroke="${color}" stroke-width="5" d="M${a==null?10:pos(a)} 19H${b==null?376:pos(b)}"/>
+    ${[[a,left],[b,right]].map(([n,closed])=>n==null?'':`<circle cx="${pos(n)}" cy="19" r="5" stroke="${color}" stroke-width="3" fill="${closed?color:'white'}"/>`).join('')}`).join('')}
     <text x="381" y="48">x</text></svg>`;
+}
+
+function intersection(ticks,rows) {
+  const colors = ['#2654ba','#00765c','#c24b06'];
+  return rows.map(([label,segments],i)=>`<div class="q-set">
+    <span>${i===2?'Ответ: ':''}${label}</span>${line(ticks,segments,label,colors[i])}</div>`).join('');
+}
+
+function system(first,second) {
+  return `<span class="q-system">
+    <svg aria-hidden="true" viewBox="0 0 16 80" preserveAspectRatio="none">
+      <path fill="none" stroke="currentColor" stroke-width="2" d="M15 1Q8 1 8 10V30Q8 40 1 40Q8 40 8 50V70Q8 79 15 79"/>
+    </svg>
+    <span>${first},<br>${second}.</span></span>`;
 }
 
 function assessment(n,variants) {
@@ -36,6 +50,7 @@ function assessment(n,variants) {
   </article>`);
   return section(`Самостоятельная работа № ${n} на 15 минут`,panel(
     switcher(['Вариант 1','Вариант 2'],'work'+n,sheets)+
+    (n===1?'<details class="q-score"><summary>Критерии оценивания</summary>№ 1 и 3 – по 1 баллу. № 2, 4 и 5 – по 2 балла.<p>7–8 баллов – «5», 5–6 – «4», 3–4 – «3», 0–2 – «2».</p></details>':'')+
     '<button type="button" class="primary print-work">Печать обоих вариантов</button>'));
 }
 
@@ -69,7 +84,7 @@ export function buildLessons(question,frac,sketch) {
   // Coefficients describe the equivalent quadratic on the full real line.
   const practice = {
     3: [],
-    4: [[`D(y), y = ${root('9 − x²')}`,-1,0,9,'≥'],[`D(y), y = ${inverseRoot(1,'4x − x²')}`,-1,4,0,'>']],
+    4: [[`D(y), y = ${root('x² − 16')}`,1,0,-16,'≥'],[`D(y), y = ${inverseRoot(1,'4x − x²')}`,-1,4,0,'>']],
     5: [
       ['(x + 2)(x − 1)(x − 4) < 0',[-2,1,4],'<'],
       ['x(x + 3)(x − 2) ≥ 0',[-3,0,2],'≥'],
@@ -83,29 +98,42 @@ export function buildLessons(question,frac,sketch) {
       [`${fraction('x + 4','(x − 2)²')} > 0`,[-4],'>',[2,2]]
     ]
   };
-  const ticks = [-2,0,3];
-  const fourthLesson = warm([
-    [`Когда определены ${root('A')}, ${fraction(1,'A')} и ${inverseRoot(1,'A')}?`,'A ≥ 0, A ≠ 0 и A > 0 соответственно'],
-    ['[−3; 5] ∩ (1; 8)','(1; 5]'],
-    ['(−∞; 2] ∩ [2; +∞)','{2}'],
-    ['(−4; 0) ∩ [0; 3]','∅']
-  ]) + tasks('№ 418 – составь неравенство по ответу',[
-    ['1) (−∞; −4) ∪ (8; +∞)','(x + 4)(x − 8) > 0'],
-    ['2) [−2; 9]','(x + 2)(x − 9) ≤ 0'],
-    ['3) {7}','(x − 7)² ≤ 0']
-  ]) + tasks('№ 419 – область определения',[
-    [`1) y = ${root('−x² + 3x + 4')}`,'[−1; 4]'],
-    [`3) y = ${inverseRoot(1,'x² + 4x − 12')}`,'(−∞; −6) ∪ (2; +∞)'],
-    [`4) y = ${inverseRoot('x + 2','6x − 2x²')}`,'(0; 3)']
-  ]) + training() + tasks('№ 424 – системы неравенств',[
-    ['1) x² − x − 6 ≤ 0 и x > 0',
-      line(ticks,[[-2,3,true,true]],'[−2; 3]')+line(ticks,[[0,null,false]],'x > 0')+
-      line(ticks,[[0,3,false,true]],'Пересечение (0; 3]')+'(0; 3]'],
-    ['3) x² − 9x − 10 ≤ 0 и 6x − x² < 0','[−1; 0) ∪ (6; 10]']
-  ]) + assessment(1,[
-    ['x² − 7x + 10 ≤ 0','−2x² + 5x + 3 < 0','x² − 8x + 16 > 0','x(x + 3) − 4 < 2x + 2','Сколько целых решений у неравенства x² − 2x − 8 < 0?'],
-    ['x² − 5x + 4 ≤ 0','−2x² + 3x + 2 < 0','x² + 6x + 9 > 0','x(x − 4) − 3 < 2 − 8x','Сколько целых решений у неравенства x² + 2x − 8 < 0?']
-  ]) + home('№ 409 (1, 2), № 413, № 415 (1), № 420, № 425 (1)<br>Дополнительно – № 422 (1) или № 427 (1)');
+  const diagram = (id,labels,range,strict=false,a=1) =>
+    `<div class="selected ${strict?'strict':''}">${sketch(a,labels.length-1,labels,range,'fourth-'+id)}</div>`;
+  const exercise = (title,prompt,items) => section(title,panel(
+    `<p class="q-prompt">${prompt}</p>`+items.map(([n,task,result])=>
+      answer(`<span class="q-index">${n})</span>${task}`,result)).join('')));
+  const fourthLesson = tasks('Разминка',[
+    [`При каких значениях a имеют смысл выражения ${root('a')}, ${fraction(1,'a')} и ${inverseRoot(1,'a')}?`,
+      `${root('a')} при a ≥ 0, ${fraction(1,'a')} при a ≠ 0, ${inverseRoot(1,'a')} при a > 0`],
+    ['[−3; 5] ∩ (1; 8)',intersection([-3,1,5,8],[
+      ['[−3; 5]',[[-3,5,true,true]]],['(1; 8)',[[1,8]]],['(1; 5]',[[1,5,false,true]]]])],
+    ['(−∞; 2] ∩ [2; +∞)',intersection([1,2,3],[
+      ['(−∞; 2]',[[null,2,false,true]]],['[2; +∞)',[[2,null,true]]],['{2}',[[2,2,true,true]]]])],
+    ['(−4; 0) ∩ [0; 3]',intersection([-4,0,3],[
+      ['(−4; 0)',[[-4,0]]],['[0; 3]',[[0,3,true,true]]],['∅',[]]])]
+  ]) + exercise('№ 418 (1, 2, 3)','Составьте квадратное неравенство с указанным множеством решений.',[
+    [1,'(−∞; −4) ∪ (8; +∞)',diagram('outside',['−4','8'],'outside',true)+'Например, (x + 4)(x − 8) > 0'],
+    [2,'[−2; 9]',diagram('inside',['−2','9'],'inside')+'Например, (x + 2)(x − 9) ≤ 0'],
+    [3,'{7}',diagram('point',['7'],null)+'Например, (x − 7)² ≤ 0']
+  ]) + section('Область определения функции',`<div class="pair q-domains">
+    ${panel(answer('y = '+root('9 − x²'),'9 − x² ≥ 0'+diagram('root',['−3','3'],'inside',false,-1)+'D(y) = [−3; 3]'))}
+    ${panel(answer('y = '+inverseRoot(1,'9 − x²'),'9 − x² > 0'+diagram('denominator',['−3','3'],'inside',true,-1)+'D(y) = (−3; 3)'))}
+  </div>`) + exercise('№ 419 (1, 3, 4)','Найдите область определения функции.',[
+    [1,'y = '+root('−x² + 3x + 4'),'[−1; 4]'],
+    [3,'y = '+inverseRoot(1,'x² + 4x − 12'),'(−∞; −6) ∪ (2; +∞)'],
+    [4,'y = '+inverseRoot('x + 2','6x − 2x²'),'(0; 3)']
+  ]) + training() + exercise('№ 424 (1, 3)','Решите систему неравенств.',[
+    [1,system('x² − x − 6 ≤ 0','x > 0'),intersection([-2,0,3],[
+      ['[−2; 3]',[[-2,3,true,true]]],['(0; +∞)',[[0,null]]],['(0; 3]',[[0,3,false,true]]]])],
+    [3,system('x² − 9x − 10 ≤ 0','6x − x² < 0'),intersection([-1,0,6,10],[
+      ['[−1; 10]',[[-1,10,true,true]]],['(−∞; 0) ∪ (6; +∞)',[[null,0],[6,null]]],
+      ['[−1; 0) ∪ (6; 10]',[[-1,0,true,false],[6,10,false,true]]]])]
+  ]) + home('<p>№ 409 (1, 2), № 413, № 415 (1), № 420 (2), № 425 (1)</p><p>Дополнительно – № 420 (1)</p>')+
+  assessment(1,[
+    ['x² − 7x + 10 ≤ 0','−2x² + 5x + 3 < 0','x² − 8x + 16 > 0','8 − (x + 2)² ≤ x − 2','Сколько целых решений у неравенства x² − 2x − 8 < 0?'],
+    ['x² − 5x + 4 ≤ 0','−2x² + 3x + 2 < 0','x² + 6x + 9 > 0','8 − (x − 2)² ≤ −x − 2','Сколько целых решений у неравенства x² + 2x − 8 < 0?']
+  ]);
 
   const fifthLesson = section('Что изменит третий множитель?',panel(`
     <div class="rule">(x + 3)(x − 1) > 0</div>
@@ -160,7 +188,7 @@ export function buildLessons(question,frac,sketch) {
     'Метод интервалов','Метод интервалов. Кратные нули и дроби'];
   return [thirdLesson({section,panel,answer,sketch,frac,root}),fourthLesson,fifthLesson,sixthLesson].map((html,i)=>{
     const lesson = document.createElement('div');
-    lesson.className = 'course';
+    lesson.className = i===1 ? 'course q-fourth' : 'course';
     lesson.hidden = true;
     lesson.innerHTML = `<p class="lesson-title">${titles[i]}</p>` + html;
     document.querySelector('main footer').before(lesson);
