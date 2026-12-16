@@ -1,6 +1,6 @@
-import {buildLessons} from './course.js?v=4';
+import {buildLessons} from './course.js?v=intervals5';
 import {setupSecondLesson} from './second.js?v=practice3';
-import {diagnose} from './check.js?v=intervals';
+import {diagnose} from './check.js?v=intervals5';
 
 const $ = selector => document.querySelector(selector);
 const forms = $('#forms');
@@ -55,7 +55,11 @@ function question(problem, i, practice = false) {
     input.setAttribute('aria-invalid', String(Boolean(result && result !== 'correct')));
     if (practice) {
       message.textContent = messages[result] || '';
-      if (!problem.final) {
+      if (problem.roots) {
+        if (result === 'boundary') message.textContent = problem.poles
+          ? 'Проверь границы и исключи нули знаменателя.' : 'Проверь, какие нули входят в ответ.';
+        if (result === 'wrong') message.textContent = 'Проверь знак на каждом промежутке пробным числом.';
+      } else if (!problem.final) {
         const d = problem.b**2 - 4*problem.a*problem.c;
         if (result === 'boundary') {
           message.textContent = d === 0 ? 'Проверь точку касания. Подходит ли она?' :

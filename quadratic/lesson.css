@@ -293,3 +293,11 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
   #second-lesson .options {grid-template-columns:1fr}
   #second-lesson .options button {padding:6px;gap:6px}
 }
+
+.course .probe {margin:20px 0}
+.course .probe button {min-width:48px}
+.course .probe output {display:block;color:var(--blue);font-weight:700;font-size:clamp(17px,2vw,24px)}
+.course :is(.steps,.sheet-tasks) {padding-left:1.4em;margin:0}
+.course :is(.steps,.sheet-tasks) li+li,.course .panel p+p {margin-top:12px}
+.course .sheet-tasks {font:clamp(20px,2vw,28px)/1.5 Cambria,serif}
+.course .exercise .expression {overflow-wrap:anywhere}

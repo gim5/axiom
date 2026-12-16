@@ -89,7 +89,9 @@ export function check(problem, text) {
 export function diagnose(problem, text) {
   if (!text.trim()) return 'empty';
   const roots = zeros(problem);
-  const cuts = [...roots];
+  const poles = (problem.poles || []).map(n => fraction(BigInt(n)));
+  const boundaries = [...roots, ...poles];
+  const cuts = [...boundaries];
   let contains;
   try { contains = parse(text,cuts); }
   catch (error) {
@@ -98,8 +100,11 @@ export function diagnose(problem, text) {
   }
   function agrees(x) {
     const [n,d] = x;
+    // At a pole the expression is undefined. Else division and multiplication
+    // by the same nonzero factor have the same effect on the sign.
+    if (poles.some(p => compare(p,x) === 0)) return !contains(x);
     const value = problem.roots
-      ? problem.roots.reduce((y,r) => y*(n-BigInt(r)*d),1n)
+      ? boundaries.reduce((y,[r]) => y*(n-r*d),1n)
       : BigInt(problem.a)*n*n + BigInt(problem.b)*n*d + BigInt(problem.c)*d*d;
     return contains(x) === relations[problem.op](value);
   }
@@ -115,6 +120,6 @@ export function diagnose(problem, text) {
   }
   const errors = samples.filter(x => !agrees(x));
   if (!errors.length) return 'correct';
-  // Only the inclusion of actual zeros differs from the solution.
-  return errors.every(x => roots.some(root => compare(root,x) === 0)) ? 'boundary' : 'wrong';
+  // Only the inclusion of critical points differs from the solution.
+  return errors.every(x => boundaries.some(root => compare(root,x) === 0)) ? 'boundary' : 'wrong';
 }
