@@ -1,3 +1,4 @@
+import {buildLessons} from './course.js?v=4';
 import {setupSecondLesson} from './second.js?v=practice3';
 import {diagnose} from './check.js?v=intervals';
 
@@ -192,7 +193,7 @@ function sketch(a,d,labels = d > 0 ? ['x₁','x₂'] : ['x₀'], selection, inde
     </clipPath></defs>
     <g class="selection">
       <path d="${path}" clip-path="url(#part-${index})"/>
-      ${intervals.map(([l,r]) => `<path d="M${l} 76H${r}"/>`).join('')}
+      ${intervals.map(([l,r]) => `<path class="interval" d="M${l} 76H${r}"/>`).join('')}
       <path class="projection" d="${projection}"/>
     </g>` : '';
   return `<svg class="sketch" viewBox="0 0 260 152" role="img"
@@ -376,7 +377,7 @@ $('#practice').addEventListener('click', event => {
 });
 
 setupSecondLesson({question, sketch, frac});
-const lessons = [$('#first-lesson'), $('#second-lesson')];
+const lessons = [$('#first-lesson'), $('#second-lesson'), ...buildLessons(question, frac)];
 const links = [...document.querySelectorAll('.toolbar a')];
 function selectLesson() {
   const index = Math.max(0, links.findIndex(link => link.hash === location.hash));
