@@ -45,12 +45,11 @@ function assessment(n,variants) {
   const sheets = variants.map((items,i)=>`<article class="sheet">
     <h3>Самостоятельная работа № ${n} – вариант ${i+1}</h3>
     <p>Фамилия и имя __________________________________</p>
-    <p>Решите неравенства${n===1?' 1–4':''}.</p>
+    <p>Решите неравенства.</p>
     <ol>${items.map(item=>`<li>${item}</li>`).join('')}</ol>
   </article>`);
   return section(`Самостоятельная работа № ${n} на 15 минут`,panel(
     switcher(['Вариант 1','Вариант 2'],'work'+n,sheets)+
-    (n===1?'<details class="q-score"><summary>Критерии оценивания</summary>№ 1 и 3 – по 1 баллу. № 2, 4 и 5 – по 2 балла.<p>7–8 баллов – «5», 5–6 – «4», 3–4 – «3», 0–2 – «2».</p></details>':'')+
     '<button type="button" class="primary print-work">Печать обоих вариантов</button>'));
 }
 
@@ -129,11 +128,7 @@ export function buildLessons(question,frac,sketch) {
     [3,system('x² − 9x − 10 ≤ 0','6x − x² < 0'),intersection([-1,0,6,10],[
       ['[−1; 10]',[[-1,10,true,true]]],['(−∞; 0) ∪ (6; +∞)',[[null,0],[6,null]]],
       ['[−1; 0) ∪ (6; 10]',[[-1,0,true,false],[6,10,false,true]]]])]
-  ]) + home('<p>№ 409 (1, 2), № 413, № 415 (1), № 420 (2), № 425 (1)</p><p>Дополнительно – № 420 (1)</p>')+
-  assessment(1,[
-    ['x² − 7x + 10 ≤ 0','−2x² + 5x + 3 < 0','x² − 8x + 16 > 0','8 − (x + 2)² ≤ x − 2','Сколько целых решений у неравенства x² − 2x − 8 < 0?'],
-    ['x² − 5x + 4 ≤ 0','−2x² + 3x + 2 < 0','x² + 6x + 9 > 0','8 − (x − 2)² ≤ −x − 2','Сколько целых решений у неравенства x² + 2x − 8 < 0?']
-  ]);
+  ]) + home('<p>№ 409 (1, 2), № 413, № 415 (1), № 420 (2), № 425 (1)</p><p>Дополнительно – № 420 (1)</p>');
 
   const fifthLesson = section('Что изменит третий множитель?',panel(`
     <div class="rule">(x + 3)(x − 1) > 0</div>
@@ -186,7 +181,7 @@ export function buildLessons(question,frac,sketch) {
 
   const titles = ['Неравенства, сводящиеся к квадратным','Применение квадратных неравенств',
     'Метод интервалов','Метод интервалов. Кратные нули и дроби'];
-  return [thirdLesson({section,panel,answer,sketch,frac,root}),fourthLesson,fifthLesson,sixthLesson].map((html,i)=>{
+  return [thirdLesson({section,panel,answer,sketch,frac,root}),fourthLesson].map((html,i)=>{
     const lesson = document.createElement('div');
     lesson.className = i===1 ? 'course q-fourth' : 'course';
     lesson.hidden = true;
