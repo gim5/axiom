@@ -15,32 +15,28 @@ p,h1,h2,h3 {margin:0}
 .shortcuts {
   display:grid; gap:clamp(12px,1.3vw,20px); width:45%; padding:28px 0;
 }
-body:has(.welcome) .bar .random {
-  background:#151729; border-color:#37394e; box-shadow:none; text-shadow:none;
-}
-body:has(.welcome) .bar .random svg {color:#bcb6ed;filter:none}
 .shortcuts a {
-  --accent:#bcb1ec;
+  --accent:#c6a5ff; --tint:#9051ff;
   display:flex; align-items:center; gap:clamp(14px,1.6vw,24px);
   padding:16px clamp(18px,2vw,30px);
   color:#f1f1fa; font-weight:650; line-height:1.25; letter-spacing:-.025em;
-  border:1px solid #303247; border-radius:16px; background:#141628;
+  border:1px solid color-mix(in srgb,var(--tint) 34%,#292940); border-radius:16px;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--tint) 20%,transparent),transparent 80%),#141528;
   transition:background-color .18s,border-color .18s;
 }
-.shortcuts a:nth-child(2) {--accent:#e7bc90}
-.shortcuts a:nth-child(3) {--accent:#92c9dc}
+.shortcuts a:nth-child(2) {--accent:#ffc07c; --tint:#fa8129}
+.shortcuts a:nth-child(3) {--accent:#79dfff; --tint:#199fff}
 .shortcuts span {
   display:grid; place-items:center; width:1.75em; aspect-ratio:1; border-radius:12px;
-  flex:none; color:var(--accent); background:color-mix(in srgb,currentColor 10%,transparent);
+  flex:none; color:var(--accent); background:color-mix(in srgb,var(--tint) 32%,transparent);
 }
 .shortcuts span svg {width:1em; height:1em; stroke-width:1.8}
-.shortcuts a > svg {margin-left:auto; color:#aaaec6; width:.9em; height:.9em}
-.shortcuts a:is(:hover,:focus-visible) {background:#202338; border-color:var(--accent)}
-.shortcuts a:is(:hover,:focus-visible) > svg {color:var(--accent)}
+.shortcuts a > svg {margin-left:auto; color:var(--accent); width:.9em; height:.9em}
+.shortcuts a:is(:hover,:focus-visible) {background-color:#24243e; border-color:var(--accent)}
 .shortcuts a:focus-visible,.activity:focus-visible {outline:2px solid #c7c1ff; outline-offset:3px}
 .intro {position:relative;display:flex;align-items:center;min-height:clamp(460px,40vw,550px);isolation:isolate}
 .delta {
-  position:absolute; width:48%; height:auto; top:52%; filter:saturate(.58) brightness(.85); right:1%; transform:translateY(-50%);
+  position:absolute; width:48%; height:auto; top:52%; right:1%; transform:translateY(-50%);
   mix-blend-mode:screen; z-index:-1; pointer-events:none; mask-image:radial-gradient(ellipse,#000 58%,transparent 73%);
 }
 .type {display:inline-flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.01em;font-weight:700}
@@ -59,15 +55,14 @@ body.night h2 {font-size:clamp(32px,3.2vw,44px);letter-spacing:-.05em}
   position:relative; isolation:isolate; overflow:hidden; padding:clamp(22px,2.1vw,30px);
   display:flex; flex-direction:column; align-items:start; border-radius:26px;
   min-height:310px; border:1px solid #303247;
-  background:#131527;
+  background:radial-gradient(ellipse at bottom right,rgba(var(--rgb),.22),transparent 73%),#131527;
 }
-.type {color:color-mix(in srgb,rgb(var(--rgb)) 50%,#eeeefa); font-size:14px; gap:9px}
+.type {color:color-mix(in srgb,rgb(var(--rgb)) 60%,#eeeefa); font-size:14px; gap:9px}
 .activity h3 {font-size:clamp(22px,2.08vw,30px); margin:21px 0 12px;line-height:1.18;min-height:2.36em}
 .activity p {font-size:15px; max-width:64%; color:#d5d4e6; line-height:1.55; margin-bottom:22px}
 .open {display:grid;place-items:center; margin-top:auto; width:43px; height:43px; background:#ffffff0b; border:1px solid #ffffff45; border-radius:50%}
 .open svg {transform:rotate(-40deg)}
 .activity > img {position:absolute;width:47%;height:auto;bottom:-6%;right:-3%;mix-blend-mode:screen;z-index:-1;transition:transform .4s}
-.activity > img,.activity .symbol {filter:saturate(.65)}
 .activity:hover .open {color:#121127;background:white}
 .subjects {margin:62px 0 86px}
 .section-top,footer {display:flex;justify-content:space-between;align-items:center}
