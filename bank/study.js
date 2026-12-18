@@ -2,9 +2,22 @@ const key = 'axiom.study.v1';
 export function read() {
   try {
     const data = JSON.parse(localStorage.getItem(key));
-    if (data?.items && typeof data.items === 'object') return data;
+    if (data?.items && typeof data.items === 'object') {
+      // The former true/false cards used the same routes as the new triples.
+      if (!data.triples19) {
+        data.triples19 = true;
+        data.legacy19 = {};
+        for (const id of Object.keys(data.items)) {
+          if (!id.startsWith('19/')) continue;
+          data.legacy19[id] = data.items[id];
+          delete data.items[id];
+        }
+        if (data.last?.startsWith('19/')) delete data.last;
+      }
+      return data;
+    }
   } catch {}
-  return { items: {} };
+  return { items: {}, triples19: true };
 }
 export function save(data) {
   try { localStorage.setItem(key, JSON.stringify(data)); }
@@ -38,7 +51,11 @@ export function normalize(text) {
 export function evaluate(number, part, raw, strict = false) {
   const value = raw.trim().replace('−', '-').replace(',', '.');
   if (!value) return { error: 'Сначала введи ответ' };
-  if (number === 19) return { correct: value === String(part.ok) };
+  if (number === 19) {
+    if (!/^[123]{1,3}$/.test(value) || new Set(value).size !== value.length)
+      return { error: 'Запиши номера от 1 до 3 без повторов, пробелов и запятых' };
+    return { correct: [...value].sort().join('') === part.answer };
+  }
   if (number === 11) {
     const digits = value.replace(/\s/g, '');
     if (!/^\d+$/.test(digits)) return { error: 'Запиши номера подряд без запятых' };

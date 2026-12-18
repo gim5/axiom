@@ -27,9 +27,6 @@ async function read(number, classic) {
     if (typeof graphCollections === 'undefined') await classic('oge11/bank.js');
     if (typeof lineFormula === 'undefined') await classic('oge11/linear.js');
     source = Object.values(graphCollections).flatMap(pack => pack.tasks);
-  } else if (number === 19) {
-    await classic('oge19/bank.js');
-    source = oge19Bank;
   } else if ([15,16,17].includes(number)) {
     if (number === 17) blocks = (await import('../oge17/bank.js')).default;
     else {

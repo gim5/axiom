@@ -15,7 +15,12 @@ test('Тренировка принимает равные дроби и отл�
 });
 test('Специальные форматы', () => {
   assert.equal(evaluate(11,{key:[3,2,1]},'3 2 1').correct,true);
-  assert.equal(evaluate(19,{ok:false},'false').correct,true);
+  for (const strict of [false,true]) {
+    const part = {answer:'23'};
+    assert.equal(evaluate(19,part,'32',strict).correct,true);
+    assert.equal(evaluate(19,part,'2',strict).correct,false);
+    for (const raw of ['', 'false', '22', '4', '2 3', '2,3']) assert.ok(evaluate(19,part,raw,strict).error);
+  }
   assert.equal(evaluate(21,{label:'а:б',answer:'4:3'},'8:6').correct,true);
   assert.ok(evaluate(13,{answer:2},'4/2').error);
 });
@@ -41,12 +46,20 @@ test('Проверка принимает исходные ключи всех �
   }
   for (let n = 6; n <= 25; n++) {
     const { tasks } = await load(n, path => runInThisContext(readFileSync(path,'utf8')));
+    if (n === 19) {
+      assert.equal(tasks.length,150);
+      assert.equal(tasks.filter(t=>t.answer.length===1).length,87);
+      for (const task of tasks) {
+        assert.equal(task.options.length,3);
+        assert.match(task.answer,/^(1|2|3|12|13|23)$/);
+      }
+    }
     assert.equal(new Set(tasks.map(task => task.id)).size, tasks.length);
     for (const task of tasks) {
       assert.ok(task.id >= 1 && task.id <= tasks.length);
       for (const part of task.parts || [task]) {
         if (part.solution) continue;
-        const raw = n === 11 ? task.key.join('') : n === 19 ? String(task.ok) : String(part.answer);
+        const raw = n === 11 ? task.key.join('') : String(part.answer);
         assert.ok(evaluate(n,part,raw,true).correct, n + '/' + task.id);
       }
     }
