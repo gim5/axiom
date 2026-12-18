@@ -15,54 +15,32 @@ p,h1,h2,h3 {margin:0}
 .shortcuts {
   display:grid; gap:clamp(12px,1.3vw,20px); width:45%; padding:28px 0;
 }
+body:has(.welcome) .bar .random {
+  background:#151729; border-color:#37394e; box-shadow:none; text-shadow:none;
+}
+body:has(.welcome) .bar .random svg {color:#bcb6ed;filter:none}
 .shortcuts a {
-  --light:#ebd6ff; --accent:#bc81ff; --glow:#923aff; --deep:#5021d6;
+  --accent:#bcb1ec;
   display:flex; align-items:center; gap:clamp(14px,1.6vw,24px);
-  padding:clamp(16px,1.75vw,26px) clamp(18px,2vw,30px);
-  color:white; font-size:clamp(22px,2.4vw,34px); font-weight:750;
-  line-height:1.2; letter-spacing:-.04em;
-  border:1px solid transparent; border-radius:24px;
-  background:
-    radial-gradient(ellipse 42% 100% at 13% 108%,color-mix(in srgb,var(--glow) 55%,transparent),transparent),
-    radial-gradient(ellipse 35% 140% at 102% 0%,color-mix(in srgb,var(--deep) 56%,transparent),transparent),
-    linear-gradient(115deg,color-mix(in srgb,var(--deep) 52%,#111027),#141128 61%,#101021) padding-box,
-    linear-gradient(125deg,var(--light),var(--glow) 23%,#ffffff26 55%,var(--accent) 94%,var(--light)) border-box;
-  box-shadow:inset 0 1px 5px #ffffff18,0 5px 24px color-mix(in srgb,var(--glow) 16%,transparent);
-  transition:transform .2s,box-shadow .2s;
+  padding:16px clamp(18px,2vw,30px);
+  color:#f1f1fa; font-weight:650; line-height:1.25; letter-spacing:-.025em;
+  border:1px solid #303247; border-radius:16px; background:#141628;
+  transition:background-color .18s,border-color .18s;
 }
-.shortcuts a:nth-child(2) {
-  --light:#fff3b8; --accent:#ffda64; --glow:#ffab18; --deep:#f35a1b;
-}
-.shortcuts a:nth-child(3) {
-  --light:#cdffff; --accent:#52edff; --glow:#00baff; --deep:#1457ec;
-}
+.shortcuts a:nth-child(2) {--accent:#e7bc90}
+.shortcuts a:nth-child(3) {--accent:#92c9dc}
 .shortcuts span {
-  display:grid; place-items:center; width:1.9em; aspect-ratio:1; border-radius:30%;
-  flex:none; color:var(--light); border:1px solid transparent;
-  background:
-    linear-gradient(150deg,#ffffff63,transparent 42%,#10052a52 77%,#ffffff40) padding-box,
-    linear-gradient(135deg,var(--accent),var(--glow) 28%,var(--deep) 72%) padding-box,
-    linear-gradient(140deg,white,var(--accent) 29%,var(--deep) 58%,var(--light)) border-box;
-  box-shadow:0 0 20px color-mix(in srgb,var(--glow) 55%,transparent),inset 0 1px 4px #ffffff66;
+  display:grid; place-items:center; width:1.75em; aspect-ratio:1; border-radius:12px;
+  flex:none; color:var(--accent); background:color-mix(in srgb,currentColor 10%,transparent);
 }
-.shortcuts span svg {width:1.06em; height:1.06em; stroke-width:1.85; filter:drop-shadow(0 1px 2px #16062573)}
-.shortcuts a > svg {
-  margin-left:auto; color:var(--accent); width:.94em; height:.94em; transition:transform .2s;
-  filter:drop-shadow(0 0 6px var(--glow));
-}
-.shortcuts a:is(:hover,:focus-visible) {
-  transform:translateY(-2px);
-  box-shadow:inset 0 0 16px color-mix(in srgb,var(--glow) 28%,transparent),
-    0 6px 26px color-mix(in srgb,var(--glow) 30%,transparent);
-}
-.shortcuts a:focus-visible {outline:2px solid var(--light); outline-offset:3px}
-.shortcuts a:is(:hover,:focus-visible) > svg {transform:translateX(4px)}
-@media(prefers-reduced-motion:reduce) {
-  .shortcuts a:is(:hover,:focus-visible),.shortcuts a:is(:hover,:focus-visible) > svg {transition:none;transform:none}
-}
+.shortcuts span svg {width:1em; height:1em; stroke-width:1.8}
+.shortcuts a > svg {margin-left:auto; color:#aaaec6; width:.9em; height:.9em}
+.shortcuts a:is(:hover,:focus-visible) {background:#202338; border-color:var(--accent)}
+.shortcuts a:is(:hover,:focus-visible) > svg {color:var(--accent)}
+.shortcuts a:focus-visible,.activity:focus-visible {outline:2px solid #c7c1ff; outline-offset:3px}
 .intro {position:relative;display:flex;align-items:center;min-height:clamp(460px,40vw,550px);isolation:isolate}
 .delta {
-  position:absolute; width:52%; height:auto; top:52%; right:-1%; transform:translateY(-50%);
+  position:absolute; width:48%; height:auto; top:52%; filter:saturate(.58) brightness(.85); right:1%; transform:translateY(-50%);
   mix-blend-mode:screen; z-index:-1; pointer-events:none; mask-image:radial-gradient(ellipse,#000 58%,transparent 73%);
 }
 .type {display:inline-flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.01em;font-weight:700}
@@ -80,16 +58,16 @@ body.night h2 {font-size:clamp(32px,3.2vw,44px);letter-spacing:-.05em}
 .activity {
   position:relative; isolation:isolate; overflow:hidden; padding:clamp(22px,2.1vw,30px);
   display:flex; flex-direction:column; align-items:start; border-radius:26px;
-  min-height:310px; border:1px solid rgba(var(--rgb),.32);
-  background:radial-gradient(ellipse at 95% 100%,rgba(var(--rgb),.36),transparent 64%),linear-gradient(115deg,rgba(var(--rgb),.13),#ffffff02),#101126;
+  min-height:310px; border:1px solid #303247;
+  background:#131527;
 }
-.type {color:rgb(var(--rgb)); filter:brightness(1.35); font-size:14px; gap:9px}
+.type {color:color-mix(in srgb,rgb(var(--rgb)) 50%,#eeeefa); font-size:14px; gap:9px}
 .activity h3 {font-size:clamp(22px,2.08vw,30px); margin:21px 0 12px;line-height:1.18;min-height:2.36em}
 .activity p {font-size:15px; max-width:64%; color:#d5d4e6; line-height:1.55; margin-bottom:22px}
 .open {display:grid;place-items:center; margin-top:auto; width:43px; height:43px; background:#ffffff0b; border:1px solid #ffffff45; border-radius:50%}
 .open svg {transform:rotate(-40deg)}
 .activity > img {position:absolute;width:47%;height:auto;bottom:-6%;right:-3%;mix-blend-mode:screen;z-index:-1;transition:transform .4s}
-.activity:hover > img {transform:translate(-5%,-5%) rotate(5deg)}
+.activity > img,.activity .symbol {filter:saturate(.65)}
 .activity:hover .open {color:#121127;background:white}
 .subjects {margin:62px 0 86px}
 .section-top,footer {display:flex;justify-content:space-between;align-items:center}
@@ -98,7 +76,8 @@ body.night h2 {font-size:clamp(32px,3.2vw,44px);letter-spacing:-.05em}
 .lesson,.planned {padding:22px; background:#ffffff06;border-radius:20px;border:1px solid #ffffff21}
 .lesson .open {margin:0 0 0 auto;flex:none}
 .activity,.lesson {transition:transform .25s,border-color .25s}
-:is(.activity,.lesson):hover {transform:translateY(-4px);border-color:#ffffff75}
+.activity:hover {border-color:#686a86}
+.lesson:hover {transform:translateY(-4px);border-color:#ffffff75}
 footer {padding:28px 0;border-top:1px solid #ffffff20;font-size:14px;color:#c1c1d5}
 footer a.brand {font-size:21px}
 .library {min-height:75vh;padding:32px 0 86px}
@@ -166,7 +145,7 @@ footer a.brand {font-size:21px}
   mix-blend-mode:screen; pointer-events:none; transition:transform .4s;
 }
 .symbol img {width:100%;display:block}
-.subject:is(:hover,:focus-visible) .symbol {transform:translate(-5%,-4%) rotate(5deg)}
+
 .ring .symbol {width:36%;max-width:145px;right:4%;bottom:4%}
 .ring .symbol img {width:44%;position:absolute;transform:rotate(25deg)}
 .ring .symbol img:first-child {left:0;top:6%}
@@ -207,7 +186,7 @@ footer a.brand {font-size:21px}
 body.night .welcome h1 {margin:0;text-wrap:balance;font-size:clamp(30px,3.8vw,52px);line-height:1.14;letter-spacing:-.045em}
 .welcome p {max-width:39ch;color:#cfcee6;font-size:clamp(16px,1.4vw,19px);line-height:1.55;margin-top:12px}
 .welcome .shortcuts {width:100%;padding-bottom:0}
-.welcome .shortcuts a {font-size:clamp(18px,2vw,27px);padding-block:16px}
+.welcome .shortcuts a {font-size:clamp(18px,1.8vw,25px);padding-block:16px}
 #resume:not([hidden]) {
   display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
   padding:16px 21px;background:#1a1637;border:1px solid #6c549f;border-radius:18px;margin-top:16px;
