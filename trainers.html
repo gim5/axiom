@@ -52,8 +52,23 @@ function checkedReport(r) {
   }
   return attempts === r.rev;
 }
-function publicReport(p) {return {bank:VERSION,id:p.id,name:p.name,stats:p.stats,rev:p.rev};}
-const mastery = r => Object.values(r.stats).filter(s=>s[3]).length;
+function publicReport(p) {return {bank:VERSION,id:p.id,name:p.name,stats:p.stats,rev:p.rev,unscored:p.unscored,errorsSinceReset:p.errorsSinceReset};}
+const hasPoint = (r,id) => r.stats[id]?.[3] === true && !r.unscored?.[id];
+const mastery = r => Object.keys(r.stats).filter(id=>hasPoint(r,id)).length;
+function errorStatus(r){
+  const count=r.errorsSinceReset??0;
+  return count===5?"5 ошибок. Следующая ошибка обнулит общий счёт!":"Ошибок: "+count+" из 6";
+}
+function updatePoints(r,id,hit){
+  // Keep the original answer statistics intact for retries and teacher reports.
+  if(r.unscored) delete r.unscored[id];
+  if(hit)return false;
+  r.errorsSinceReset=(r.errorsSinceReset??0)+1;
+  if(r.errorsSinceReset<6)return false;
+  r.errorsSinceReset=0;
+  r.unscored=Object.fromEntries(Object.keys(r.stats).filter(key=>r.stats[key][3]).map(key=>[key,true]));
+  return true;
+}
 const pct = (n,d) => d ? Math.round(100*n/d)+"%" : "–";
 function download(name,data) {
   const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
@@ -92,14 +107,14 @@ function setView(v,html){
 function start(m){
   const all=BANK.filter(q=>matches(q,m));
   if(!all.length){dashboard();return;}
-  const pending=all.filter(q=>!p.stats[q.id]?.[3]);
+  const pending=all.filter(q=>!hasPoint(p,q.id));
   const cards=shuffle([...(pending.length?pending:all)]).map(q=>q.id);
   p.session={mode:m,cards,index:0,choice:null,hits:0,cardCount:cards.length};mode=m;save();game();
 }
 const STREAK_LEVELS = [3, 5, 10, 20];
 const TOPIC_CARDS = TOPICS.map((_, topic) => BANK.filter(q => q.topic === topic));
 function topicComplete(person, topic) {
-  return TOPIC_CARDS[topic].every(q => person.stats[q.id]?.[3] === true);
+  return TOPIC_CARDS[topic].every(q => hasPoint(person,q.id));
 }
 function getAwards(person) {
   if (!person.awards) {
@@ -162,7 +177,7 @@ function exportBind(){document.querySelector("#export").onclick=()=>download("О
 function dashboard(){
   const awards=getAwards(p);
   const score=mastery(p), wrong=Object.values(p.stats).filter(s=>!s[3]).length;
-  setView("dashboard",'<section class="panel flow"><div class="panelnav"><span class="over">ОГЭ № 19</span></div><div><h1>Геометрические утверждения</h1></div><article class="sheet flow"><div class="split"><div><span class="eyelabel">Освоено утверждений</span>'+scoreHtml()+'</div><span class="chip">'+pct(score,BANK.length)+'</span></div><div class="track"><i style="width:'+pct(score,BANK.length)+'"></i></div><p class="muted">'+(score===BANK.length?'Все карточки подборки освоены. Можно проверить себя ещё раз.':'За каждую карточку с верным последним ответом – один балл. Повторы не увеличивают максимум.')+'</p>'+(p.session?'<button class="primary" id="resume">Продолжить («'+esc(modeTitle(p.session.mode))+'»)</button>':'')+'<form id="new" class="flow"><div><label for="mode">Тема</label><select id="mode">'+modes(mode)+'</select></div><button class="'+(p.session?'secondary':'primary')+'">'+(p.session?'Начать новый проход':'Начать')+'</button></form></article>'+trophyShelf(awards)+'<article class="box"><h2>По темам</h2><div class="progresslist">'+TOPICS.map((t,i)=>{const qs=BANK.filter(q=>q.topic===i),n=qs.filter(q=>p.stats[q.id]?.[3]).length;return '<div><div class="split"><span>'+t+'</span><span class="metric topicCup">'+(awards.topics[i]?'<span role="img" aria-label="Кубок темы">'+awardIcon('topic')+'</span>':'')+''+n+' / '+qs.length+'</span></div><div class="track"><i style="width:'+pct(n,qs.length)+'"></i></div></div>';}).join("")+'</div></article><div class="box flow"><h2>Результат для учителя</h2><p class="muted" id="syncstate" role="status">'+esc(syncText())+' Ошибок для повторения: '+wrong+'.</p><div class="row">'+exportButton()+(api?'<button class="subtle" id="sync">Отправить сейчас</button>':'')+'</div></div></section>');
+  setView("dashboard",'<section class="panel flow"><div class="panelnav"><span class="over">ОГЭ № 19</span></div><div><h1>Геометрические утверждения</h1></div><article class="sheet flow"><div class="split"><div><span class="eyelabel">Общий счёт</span>'+scoreHtml()+'</div><span class="chip">'+pct(score,BANK.length)+'</span></div><div class="track"><i style="width:'+pct(score,BANK.length)+'"></i></div><p class="muted">'+(score===BANK.length?'Все карточки подборки освоены. Можно проверить себя ещё раз.':'За каждую карточку с верным последним ответом – один балл. Повторы не увеличивают максимум.')+' При шестой ошибке общий счёт обнуляется во всех темах.</p><strong>'+errorStatus(p)+'</strong>'+(p.session?'<button class="primary" id="resume">Продолжить («'+esc(modeTitle(p.session.mode))+'»)</button>':'')+'<form id="new" class="flow"><div><label for="mode">Тема</label><select id="mode">'+modes(mode)+'</select></div><button class="'+(p.session?'secondary':'primary')+'">'+(p.session?'Начать новый проход':'Начать')+'</button></form></article>'+trophyShelf(awards)+'<article class="box"><h2>По темам</h2><div class="progresslist">'+TOPICS.map((t,i)=>{const qs=BANK.filter(q=>q.topic===i),n=qs.filter(q=>hasPoint(p,q.id)).length;return '<div><div class="split"><span>'+t+'</span><span class="metric topicCup">'+(awards.topics[i]?'<span role="img" aria-label="Кубок темы">'+awardIcon('topic')+'</span>':'')+''+n+' / '+qs.length+'</span></div><div class="track"><i style="width:'+pct(n,qs.length)+'"></i></div></div>';}).join("")+'</div></article><div class="box flow"><h2>Результат для учителя</h2><p class="muted" id="syncstate" role="status">'+esc(syncText())+' Ошибок для повторения: '+wrong+'.</p><div class="row">'+exportButton()+(api?'<button class="subtle" id="sync">Отправить сейчас</button>':'')+'</div></div></section>');
   if(p.session)document.querySelector("#resume").onclick=game;
   document.querySelector("#new").onsubmit=e=>{e.preventDefault();start(document.querySelector("#mode").value);};
   exportBind();if(api)document.querySelector("#sync").onclick=()=>sync(p);
@@ -200,8 +215,8 @@ function game(){
   }
   if(s.index>=s.cards.length){finish(s);return;}
   const q=BY_ID[s.cards[s.index]],answered=s.choice!==null,hit=answered && s.choice===q.ok;
-  const feedback=answered?'<div class="feedback '+(hit?'':'miss')+'" role="status"><strong>'+(hit?(s.delta===1?'Верный ответ (+1 балл)':'Верный ответ'):'Разберём ошибку')+'</strong><p>Утверждение '+(q.ok?'верно':'неверно')+'.</p>'+(!hit?'<p>'+formatMath(q.hint)+'</p>'+diagram(q.id):'<details><summary>Почему?</summary><p>'+formatMath(q.hint)+'</p>'+diagram(q.id)+'</details>')+'</div>'+awardNotices(s.lastAwards)+'<button id="next" class="primary">'+(s.index+1===s.cards.length?'Посмотреть итог':'Следующая карточка')+'</button>':'<div class="answers"><button class="answer" data-answer="true"><span aria-hidden="true">✓</span>Верно</button><button class="answer" data-answer="false"><span aria-hidden="true">×</span>Неверно</button></div>';
-  setView("game",'<section class="panel flow"><div class="panelnav"><button class="link" id="back">Мой зачёт</button><span class="metric">ОГЭ № 19</span></div><div class="split"><span class="over">'+esc(modeTitle(s.mode))+'</span><span class="metric">Освоено в проходе: '+s.hits+' / '+s.cardCount+'</span></div><div class="track"><i style="width:'+pct(s.hits,s.cardCount)+'"></i></div><article class="sheet flow"><div class="split"><span class="meta">'+TOPICS[q.topic]+'</span><span class="chip">'+mastery(p)+' / 188 баллов</span></div><h1 class="statement">'+formatMath(q.text)+'</h1><div class="gameStreak">Верных ответов подряд: '+awards.streak+'</div>'+feedback+'</article></section>');
+  const feedback=answered?'<div class="feedback '+(hit?'':'miss')+'" role="status"><strong>'+(hit?(s.delta===1?'Верный ответ (+1 балл)':'Верный ответ'):s.scoreReset?'Шестая ошибка! Общий счёт обнулён.':'Разберём ошибку')+'</strong><p>Утверждение '+(q.ok?'верно':'неверно')+'.</p>'+(!hit?'<p>'+formatMath(q.hint)+'</p>'+diagram(q.id):'<details><summary>Почему?</summary><p>'+formatMath(q.hint)+'</p>'+diagram(q.id)+'</details>')+'</div>'+awardNotices(s.lastAwards)+'<button id="next" class="primary">'+(s.index+1===s.cards.length?'Посмотреть итог':'Следующая карточка')+'</button>':'<div class="answers"><button class="answer" data-answer="true"><span aria-hidden="true">✓</span>Верно</button><button class="answer" data-answer="false"><span aria-hidden="true">×</span>Неверно</button></div>';
+  setView("game",'<section class="panel flow"><div class="panelnav"><button class="link" id="back">Мой зачёт</button><span class="metric">ОГЭ № 19</span></div><div class="split"><span class="over">'+esc(modeTitle(s.mode))+'</span><span class="metric">Освоено в проходе: '+s.hits+' / '+s.cardCount+'</span></div><div class="track"><i style="width:'+pct(s.hits,s.cardCount)+'"></i></div><article class="sheet flow"><div class="split"><span class="meta">'+TOPICS[q.topic]+'</span><span class="chip">'+mastery(p)+' / 188 баллов</span></div><h1 class="statement">'+formatMath(q.text)+'</h1><div class="gameStreak">Верных ответов подряд: '+awards.streak+'<br>'+errorStatus(p)+'</div>'+feedback+'</article></section>');
   document.querySelector("#back").onclick=dashboard;
   document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>answer(b.dataset.answer==="true"));
   const slider=document.querySelector("#angle");
@@ -212,14 +227,16 @@ function answer(choice){
  const s=p.session;if(!s||s.choice!==null)return;
  getAwards(p);
  const q=BY_ID[s.cards[s.index]], hit=choice===q.ok, old=p.stats[q.id]||[0,0,hit,hit];
+ const hadPoint=hasPoint(p,q.id);
  p.stats[q.id]=[old[0]+1,old[1]+Number(!hit),old[2],hit];
+ s.scoreReset=updatePoints(p,q.id,hit);
  s.lastAwards=recordAwards(p,q.topic,hit);
  if(!hit)queueRetry(s,q.id);
- s.delta=Number(hit)-Number(p.stats[q.id][0]>1 && old[3]);s.choice=choice;s.hits+=Number(hit);p.rev++;save();game();sync(p);
+ s.delta=Number(hit)-Number(hadPoint);s.choice=choice;s.hits+=Number(hit);p.rev++;save();game();sync(p);
 }
 function finish(s){
  const mistakes=Object.values(p.stats).filter(v=>!v[3]).length;
- setView("summary",'<section class="panel flow"><div class="over">'+esc(modeTitle(s.mode))+'</div><h1>'+(s.lastAwards?.some(a=>a.kind==="champion")?"Все 188 освоены!":TOPICS[Number(s.mode)]?"Тема пройдена":"Проход завершён")+'</h1>'+awardNotices(s.lastAwards)+'<div class="sheet flow"><h2>'+s.hits+' из '+s.cards.length+' верно</h2><div class="eyelabel">Общий зачёт</div>'+scoreHtml()+'<div class="track"><i style="width:'+pct(mastery(p),188)+'"></i></div><p>'+(mastery(p)===188?'Все утверждения этой подборки освоены.':mistakes?'В следующем проходе можно разобрать оставшиеся ошибки.':'Продолжай с другой темой или выбери все темы вперемешку.')+'</p><div class="row">'+(mistakes?'<button class="primary" id="retry">Повторить ошибки ('+mistakes+')</button>':'')+'<button class="secondary" id="back">Мой зачёт</button>'+exportButton()+'</div></div></section>');
+ setView("summary",'<section class="panel flow"><div class="over">'+esc(modeTitle(s.mode))+'</div><h1>'+(s.lastAwards?.some(a=>a.kind==="champion")?"Все 188 освоены!":TOPICS[Number(s.mode)]?"Тема пройдена":"Проход завершён")+'</h1>'+awardNotices(s.lastAwards)+'<div class="sheet flow"><h2>'+s.hits+' из '+s.cards.length+' верно</h2><div class="eyelabel">Общий зачёт</div>'+scoreHtml()+'<div>'+errorStatus(p)+'</div><div class="track"><i style="width:'+pct(mastery(p),188)+'"></i></div><p>'+(mastery(p)===188?'Все утверждения этой подборки освоены.':mistakes?'В следующем проходе можно разобрать оставшиеся ошибки.':'Продолжай с другой темой или выбери все темы вперемешку.')+'</p><div class="row">'+(mistakes?'<button class="primary" id="retry">Повторить ошибки ('+mistakes+')</button>':'')+'<button class="secondary" id="back">Мой зачёт</button>'+exportButton()+'</div></div></section>');
  p.session=null;save();sync(p);exportBind();document.querySelector("#back").onclick=dashboard;if(mistakes)document.querySelector("#retry").onclick=()=>start("errors");
 }
 async function sync(person){
@@ -247,7 +264,7 @@ function mergeReport(r){
 }
 function summarise(rows,ids){
  let seen=0,firstErrors=0,attempts=0,errs=0,known=0;
- for(const r of rows)for(const id of ids){const s=r.stats[id];if(s){seen++;firstErrors+=Number(!s[2]);attempts+=s[0];errs+=s[1];known+=Number(s[3]);}}
+ for(const r of rows)for(const id of ids){const s=r.stats[id];if(s){seen++;firstErrors+=Number(!s[2]);attempts+=s[0];errs+=s[1];known+=Number(hasPoint(r,id));}}
  return {seen,firstErrors,attempts,errs,known};
 }
 function teacher(){
