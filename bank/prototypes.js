@@ -166,7 +166,7 @@ export function prototypes(number, tasks, blocks) {
   tasks.forEach((task, index) => {
     let title;
     if (number === 11) title = task.group;
-    else if (number === 19) title = oge19Topics[task.topic];
+    else if (number === 19) title = task.answer.length === 1 ? 'Одно верное утверждение' : 'Несколько верных утверждений';
     else if (number === 25) title = methods[task.method];
     else if (blocks) title = topics.get(task);
     else title = starts[number]?.findLast(([first]) => first <= index + 1)?.[1];

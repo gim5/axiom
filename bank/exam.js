@@ -144,17 +144,12 @@ function graphTask(task) {
 let fieldIndex = 0;
 function answerForm(number, part) {
   const choice = number === 13 || part.options;
-  const label = number === 11 ? 'Номера подряд' : choice ? 'Номер ответа' : part.label ? 'Ответ (' + escapeHtml(part.label) + ')' : 'Ответ';
+  const label = number === 19 ? 'Ответ' : number === 11 ? 'Номера подряд' : choice ? 'Номер ответа' : part.label ? 'Ответ (' + escapeHtml(part.label) + ')' : 'Ответ';
   // A decimal keyboard on some phones has no minus sign.
   const mode = number === 11 || choice ? 'numeric' : 'text';
   const hintId = 'format-' + (++fieldIndex);
   const numeric = !choice && ![11,19].includes(number) && part.label !== 'а:б';
-  const field = number === 19
-    ? `<fieldset><legend>Верно ли утверждение?</legend>
-        <label><input type="radio" name="answer" value="true" required> Верно</label>
-        <label><input type="radio" name="answer" value="false" required> Неверно</label>
-      </fieldset>`
-    : `<label>${label}<input type="text" name="answer" inputmode="${mode}" ${numeric ? `aria-describedby="${hintId}"` : ''} autocomplete="off" maxlength="32" required></label>`;
+  const field = `<label>${label}<input type="text" name="answer" inputmode="${mode}" ${numeric ? `aria-describedby="${hintId}"` : ''} autocomplete="off" maxlength="32" required></label>`;
   return `<form>
     <div class="entry">${field}<button class="primary" type="submit">Проверить</button></div>
     ${numeric ? `<small id="${hintId}" class="format">` + (session?.mock ? 'Целое число или десятичная дробь' : 'Число или дробь через /') + '</small>' : ''}
@@ -194,6 +189,16 @@ function algebraTask(number, task) {
 
 function problem(number, task) {
   if (number === 13 || number === 20 || number === 22 || number === 23 || number === 24 || number === 25) return algebraTask(number, task);
+  if (number === 19) {
+    const single = task.answer.length === 1;
+    const question = single ? 'Какое из следующих утверждений является истинным высказыванием?'
+      : 'Какие из следующих утверждений являются истинными высказываниями?';
+    const instruction = single ? 'В ответ запишите номер выбранного утверждения.'
+      : 'В ответ запишите номера выбранных утверждений без пробелов, запятых и других дополнительных символов.';
+    return `<p>${question}</p>
+      ${task.options.map((text, i) => `<p><b>${i + 1})</b> ${escapeHtml(text)}</p>`).join('')}
+      <p>${instruction}</p>` + answerForm(number, task);
+  }
   if (task.html) {
     const options = task.options ? `<div class="task-options">${task.options.map((option, i) =>
       `<div><b>${i + 1})</b><span>${option}</span></div>`).join('')}</div>` : '';
@@ -275,6 +280,10 @@ function lineDescription(pair) {
 
 function showHint(task, form, number) {
   if (form.querySelector('details')) return;
+  if (number === 19) {
+    form.insertAdjacentHTML('beforeend', '<details class="clue"><summary>Подсказка</summary>Проверь каждое утверждение отдельно. Чтобы опровергнуть утверждение, достаточно одного контрпримера.</details>');
+    return;
+  }
   const clues = {
     6:'Выполни действия в скобках, затем умножение и деление. При умножении дробей можно сократить общие множители до вычисления произведения.',
     9:'Перенеси слагаемые с неизвестным в одну часть. Подставь найденное значение в исходное уравнение.',
