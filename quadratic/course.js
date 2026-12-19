@@ -181,7 +181,7 @@ export function buildLessons(question,frac,sketch) {
 
   const titles = ['Неравенства, сводящиеся к квадратным','Применение квадратных неравенств',
     'Метод интервалов','Метод интервалов. Кратные нули и дроби'];
-  return [thirdLesson({section,panel,answer,sketch,frac,root}),fourthLesson].map((html,i)=>{
+  return [thirdLesson({section,panel,answer,sketch,frac,root}),fourthLesson,fifthLesson].map((html,i)=>{
     const lesson = document.createElement('div');
     lesson.className = i===1 ? 'course q-fourth' : 'course';
     lesson.hidden = true;
