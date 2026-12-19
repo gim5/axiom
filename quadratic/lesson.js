@@ -1,4 +1,4 @@
-import {buildLessons} from './course.js?v=open5a';
+import {buildLessons} from './course.js?v=interval7';
 import {setupSecondLesson} from './second.js?v=practice3';
 import {diagnose} from './check.js?v=intervals5';
 
