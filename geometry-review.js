@@ -47,12 +47,3 @@ function showTask() {
 
 addEventListener('hashchange', showTask);
 showTask();
-
-const toggle = document.querySelector('#screen');
-toggle.hidden = !document.fullscreenEnabled;
-toggle.onclick = () => document.fullscreenElement
-  ? document.exitFullscreen()
-  : document.querySelector('main').requestFullscreen();
-document.addEventListener('fullscreenchange', () => {
-  toggle.textContent = document.fullscreenElement ? 'Выйти из режима' : 'На весь экран';
-});

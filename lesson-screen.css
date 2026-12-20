@@ -1,0 +1,14 @@
+.lesson-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 18px}
+body main .lesson-heading > :is(h1,#course-nav) {margin:0;min-width:0;overflow-wrap:anywhere}
+body main .lesson-heading button.lesson-screen {
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+  padding:0;margin:0 0 0 auto;border:1px solid #cbd1e5;border-radius:12px;
+  background:#ffffffa8;color:#4936ac;cursor:pointer;
+}
+body main .lesson-heading button.lesson-screen:hover {background:#ebe7ff;border-color:var(--blue)}
+.lesson-screen:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+:root:fullscreen body > header,:root:fullscreen main .back {display:none}
+@media(max-width:420px) {
+  body main .lesson-heading > h1 {font-size:clamp(23px,7vw,29px)}
+}
+@media print {body main .lesson-heading button.lesson-screen {display:none}}

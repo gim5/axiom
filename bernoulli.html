@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="quadratic/lesson.css?v=locked44">
 <script defer src="site-nav.js"></script>
 <style>
-#course{padding-bottom:90px;font:500 clamp(18px,1.6vw,21px)/1.65 var(--sans);--mint:#006961;--lilac:#4936ac}
+#course{padding-bottom:90px;font:500 clamp(16px,1.3vw,18px)/1.5 var(--sans);--mint:#006961;--lilac:#4936ac}
 #course .toolbar>*{font-size:16px}
-#course section{margin-top:30px}
+#course section{margin-top:18px}
 #course section p{max-width:78ch}
 #course .toolbar{margin-bottom:28px}
 #course :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
@@ -21,24 +21,18 @@
  #course nav.parts a{font-size:16px;padding:9px 10px}
  #course nav.parts{gap:5px}
 }
-#course h2{font-size:clamp(23px,3vw,32px);line-height:1.25;margin:14px 0}
-#course p{margin:12px 0}
-#course article,#course details{background:white;box-shadow:0 6px 26px #38317608;border:1px solid var(--line);border-radius:22px;padding:clamp(15px,3vw,30px);margin:16px 0}
-#course details{padding-block:14px}
+#course h2{font-size:clamp(21px,2vw,27px);line-height:1.25;margin:12px 0 6px}
+#course p{margin:8px 0}
+#course article,#course details{background:white;box-shadow:0 6px 26px #38317608;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,1.6vw,20px);margin:10px 0}
+#course details{padding-block:9px}
 #course summary{cursor:pointer;font-weight:750}
 #course section a,#course small,#course output{color:var(--lilac);font-weight:750}
-#course .parts,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-#course section button,#course .parts a,#course input:not([type=range]){font:inherit;font-weight:700;color:var(--ink);border:1px solid #cbd1e5;background:white;padding:10px 15px;border-radius:14px;cursor:pointer}
+#course .parts,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+#course section button,#course .parts a,#course input:not([type=range]){font:inherit;font-weight:700;color:var(--ink);border:1px solid #cbd1e5;background:white;padding:7px 12px;min-height:44px;border-radius:12px;cursor:pointer}
 #course input:not([type=range]){width:9em;max-width:100%;cursor:text}
 #course section button:hover,#course .parts a:hover{border-color:var(--blue)}
 #course .toolbar [aria-current],#course .parts [aria-current=location],#course section button[aria-pressed=true],#course section .go{background:var(--blue);border-color:var(--blue);color:white}
 #course .toolbar>*,#course .parts a{border-radius:12px}
-#course .title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 24px}
-#course .title-row h1{min-width:0;margin:0}
-#course #fullscreen-toggle{flex:0 0 44px;width:44px;height:44px;padding:0;margin:0;border:1px solid #cbd1e5;border-radius:12px;background:#ffffffa8;color:var(--lilac)}
-#course #fullscreen-toggle svg{display:block;margin:auto}
-#course #fullscreen-toggle:hover{background:#ebe7ff;border-color:var(--blue)}
-@media(max-width:380px){#course .title-row h1{font-size:clamp(23px,7.5vw,28px)}}
 #course .toolbar a:hover,#course .parts a:hover{text-decoration:none;filter:brightness(.95)}
 #course .math{font:500 clamp(25px,2.4vw,34px)/1.65 "Cambria Math",Georgia,serif;text-align:center;padding:16px 6px;background:#f1efff;overflow-wrap:anywhere;border-radius:14px;color:var(--lilac);margin:10px 0}
 #course math{font-size:1.55em;vertical-align:middle}
@@ -68,7 +62,29 @@
 #course .strip span:last-child{background:#d1f6ec;color:var(--mint)}
 #course .strip{max-height:160px;overflow:auto}
 #course [hidden]{display:none}
-</style></head>
+/* The algebra stylesheet uses #practice for a grid of list items. */
+#course #practice:not([hidden]){display:block}
+#course #practice>p{max-width:none;margin:4px 0 8px}
+#course #practice>h2:not(:first-child){margin-top:22px}
+#course #score{font-size:16px}
+#course article>:first-child{margin-top:0}
+#course article>:last-child{margin-bottom:0}
+#course #practice article:has(form){display:grid;align-items:center;gap:8px 20px;padding:13px 16px}
+#course #practice article:has(form)>*{margin:0;min-width:0}
+#course #practice article:has(form)>p{max-width:none}
+#course #practice article:has(form)>:is(output,details,div){grid-column:1/-1}
+#course #practice output:empty{display:none}
+#course #practice form{font-size:16px}
+#course #practice form input{width:7em;flex:1 1 80px;max-width:150px}
+#course #practice article details{box-shadow:none;padding:8px 12px;border-radius:10px;margin:0}
+#course #practice article details[open] summary{margin-bottom:8px}
+@media(min-width:820px){
+ #course #practice article:has(form){grid-template-columns:minmax(0,1fr) 260px}
+ #course #practice form{justify-content:flex-end}
+}
+</style>  <link rel="stylesheet" href="lesson-screen.css">
+  <script defer src="lesson-screen.js"></script>
+</head>
 <body class="algebra" id="top">
   <header>
     <div class="bar">
@@ -79,14 +95,7 @@
   </header>
   <main id="course">
 <a class="back" href="lessons.html#statistics">← Вероятность и статистика</a>
-<div class="title-row">
-  <h1>Испытания Бернулли</h1>
-  <button id="fullscreen-toggle" type="button" aria-label="На весь экран" title="На весь экран" hidden>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path id="fullscreen-icon" d="M9 4H4v5 M15 4h5v5 M4 15v5h5 M20 15v5h-5"/>
-    </svg>
-  </button>
-</div>
+<div class="lesson-heading"><h1>Испытания Бернулли</h1></div>
 <nav class="toolbar" aria-label="Уроки темы">
   <a href="#top" aria-current="page">Урок 1</a>
   <button type="button" disabled title="Испытания до первого успеха. Повторение и решение задач">Урок 2</button>
@@ -137,22 +146,6 @@ const num=x=>Number(x.toFixed(9)).toString().replace('.',',')
 const frac=(a,b)=>'<math><mfrac><mn>'+a+'</mn><mn>'+b+'</mn></mfrac></math>'
 const formula=s=>'<div class="math">'+s+'</div>'
 const fold=(title,s)=>'<details><summary>'+title+'</summary>'+s+'</details>'
-const full=$('fullscreen-toggle')
-if(document.fullscreenEnabled){
- full.hidden=false
- full.onclick=async()=>{
-  try{
-   if(document.fullscreenElement)await document.exitFullscreen()
-   else await document.documentElement.requestFullscreen()
-  }catch{full.title='Полный экран недоступен'}
- }
- document.addEventListener('fullscreenchange',()=>{
-  const active=Boolean(document.fullscreenElement)
-  full.title=active?'Выйти из полноэкранного режима':'На весь экран'
-  full.setAttribute('aria-label',full.title)
-  $('fullscreen-icon').setAttribute('d',active?'M4 9h5V4 M15 4v5h5 M4 15h5v5 M15 20v-5h5':'M9 4H4v5 M15 4h5v5 M4 15v5h5 M20 15v5h-5')
- })
-}
 function route(){
  const id=['examples','practice'].includes(location.hash.slice(1))?location.hash.slice(1):'theory'
  document.querySelectorAll('#course .parts a').forEach(a=>{
