@@ -14,7 +14,7 @@ const subjects = [
     { title: 'Системы уравнений с двумя переменными', detail: '5 уроков' }
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [
-    { title: 'Испытания Бернулли', url: 'bernoulli.html', art: 'ring',
+    { title: 'Испытания Бернулли', url: 'bernoulli.html', art: 'crystal', icon: 'bernoulli.webp',
       detail: 'Открыт первый из четырёх уроков. Успех и неудача' }
   ] }
 ];
