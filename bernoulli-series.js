@@ -69,7 +69,7 @@ const power=(v,n)=>n===0?'':n===1?v:v+'<sup>'+n+'</sup>'
 const prob=x=>[power('p',x.split('У').length-1),power('q',x.split('Н').length-1)].filter(Boolean).join(' · ')||'1'
 const paint=x=>[...x].map(c=>'<span class="outcome" data-letter="'+c+'">'+c+'</span>').join('')
 const note=(title,body)=>'<article><h2>'+title+'</h2>'+body+'</article>'
-const textBlock=s=>'<p>'+s+'</p>'
+const textBlock=s=>'<p>'+markTask(s)+'</p>'
 const explain=(q,answer)=>'<article>'+textBlock(q)+fold('Разбор',answer)+'</article>'
 const check=(label,answer,solution,hint='')=>({label,answer:String(answer),solution,hint})
 const stops=[]
@@ -133,7 +133,7 @@ $('shots').oninput=()=>{
  $('shots-result').innerHTML=formula('1 − '+power('0,6',n)+' = '+String(+value.toFixed(10)).replace('.',',')+(value>=0.9?' ≥ ':' &lt; ')+'0,9')
 }
 $('shots').oninput()
-series.innerHTML=note('В тетрадь',t.slice(0,4).map(textBlock).join('')+formula('p<sup>k</sup>q<sup>n−k</sup>'))+
+series.innerHTML=note('Серия испытаний',writeDown('Определение и две формулы',textBlock(t[0].replace('Серия испытаний Бернулли','<strong>Серия испытаний Бернулли</strong>'))+textBlock(t[2].slice(t[2].indexOf('В серии из')).replace('2<sup>n</sup>','<strong>2<sup>n</sup></strong>'))+textBlock(t[3])+formula('p<sup>k</sup>q<sup>n−k</sup>'))+fold('Почему это работает?',textBlock(t[2].split(' В серии из')[0])+textBlock(t[1])))+
  note('Что меняется после успеха?', 'При стрельбе до первого попадания путь ННУ завершает опыт. Если назначено пять выстрелов, остаются ещё два. Например, ННУУН.')+
  '<article class="lab"><h2>Дерево независимых испытаний</h2><p>Выбери исход в нижнем ряду или нажми на ветвь. После каждого результата дерево снова разветвляется.</p>'+
  '<div class="row"><label>Испытаний <b id="levels"></b> <input id="levels-range" type="range" min="1" max="5" value="3"></label><label>p = <b id="p-val"></b> <input id="series-p" type="range" min="1" max="19" value="10"></label><b id="q-val"></b></div>'+
@@ -214,7 +214,7 @@ const combos=[[5,0],[5,5],[7,2],[7,3],[8,3]]
 task(recap,b[10].replace('{C}',combos.map(x=>C(...x)).join(', ')+'.'),[check('Пять чисел через пробел','1 1 21 35 56','Считай строки и позиции с нуля. '+combos.map(x=>C(...x)+' = '+choose(...x)).join(', '))])
 task(recap,b[11],[check('Способов',21,'Выбираем два места для орлов из семи. '+C(7,2)+' = 21.')])
 counting.innerHTML=note('От последовательности к числу исходов',textBlock(t[4])+textBlock(b[13])+textBlock(t[5])+textBlock(t[6].replace('{C}',C(5,3)+' = 10.')))+
- note('В тетрадь',t[7].replace('{C}',C('n','k')+'.'))+
+ writeDown('Одно правило о числе исходов',t[7].replace('{C}',C('n','k')+'.'))+
  '<article class="lab"><h2>Сколько последовательностей?</h2><div class="row"><label>Испытаний n = <b id="cn"></b> <input type="range" min="1" max="8" value="4" id="cn-slider"></label><label>Успехов k = <b id="ck"></b> <input type="range" min="0" max="4" value="2" id="ck-slider"></label></div>'+
  '<p>Переключай карточки между У и Н. Собери все разные последовательности с заданным числом успехов.</p><div id="build-row" class="row"></div><div class="row"><button id="collect">Добавить</button><button id="compare">Проверить набор</button><button id="clear-set">Очистить</button></div><output id="collection" aria-live="polite"></output><div class="row" id="found"></div>'+
  '<details><summary>Показать все последовательности</summary><div id="possible" class="row"></div></details></article>'+
@@ -327,7 +327,7 @@ derive.innerHTML='<article class="lab"><h2>Одна последовательн
  '<div id="six-sum" hidden><p>Пути несовместны. Для каждого нужны две шестёрки и два других результата, поэтому все шесть вероятностей одинаковы.</p>'+
  formula(Array(6).fill('p²q²').join(' + ')+' = 6 · p²q²')+
  '<p>Шесть — это число способов выбрать два места из четырёх.</p>'+dieAnswer+'</div></article>'+
- note('В тетрадь',textBlock("Формула Бернулли. Пусть проводится серия испытаний Бернулли из n одинаковых и независимых испытаний с вероятностью успеха p и вероятностью неудачи q = 1 – p в каждом испытании. Вероятность того, что в этой серии наступит ровно k успехов, равна "+general+' .'))+
+ writeDown('Формулировка и формула',textBlock("<strong>Формула Бернулли.</strong> Пусть проводится серия испытаний Бернулли из n одинаковых и независимых испытаний с вероятностью успеха p и вероятностью неудачи q = 1 – p в каждом испытании. Вероятность того, что в этой серии наступит ровно k успехов, равна ")+formula(general))+
  note('Как прочитать формулу',formula('P(X = k) = '+general)+'<p>X — число успехов. Сочетание показывает, сколько путей подходит. Произведение степеней даёт вероятность одного пути.</p>')
 let shown=0
 function revealPaths(amount){
