@@ -254,6 +254,7 @@ const num=x=>Number(x.toFixed(9)).toString().replace('.',',')
 const frac=(a,b)=>'<math><mfrac><mn>'+a+'</mn><mn>'+b+'</mn></mfrac></math>'
 const formula=s=>'<div class="math">'+s+'</div>'
 function markTask(s){
+ s=s.replace(/([:;.?!])\s+(?=[а-дa]\)\s)/gu,'$1<br>')
  return s.replace(/(^|<br>|\s)((?:Пример|Задача)\s*№?\s*\d+\.|\d+дз\.|Д[Зз]\.|[а-дa]\)|^\d+\.(?= ))/gu,'$1<strong class="task-label">$2</strong>')
 }
 function writeDown(what,content){
@@ -423,7 +424,7 @@ $('tasks').innerHTML='<article><p><strong class="task-label">1. </strong>Мон�
  ['4. Сообщение отправляется с вероятностью 0,2 за одну попытку. Какова вероятность, что понадобится больше двух попыток?',.64],
  ['5. Монету бросают до первого орла. Какова вероятность, что для симметричной монеты хватит не более трёх бросков?',.875]
 ].forEach((task,i)=>exercise('quiz',i+1,task))
-$('hw').innerHTML='a) '+frac(1,4)+'; &emsp; б) 0,02; &emsp; в) '+frac(2,7)+'; &emsp; г) 0,83.'
+$('hw').innerHTML=markTask('a) '+frac(1,4)+';<br>б) 0,02;<br>в) '+frac(2,7)+';<br>г) 0,83.')
 
 // Урок 2. Повторение
 function resetShot(){
