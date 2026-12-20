@@ -14,3 +14,12 @@
 .classwork .papers h2{color:var(--blue);margin:0;font-size:1.2em}
 .classwork [hidden]{display:none!important}
 @media(max-width:740px){.classwork .papers{flex-direction:column}}
+
+.classwork .paper-zoom{display:flex;gap:4px;align-items:center}
+.classwork .paper-zoom button{min-width:44px}
+.classwork .papers{overflow-wrap:anywhere}
+.classwork .papers article p{font-size:inherit;max-width:none}
+.classwork:fullscreen{padding:clamp(8px,1vw,18px)}
+.classwork:fullscreen .papers p{line-height:1.32}
+.classwork:fullscreen .paper-tools>strong{display:none}
+.classwork:fullscreen .papers article>p:last-child{margin-bottom:0}

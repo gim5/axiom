@@ -1,7 +1,7 @@
 // Load teacher-selected plain text in memory only. No storage or network requests.
 function mountClasswork(root,minutes){
  root.classList.add('classwork')
- root.innerHTML='<div class="paper-tools"><strong>Самостоятельная работа</strong><time role="timer"></time><label><input type="number" min="1" max="90" value="'+minutes+'"> мин</label><button data-clock>Старт</button><button data-reset>Сброс</button><button data-expand>Развернуть</button></div>'+
+ root.innerHTML='<div class="paper-tools"><strong>Самостоятельная работа</strong><time role="timer"></time><label><input type="number" min="1" max="90" value="'+minutes+'"> мин</label><button data-clock>Старт</button><button data-reset>Сброс</button><button data-expand>Развернуть</button><div class="paper-zoom" hidden><button data-less aria-label="Уменьшить текст">А−</button><button data-fit title="Автоматический размер текста">Авто</button><button data-more aria-label="Увеличить текст">А+</button></div></div>'+
  '<div class="paper-select"><label>Выбрать файл с вариантами <input type="file" accept=".txt,text/plain"></label><p>Файл открывается только на этом устройстве. После обновления страницы выбери его снова.</p><output role="status"></output></div>'+
  '<div class="paper-views" hidden><button>Оба варианта</button><button>Вариант 1</button><button>Вариант 2</button><button>Скрыть</button><button>Закрыть работу</button></div><div class="papers" hidden><article></article><article></article></div>'
  const find=s=>root.querySelector(s)
@@ -15,6 +15,7 @@ function mountClasswork(root,minutes){
   clock.classList.toggle('ending',s<=60)
   play.textContent=deadline?'Пауза':left===0?'Время вышло':duration.disabled?'Продолжить':'Старт'
   play.disabled=left===0||!loaded
+  if(!sheets.hidden&&clock.dataset.phase!==play.textContent){clock.dataset.phase=play.textContent;schedule()}
  }
  function pause(){
   clearInterval(interval)
@@ -42,8 +43,55 @@ function mountClasswork(root,minutes){
   },200)
   draw()
  }
+ const zoom=find('.paper-zoom'),auto=find('[data-fit]')
+ let manual=false,frame
+ function applySize(size){
+  sheets.style.fontSize=size+'px'
+  find('[data-less]').disabled=size<=14
+  find('[data-more]').disabled=size>=96
+ }
+ function fit(){
+  if(sheets.hidden||manual)return
+  if(document.fullscreenElement!==root){
+   sheets.style.fontSize=''
+   find('[data-less]').disabled=find('[data-more]').disabled=false
+   return
+  }
+  if(!root.clientHeight)return
+  // Measure both visible papers at the same size, including wrapped toolbars.
+  root.scrollTop=0
+  let low=16,high=96
+  while(low<high){
+   const size=Math.ceil((low+high)/2)
+   sheets.style.fontSize=size+'px'
+   if(root.scrollHeight<=root.clientHeight && root.scrollWidth<=root.clientWidth)low=size
+   else high=size-1
+  }
+  applySize(low)
+ }
+ function schedule(){
+  cancelAnimationFrame(frame)
+  frame=requestAnimationFrame(fit)
+ }
+ function resetZoom(){
+  manual=false
+  auto.setAttribute('aria-pressed','true')
+  schedule()
+ }
+ function adjust(delta){
+  const current=parseFloat(getComputedStyle(sheets).fontSize)
+  manual=true
+  auto.setAttribute('aria-pressed','false')
+  applySize(Math.max(14,Math.min(96,Math.round(current)+delta)))
+ }
+ find('[data-less]').onclick=()=>adjust(-2)
+ find('[data-more]').onclick=()=>adjust(2)
+ auto.onclick=resetZoom
+ window.addEventListener('resize',schedule)
+ document.fonts?.addEventListener('loadingdone',schedule)
  function view(i){
-  sheets.hidden=i>=3
+  sheets.hidden=zoom.hidden=i>=3
+  if(!sheets.hidden)resetZoom()
   select.hidden=i<3
   ;[...sheets.children].forEach((a,j)=>a.hidden=i>0&&i!==j+1)
   ;[...views.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
@@ -82,7 +130,7 @@ function mountClasswork(root,minutes){
    draw()
   }catch{find('output').textContent='Выбери текстовый файл с заголовками «Вариант 1» и «Вариант 2» на отдельных строках.'}
  }
- function sync(){expand.textContent=document.fullscreenElement===root?'Свернуть':'Развернуть'}
+ function sync(){expand.textContent=document.fullscreenElement===root?'Свернуть':'Развернуть';resetZoom()}
  expand.hidden=!document.fullscreenEnabled
  expand.onclick=async()=>{
   try{
