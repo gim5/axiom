@@ -66,31 +66,46 @@
 #course .strip{max-height:160px;overflow:auto}
 #course [hidden]{display:none}
 /* The algebra stylesheet uses #practice for a grid of list items. */
-#course #practice:not([hidden]){display:block}
-#course #practice>p{max-width:none;margin:4px 0 8px}
-#course #practice>h2:not(:first-child){margin-top:22px}
+#course :is(#practice,#lesson-2-practice):not([hidden]){display:block}
+#course :is(#practice,#lesson-2-practice)>p{max-width:none;margin:4px 0 8px}
+#course :is(#practice,#lesson-2-practice)>h2:not(:first-child){margin-top:22px}
 #course #score{font-size:16px}
 #course article>:first-child{margin-top:0}
 #course article>:last-child{margin-bottom:0}
-#course #practice article:has(form){display:grid;align-items:center;gap:8px 20px;padding:13px 16px}
-#course #practice article:has(form)>*{margin:0;min-width:0}
-#course #practice article:has(form)>p{max-width:none}
-#course #practice article:has(form)>:is(output,details,div){grid-column:1/-1}
-#course #practice output:empty{display:none}
-#course #practice form{font-size:16px}
-#course #practice form input{width:7em;flex:1 1 80px;max-width:150px}
-#course #practice article details{box-shadow:none;padding:8px 12px;border-radius:10px;margin:0}
-#course #practice article details[open] summary{margin-bottom:8px}
-#course #tasks article>details{border:0;background:transparent;padding:0;color:#50566c;font-size:16px}
-#course #tasks article>details>summary{width:fit-content;padding:4px 3px;font-size:15px;font-weight:400;color:#60667a;border-radius:5px}
-#course #tasks article>details>summary::marker{font-size:.75em}
-#course #tasks article>details>summary:is(:hover,:focus-visible){color:var(--blue);text-decoration:underline;text-underline-offset:3px}
-#course #tasks article>details[open]>summary{margin-bottom:3px}
-@media(pointer:coarse){#course #tasks article>details>summary{padding-block:11px}}
+#course :is(#practice,#lesson-2-practice) article:has(form){display:grid;align-items:center;gap:8px 20px;padding:13px 16px}
+#course :is(#practice,#lesson-2-practice) article:has(form)>*{margin:0;min-width:0}
+#course :is(#practice,#lesson-2-practice) article:has(form)>p{max-width:none}
+#course :is(#practice,#lesson-2-practice) article:has(form)>:is(output,details,div){grid-column:1/-1}
+#course :is(#practice,#lesson-2-practice) output:empty{display:none}
+#course :is(#practice,#lesson-2-practice) form{font-size:16px}
+#course :is(#practice,#lesson-2-practice) form input{width:7em;flex:1 1 80px;max-width:150px}
+#course :is(#practice,#lesson-2-practice) article details{box-shadow:none;padding:8px 12px;border-radius:10px;margin:0}
+#course :is(#practice,#lesson-2-practice) article details[open] summary{margin-bottom:8px}
+#course :is(#tasks,#tasks-two) article>details{border:0;background:transparent;padding:0;color:#50566c;font-size:16px}
+#course :is(#tasks,#tasks-two) article>details>summary{width:fit-content;padding:4px 3px;font-size:15px;font-weight:400;color:#60667a;border-radius:5px}
+#course :is(#tasks,#tasks-two) article>details>summary::marker{font-size:.75em}
+#course :is(#tasks,#tasks-two) article>details>summary:is(:hover,:focus-visible){color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+#course :is(#tasks,#tasks-two) article>details[open]>summary{margin-bottom:3px}
+@media(pointer:coarse){#course :is(#tasks,#tasks-two) article>details>summary{padding-block:11px}}
 @media(min-width:820px){
- #course #practice article:has(form){grid-template-columns:minmax(0,1fr) 260px}
- #course #practice form{justify-content:flex-end}
+ #course :is(#practice,#lesson-2-practice) article:has(form){grid-template-columns:minmax(0,1fr) 260px}
+ #course :is(#practice,#lesson-2-practice) form{justify-content:flex-end}
 }
+#course #recall details{margin:6px 0}
+#course .pair-two,#course .memo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0}
+#course .pair-two+.pair-two,#course .memo-row+.memo-row{border-top:1px solid var(--line)}
+#course .pair-two{max-width:440px;margin:auto}
+#course .pair-two span{width:47%;font:22px Georgia,serif}
+#course .pair-two button{font:20px Georgia,serif;min-width:50px;color:var(--blue);padding:3px}
+#course .memo-row b,#course #choices-two button{font:clamp(21px,2vw,26px) Georgia,serif}
+#course .memo-row b{color:var(--lilac)}
+#course #choices-two button{min-width:100px}
+#course #prev-case:disabled{opacity:.55;cursor:default}
+#course #jump-two button{font-size:16px}
+#course #tasks-two article[id]{scroll-margin-top:12px}
+#course #tasks-two article[id] h2{margin-top:3px}
+#course #tasks-two article[id] p{max-width:none}
+#course #tasks-two .math{font-size:clamp(22px,2.1vw,30px)}
 </style>  <link rel="stylesheet" href="lesson-screen.css">
   <script defer src="lesson-screen.js"></script>
 </head>
@@ -107,10 +122,11 @@
 <div class="lesson-heading"><h1>Испытания Бернулли</h1></div>
 <nav class="toolbar" aria-label="Уроки темы">
   <a href="#top" aria-current="page">Урок 1</a>
-  <button type="button" disabled title="Испытания до первого успеха. Повторение и решение задач">Урок 2</button>
+  <a href="#lesson-2">Урок 2</a>
   <button type="button" disabled title="Серия независимых испытаний Бернулли">Урок 3</button>
   <button type="button" disabled title="Число успехов в серии испытаний">Урок 4</button>
 </nav>
+<div id="first-lesson">
 <h2>Успех и неудача. Испытания до первого успеха</h2>
 <nav class="parts" aria-label="Разделы урока"><a href="#theory">Теория</a><a href="#examples">Примеры</a><a href="#practice">Практика</a></nav>
 <section id="theory">
@@ -136,19 +152,69 @@
 <div class="math" id="kolya"></div>
 <p>Во всех задачах ниже считаем испытания независимыми, а вероятность успеха постоянной. Это значит, что предыдущие результаты не меняют шанс следующего успеха.</p>
 <div id="rules"></div></article>
-<article class="lab"><h2>Как читать дерево испытаний</h2>
+<div id="tree-one"><article class="lab" id="tree-lab"><h2>Как читать дерево испытаний</h2>
 <p>Иди по сплошным стрелкам сверху вниз. Зелёная ветвь означает успех, красная — неудачу. Перемножь вероятности на выделенных карточках. Нажми на любой исход, чтобы изменить путь.</p>
 <label>Вероятность успеха p = <b id="pv"></b><br><input type="range" min="1" max="20" value="4" id="chance"></label>
 <p><label>Число испытаний n = <b id="nv"></b><br><input type="range" min="1" max="8" value="3" id="depth"></label></p>
 <div class="row" id="events"></div><div class="tree" id="tree"></div>
 <output id="calc" aria-live="polite"></output><button class="go" id="simulate">До первого успеха</button>
-<div class="row strip" id="trace"></div><output id="stop" aria-live="polite"></output></article>
+<div class="row strip" id="trace"></div><output id="stop" aria-live="polite"></output></article></div>
 <a href="#examples">К разобранным примерам →</a></section>
 <section hidden id="examples"><h2>Разберём вместе</h2><div id="worked"></div><a href="#practice">К самостоятельным заданиям →</a></section>
 <section hidden id="practice"><h2>Практика</h2><p>Введи обыкновенную дробь через / или десятичную дробь. Для каждого ответа можно открыть подсказку.</p>
 <div id="tasks"></div><h2>Проверь себя</h2><p>Пять заданий без подсказок. Можно исправлять ответы.</p><output id="score"></output><div id="quiz"></div>
 <article><h2>Домашнее задание</h2><p>Найди вероятность неудачи q для каждого значения p. Запиши вычисления в тетради.</p><div id="hw"></div></article>
-<a href="#theory">Вернуться к теории ↑</a></section></main>
+<a href="#theory">Вернуться к теории ↑</a></section></div>
+<div id="bernoulli-two" hidden>
+<h2>Испытания до первого успеха. Решение задач</h2>
+<nav class="parts" aria-label="Разделы второго урока"><a href="#lesson-2">Повторение</a><a href="#lesson-2-examples">Примеры</a><a href="#lesson-2-practice">Практика</a></nav>
+<section id="lesson-2" hidden>
+<h2>Что помним после перерыва?</h2>
+<p>Ответь вслух, затем раскрой вопрос и проверь себя.</p>
+<div id="recall"></div>
+<article><h2>Найди вторую вероятность</h2>
+<p>Вспомни равенство <i>p + q = 1</i>. Нажми на знак вопроса, чтобы проверить ответ.</p>
+<div id="pairs"></div></article>
+<article><h2>Сколько выстрелов понадобится?</h2>
+<p>Стрелок стреляет до первого попадания. Выстрелы независимы, вероятность попадания каждый раз равна 0,2. Значит, вероятность промаха равна 0,8.</p>
+<p>Сравни три вопроса. Понадобится ровно три выстрела? Больше трёх? Не больше трёх? Сначала назови подходящие пути, затем выбери событие на дереве.</p>
+<button id="reset-shot">Вернуть условия задачи</button></article>
+<div id="tree-two"></div>
+<div id="rule-review"></div>
+<a href="#lesson-2-examples">К разбору формулировок →</a>
+</section>
+<section id="lesson-2-examples" hidden>
+<article class="lab"><small id="round"></small><h2>Пойми условие</h2>
+<p>Линия связи нестабильна. Телефон повторяет отправку до первого успеха. Попытки независимы, вероятность успеха p постоянна, q = 1 − p.</p>
+<p><strong id="prompt-text"></strong></p>
+<div class="row" id="choices-two"></div><output id="reason" aria-live="polite"></output>
+<div class="row"><button id="prev-case">Назад</button><button id="next-case">Дальше</button></div>
+</article>
+<details><summary>Как заменить слова в условии?</summary>
+<p>С пятой попытки — ровно пять попыток.</p>
+<p>Позже пятой — больше пяти попыток.</p>
+<p>Не позже пятой — не больше пяти попыток.</p>
+<p>Раньше пятой или менее пяти попыток — не больше четырёх.</p>
+<p>Не раньше пятой или хотя бы пять попыток — больше четырёх.</p></details>
+<article><h2>От двух до четырёх попыток</h2>
+<p>Стрелок попадает с вероятностью 0,6. Какова вероятность, что для первого попадания ему потребуется от двух до четырёх выстрелов включительно?</p>
+<p>Вероятность промаха равна 0,4. Раскрой каждый путь и перемножь вероятности вдоль него.</p>
+<div id="paths-two"></div>
+<details><summary>Почему складываем результаты?</summary>
+<p>Первое попадание произойдёт только один раз. События «вторым», «третьим» и «четвёртым выстрелом» несовместны, поэтому складываем их вероятности.</p>
+<div class="math">P = q · p + q² · p + q³ · p</div>
+<div class="math">0,24 + 0,096 + 0,0384 = 0,3744</div></details></article>
+<a href="#lesson-2-practice">К задачам →</a>
+</section>
+<section id="lesson-2-practice" hidden>
+<h2>Практика</h2>
+<p>В каждом опыте испытания независимы, вероятность успеха постоянна. Найди вероятность каждого события. Записывай точный ответ десятичной или обыкновенной дробью через /.</p>
+<details id="cheat"><summary>Шпаргалка с формулами</summary><div id="rule-practice"></div></details>
+<div class="row" id="jump-two" aria-label="Перейти к задаче"></div>
+<div id="tasks-two"></div>
+<a href="#lesson-2">Вернуться к повторению ↑</a>
+</section>
+</div></main>
 <script>
 const $=id=>document.getElementById(id)
 const num=x=>Number(x.toFixed(9)).toString().replace('.',',')
@@ -156,7 +222,20 @@ const frac=(a,b)=>'<math><mfrac><mn>'+a+'</mn><mn>'+b+'</mn></mfrac></math>'
 const formula=s=>'<div class="math">'+s+'</div>'
 const fold=(title,s)=>'<details><summary>'+title+'</summary>'+s+'</details>'
 function route(){
- const id=['examples','practice'].includes(location.hash.slice(1))?location.hash.slice(1):'theory'
+ const hash=location.hash.slice(1)
+ const second=['lesson-2','lesson-2-examples','lesson-2-practice'].includes(hash)
+ const id=second?hash:['examples','practice'].includes(hash)?hash:'theory'
+ $('first-lesson').hidden=second
+ $('bernoulli-two').hidden=!second
+ document.querySelectorAll('#course .toolbar a').forEach((a,i)=>{
+  if(i===Number(second))a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ })
+ const host=$(second?'tree-two':'tree-one')
+ if($('tree-lab').parentNode!==host){
+  host.append($('tree-lab'))
+  resetShot()
+ }
  document.querySelectorAll('#course .parts a').forEach(a=>{
   const key=a.hash.slice(1)
   $(key).hidden=key!==id
@@ -166,7 +245,6 @@ function route(){
  window.scrollTo({top:0,behavior:'instant'})
 }
 window.addEventListener('hashchange',route)
-route()
 $('warm').innerHTML=[
  ['Правильную игральную кость бросают дважды. Какова вероятность, что сначала выпадет шестёрка, а затем от одного до пяти очков?', 'Для первого броска подходит одна грань из шести, для второго — пять. Броски независимы.'+formula(frac(1,6)+' · '+frac(5,6)+' = '+frac(5,36))],
  ['Диаметр подшипника отличается от 65 мм более чем на 0,01 мм с вероятностью 0,03. Какова вероятность диаметра от 64,99 до 65,01 мм включительно?', 'Нужное событие противоположно выходу за пределы допуска. Вычитаем вероятность отклонения из единицы.'+formula('1 − 0,03 = 0,97')],
@@ -306,4 +384,150 @@ $('tasks').innerHTML='<article><h2>1. До первого орла</h2>Симм�
  ['5. Монету бросают до первого орла. Какова вероятность, что для симметричной монеты хватит не более трёх бросков?',.875]
 ].forEach((task,i)=>exercise('quiz',i+1,task))
 $('hw').innerHTML='а) '+frac(1,4)+' &emsp; б) 0,02 &emsp; в) '+frac(2,7)+' &emsp; г) 0,83'
+
+// Урок 2. Повторение
+function resetShot(){
+ $('chance').value=4
+ $('depth').value=3
+ eventType=0
+ $('chance').oninput()
+}
+$('reset-shot').onclick=resetShot
+$('recall').innerHTML=[
+ ['Что называют испытанием Бернулли?','Это опыт, в котором отмечают один из двух результатов — произошло выбранное событие или нет.'],
+ ['Что такое успех и неудача?','Успех — выбранное событие произошло. Неудача — оно не произошло. Например, если ждём шестёрку, пятёрка будет неудачей.'],
+ ['Как связаны вероятности успеха и неудачи?','События противоположны. Их вероятности в сумме дают единицу, поэтому q = 1 − p.'],
+ ['Когда испытания независимы?','Когда результаты предыдущих испытаний не влияют на вероятности исходов следующего. Например, после двух решек шанс орла при новом независимом броске симметричной монеты равен 0,5.'],
+ ['Когда заканчивается опыт до первого успеха?','Сразу после первого успеха. Возможные пути — У, НУ, ННУ и так далее.']
+].map(([q,a],i)=>fold((i+1)+'. '+q,'<p>'+a+'</p>')).join('')
+;[['0,7','0,3'],['0,75','0,25'],[frac(1,6),frac(5,6)],[frac(2,5),frac(3,5)],['0,03','0,97']].forEach(([p,q],i)=>{
+ const unknown=i%2?'p':'q'
+ const row=document.createElement('div')
+ row.className='pair-two'
+ row.innerHTML='<span>p = '+(i%2?'':p)+'</span><span>q = '+(i%2?q:'')+'</span>'
+ const reveal=document.createElement('button')
+ reveal.textContent='?'
+ reveal.setAttribute('aria-label','Показать '+unknown+', строка '+(i+1))
+ reveal.onclick=()=>{
+  const show=reveal.textContent==='?'
+  reveal.innerHTML=show?(i%2?p:q):'?'
+  reveal.setAttribute('aria-label',show?unknown+' = '+(i===2?'пять шестых':i===3?'две пятых':i%2?p:q):'Показать '+unknown+', строка '+(i+1))
+ }
+ row.querySelector(i%2?'span:first-child':'span:last-child').append(reveal)
+ $('pairs').append(row)
+})
+const memo='<p>p — вероятность успеха, q = 1 − p. Число попыток до первого успеха обозначим X.</p>'+
+ '<div class="memo-row"><span>Ровно n. Сначала n − 1 неудач, затем успех.</span><b>P(X = n) = q<sup>n−1</sup> · p</b></div>'+
+ '<div class="memo-row"><span>Больше n. Первые n попыток неудачны.</span><b>P(X &gt; n) = q<sup>n</sup></b></div>'+
+ '<div class="memo-row"><span>Не больше n. Исключи n неудач подряд.</span><b>P(X ≤ n) = 1 − q<sup>n</sup></b></div>'
+$('rule-review').innerHTML='<article><h2>Три формулы для тетради</h2>'+memo+'</article>'
+$('rule-practice').innerHTML=memo
+
+// Одно и то же событие можно описать разными словами.
+const cases=[
+ ['СМС отправлено не позднее четвёртой попытки.',4,'by','Подходят попытки с первой по четвёртую. Исключаем четыре неудачи.'],
+ ['СМС отправлено с пятой попытки.',5,'exact','Четыре неудачи, затем успех.'],
+ ['Понадобилось больше пяти попыток.',5,'after','Первые пять попыток неудачны. Исход шестой не задан.'],
+ ['СМС отправлено раньше пятой попытки.',4,'by','Пятая попытка не входит. Нужно успеть за четыре.'],
+ ['СМС отправлено не раньше пятой попытки.',4,'after','Пятая попытка подходит. Первые четыре обязательно неудачны.'],
+ ['Понадобилось хотя бы пять попыток.',4,'after','Пять или больше означает больше четырёх.'],
+ ['Понадобилось менее пяти попыток.',4,'by','Допустимы одна, две, три или четыре попытки.']
+]
+let currentCase=0
+function showCase(){
+ const [question,n,type,why]=cases[currentCase]
+ const pow=k=>'q<sup>'+k+'</sup>'
+ const options={by:'1 − '+pow(n),after:pow(n),exact:pow(n-1)+' · p',other:'1 − '+pow(n===4?5:4)}
+ $('round').textContent='Вопрос '+(currentCase+1)+' из '+cases.length
+ $('prompt-text').textContent=question+' Выбери вероятность этого события.'
+ $('prev-case').disabled=currentCase===0
+ $('next-case').textContent=currentCase===cases.length-1?'Сначала':'Дальше'
+ $('reason').textContent=''
+ $('choices-two').replaceChildren()
+ const keys=['after','exact','by','other']
+ const offset=[0,1,3,3,2,0,1][currentCase]
+ for(let i=0;i<4;i++){
+  const key=keys[(i+offset)%4]
+  const b=button('choices-two',options[key],()=>{
+   for(const option of $('choices-two').children)option.setAttribute('aria-pressed',String(option===b))
+   const ok=key===type
+   $('reason').className=ok?'ok':'bad'
+   $('reason').textContent=(ok?'Верно! ':'Попробуй ещё раз. ')+why
+  },false)
+ }
+}
+$('prev-case').onclick=()=>{if(currentCase>0)currentCase--;showCase()}
+$('next-case').onclick=()=>{currentCase=(currentCase+1)%cases.length;showCase()}
+showCase()
+$('paths-two').innerHTML=[2,3,4].map(n=>fold('Первое попадание на попытке № '+n,
+ '<div class="row strip">'+'<span>Н</span>'.repeat(n-1)+'<span>У</span></div>'+
+ formula('0,4 · '.repeat(n-1)+'0,6 = '+num(0.4**(n-1)*0.6)))).join('')
+
+// Тип события, номера попыток и текст каждого подпункта рабочего листа.
+const groups=[
+ ['Монета','Симметричную монету бросают до первого орла. Найди вероятность того, что потребуется указанное число бросков.',0.5,[
+  ['Ровно 4 броска','exact',4],['2 или 3 броска','range',2,3],['Больше 2 бросков','after',2],['Не больше 3 бросков','by',3]]],
+ ['Игральная кость','Правильную игральную кость бросают до первой шестёрки. Найди вероятности указанных событий. Запиши ответы точными обыкновенными дробями.',1/6,[
+  ['Ровно 2 броска','exact',2],['Ровно 3 броска','exact',3],['Ровно 6 бросков','exact',6],['Не более 4 бросков','by',4]]],
+ ['Стрелок','Стрелок стреляет до первого попадания. Вероятность попадания при каждом выстреле равна 0,6. Найди вероятность каждого события.',0.6,[
+  ['Потребуется ровно 5 попыток','exact',5],['Потребуется от 2 до 4 попыток включительно','range',2,4]]],
+ ['Отправка СМС','Сергей отправляет СМС другу. Из-за плохой связи вероятность успеха при каждой попытке равна 0,3. Телефон повторяет попытки до первой успешной отправки.',0.3,[
+  ['СМС отправлено со второй попытки','exact',2],['СМС отправлено не позже шестой попытки','by',6]]],
+ ['Мобильный телефон','Вероятность поломки нового телефона в первый год равна 0,2. Если телефон исправен, вероятность поломки в течение следующего года остаётся такой же. Найди вероятность первой поломки в указанный срок.',0.2,[
+  ['На четвёртом году службы','exact',4],['Не позже чем через три года после покупки','by',3]]],
+ ['Планшет','Вероятность поломки нового планшета в первый год равна 0,1. Для исправного планшета вероятность поломки в течение каждого следующего года такая же.',0.1,[
+  ['Планшет выйдет из строя на третьем году службы','exact',3],['Планшет прослужит больше 3, но не больше 5 лет','range',4,5]]]
+]
+function makeTask(group,item){
+ const [question,type,n,end]=item
+ const p=groups[group][2],q=1-p,dice=group===1
+ const power=(x,k)=>k===1?x:x+'<sup>'+k+'</sup>'
+ const P=dice?frac(1,6):num(p),Q=dice?frac(5,6):num(q)
+ const qPower=k=>power(dice?'('+Q+')':Q,k)
+ const given=(group>=4?'Успехом считаем первую поломку. ':dice?'Из шести граней подходит одна. ':'')+'p = '+P+', q = '+Q+'. '
+ let answer,hint,steps
+ if(type==='range'){
+  const terms=[]
+  for(let k=n;k<=end;k++)terms.push(q**(k-1)*p)
+  answer=terms.reduce((a,b)=>a+b,0)
+  hint=group===5?'На каких годах возможна поломка, если первые три года планшет исправен?':'Перечисли все подходящие номера первого успеха.'
+  steps='Подходящие номера испытаний — '+terms.map((_,i)=>n+i).join(', ')+'. Первый успех не может наступить дважды. Складываем вероятности несовместных событий.'+
+   terms.map((x,i)=>formula('P(X = '+(n+i)+') = '+qPower(n+i-1)+' · '+P+' = '+num(x))).join('')+
+   formula(terms.map(num).join(' + ')+' = '+num(answer))
+ }else if(type==='exact'){
+  answer=q**(n-1)*p
+  hint='Сколько неудач должно быть перед первым успехом?'
+  steps='Сначала '+(n-1)+' '+(n===2?'неудача':n===6?'неудач':'неудачи')+', затем успех. Умножаем вероятности в заданном порядке.'+
+   formula(power('q',n-1)+' · p = '+qPower(n-1)+' · '+P+' = '+(dice?frac(5**(n-1),6**n):num(answer)))
+ }else if(type==='after'){
+  answer=q**n
+  hint='Важно ли, чем закончится следующая попытка?'
+  steps='Первые два броска дают решку. Третий бросок может дать любой результат.'+formula('q² = '+qPower(n)+' = '+num(answer))
+ }else{
+  answer=1-q**n
+  hint='Какое событие противоположно успеху за указанное число попыток?'
+  steps='Исключаем случай, когда первые '+n+' '+(n<5?'попытки закончились неудачей.':'попыток закончились неудачей.')+
+   formula('1 − '+power('q',n)+' = 1 − '+qPower(n)+' = '+(dice?frac(6**n-5**n,6**n):num(answer)))
+ }
+ return [question+'.',answer,hint,given+steps]
+}
+groups.forEach(([title,description,p,items],i)=>{
+ const head=document.createElement('article')
+ head.id='group-'+i
+ head.tabIndex=-1
+ const mode=i===5?'Домашнее задание':i%2?'Самостоятельно':'Вместе с классом'
+ head.innerHTML='<small>'+mode+'</small><h2>'+(i+1)+'. '+title+'</h2><p>'+description+'</p>'
+ $('tasks-two').append(head)
+ button('jump-two',i===5?'6. Домашнее задание':'№ '+(i+1),()=>{
+  head.focus({preventScroll:true})
+  head.scrollIntoView({block:'start'})
+ })
+ items.forEach((item,j)=>{
+  const task=makeTask(i,item)
+  const letter='абвг'[j]
+  task[0]=letter+') '+task[0]
+  exercise('tasks-two',(i+1)+letter,task)
+ })
+})
+route()
 </script></body></html>
