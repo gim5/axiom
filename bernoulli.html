@@ -81,14 +81,14 @@
 #course :is(#practice,#lesson-2-practice) form input{width:7em;flex:1 1 80px;max-width:150px}
 #course :is(#practice,#lesson-2-practice) article details{box-shadow:none;padding:8px 12px;border-radius:10px;margin:0}
 #course :is(#practice,#lesson-2-practice) article details[open] summary{margin-bottom:8px}
-#course :is(#tasks,#tasks-two) article>details{border:0;background:transparent;padding:0;color:#50566c;font-size:16px}
-#course :is(#tasks,#tasks-two) article>details>summary{width:fit-content;padding:4px 3px;font-size:15px;font-weight:400;color:#60667a;border-radius:5px}
-#course :is(#tasks,#tasks-two) article>details>summary::marker{font-size:.75em}
-#course :is(#tasks,#tasks-two) article>details>summary:is(:hover,:focus-visible){color:var(--blue);text-decoration:underline;text-underline-offset:3px}
-#course :is(#tasks,#tasks-two) article>details[open]>summary{margin-bottom:3px}
-@media(pointer:coarse){#course :is(#tasks,#tasks-two) article>details>summary{padding-block:11px}}
+#course .answer-entry{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%}
+#course .answer-entry button.hint-icon{display:grid;place-items:center;flex:none;width:40px;height:44px;background:transparent;border:0;padding:0;color:#666b85}
+#course .answer-entry .hint-icon::before{content:"?";font:700 14px/20px var(--sans);width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%}
+#course .answer-entry .hint-icon:is(:hover,[aria-expanded=true]){color:var(--blue);background:#eeeaff}
+#course .hint-body{font-size:15px;color:#494d68;background:#f5f4fc;padding:8px 12px;border-radius:10px}
+#course .subtask .hint-body{margin:6px 0}
 @media(min-width:820px){
- #course :is(#practice,#lesson-2-practice) article:has(form){grid-template-columns:minmax(0,1fr) 260px}
+ #course :is(#practice,#lesson-2-practice) article:has(form){grid-template-columns:minmax(0,1fr) 302px}
  #course :is(#practice,#lesson-2-practice) form{justify-content:flex-end}
 }
 #course #recall details{margin:6px 0}
@@ -576,4 +576,38 @@ groups.forEach(([title,description,p,items],i)=>{
 </script>
 <script src="classwork.js"></script>
 <script src="bernoulli-series.js?v=6"></script>
-<script>route()</script></body></html>
+<script>
+function attachHint(details,i){
+ const form=details.parentElement.querySelector('form')
+ const field=form.querySelector('input')
+ const label=field.closest('label')
+ const entry=document.createElement('span')
+ entry.className='answer-entry'
+ if(label){
+  field.id='answer-field-'+i
+  label.htmlFor=field.id
+  label.after(entry)
+ }else field.before(entry)
+ const hint=document.createElement('div')
+ hint.id='answer-hint-'+i
+ hint.className='hint-body'
+ hint.hidden=true
+ details.querySelector('summary').remove()
+ hint.append(...details.childNodes)
+ details.replaceWith(hint)
+ const icon=document.createElement('button')
+ icon.type='button'
+ icon.className='hint-icon'
+ icon.title='Подсказка'
+ icon.setAttribute('aria-label','Подсказка')
+ icon.setAttribute('aria-controls',hint.id)
+ icon.setAttribute('aria-expanded','false')
+ icon.onclick=()=>{
+  hint.hidden=!hint.hidden
+  icon.setAttribute('aria-expanded',String(!hint.hidden))
+ }
+ entry.append(icon,field)
+}
+document.querySelectorAll('#tasks article > details, #tasks-two article > details, .subtask > details').forEach(attachHint)
+route()
+</script></body></html>
