@@ -49,12 +49,15 @@
 #course output{display:block}
 #course .ok{color:var(--mint)}
 #course .bad{color:#9c3619}
-#course .tree{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:550px;margin:auto;text-align:center}
-#course .tree button{margin:6px 0;font-size:.92em;padding:8px}
-.tree b:after{content:"";display:block;height:23px;background:linear-gradient(155deg,transparent 48%,#00786d 49% 51%,transparent 52%) left 33% bottom/26% 100% no-repeat,linear-gradient(25deg,transparent 48%,#aa4b15 49% 51%,transparent 52%) right 33% bottom/26% 100% no-repeat}.tree b:not(:first-child):before{content:"↙";display:block;color:#aa4b15;margin-left:28%}.tree b{grid-column:span 2;color:#454b6b;font-size:.85em}
-#course .tree .path{border-color:#aa4b15;color:#aa4b15}
-#course .tree .hit{border-color:var(--mint);color:var(--mint);background:#d1f6ec}
-#course .tree .path.hit{color:white;background:var(--mint)}
+#course .tree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;max-width:560px;margin:22px auto;text-align:center}
+#course .tree svg{grid-column:1/-1;width:100%;height:44px;display:block}
+#course .tree b{grid-column:1/-1;justify-self:center;padding:3px 14px;border:2px solid var(--blue);border-radius:24px;color:var(--lilac);background:#f2efff;font-size:.92em}
+#course .tree button{min-height:50px;padding:8px 3px;font-size:clamp(16px,1.5vw,20px);color:#545972;background:#f6f7fc;line-height:1.35}
+#course .tree .path,#course .factor{background:var(--blue);border-color:var(--blue);color:white}
+#course .factor{display:inline-block;border-radius:9px;padding:0 .28em;line-height:1.4;margin:3px 0}
+#course .tree line{stroke:#aab0c5;stroke-width:2;stroke-dasharray:5 5}
+#course .tree line.chosen{stroke:var(--blue);stroke-width:5;stroke-dasharray:none;stroke-linecap:round}
+#course .tree marker path{fill:var(--blue)}
 #course .strip span{padding:9px 14px;border-radius:10px;background:#ffebda;color:#903c0e}
 #course .strip span:last-child{background:#d1f6ec;color:var(--mint)}
 #course .strip{max-height:160px;overflow:auto}
@@ -104,11 +107,11 @@
 <p>Во всех задачах ниже считаем испытания независимыми, а вероятность успеха постоянной. Это значит, что предыдущие результаты не меняют шанс следующего успеха.</p>
 <div id="rules"></div></article>
 <article class="lab"><h2>Как читать дерево испытаний</h2>
-<p>Начни сверху. После неудачи спускайся к следующей развилке. Успех завершает путь. Выбери результат на любой строке, чтобы увидеть расчёт.</p>
+<p>Иди по фиолетовым стрелкам сверху вниз. Перемножь вероятности на выделенных карточках. Нажми на любой исход, чтобы изменить путь.</p>
 <label>Вероятность успеха p = <b id="pv"></b><br><input type="range" min="1" max="20" value="4" id="chance"></label>
 <p><label>Число испытаний n = <b id="nv"></b><br><input type="range" min="1" max="8" value="3" id="depth"></label></p>
 <div class="row" id="events"></div><div class="tree" id="tree"></div>
-<output id="calc"></output><button class="go" id="simulate">До первого успеха</button>
+<output id="calc" aria-live="polite"></output><button class="go" id="simulate">До первого успеха</button>
 <div class="row strip" id="trace"></div><output id="stop" aria-live="polite"></output></article>
 <a href="#examples">К разобранным примерам →</a></section>
 <section hidden id="examples"><h2>Разберём вместе</h2><div id="worked"></div><a href="#practice">К самостоятельным заданиям →</a></section>
@@ -203,6 +206,13 @@ lab()
  $('observed').value=wins/n
  $('result').textContent=(n===1?last+' — '+(wins?'успех':'неудача')+'. ':'')+'Успехов '+wins+' из '+n+'. Частота '+num(wins/n)
 }))
+// Each connector spans the grid. Percentage coordinates follow the two columns.
+function branches(next,success,first=false){
+ const line=(from,to,active)=>'<line x1="'+from+'%" y1="2" x2="'+to+'%" y2="33" '+
+  (active?'class="chosen" marker-end="url(#route-tip)"':'')+'/>'
+ const marker='<defs><marker id="route-tip" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="10" refY="9" orient="auto"><path d="M0 0 L18 9 L0 18 L4 9 Z"/></marker></defs>'
+ return '<svg aria-hidden="true">'+(first?marker:'')+(next?line(75,50,true):line(50,25,success)+line(50,75,!success))+'</svg>'
+}
 let eventType=0
 function tree(){
  const p=+$('chance').value/20,q=1-p,n=+$('depth').value
@@ -210,18 +220,21 @@ function tree(){
  $('events').replaceChildren();$('tree').replaceChildren()
  ;['Ровно '+n,'Больше '+n,'Не больше '+n].forEach((s,i)=>button('events',s,()=>{eventType=i;tree()},eventType===i))
  for(let i=1;i<=n;i++){
-  $('tree').insertAdjacentHTML('beforeend','<b>'+i+'-я попытка</b>')
+  const success=eventType===0&&i===n
+  $('tree').insertAdjacentHTML('beforeend',(i>1?branches(true):'')+
+   '<b>'+i+'-я попытка</b>'+branches(false,success,i===1))
   for(const win of [true,false]){
    const b=button('tree',win?'Успех '+num(p):'Неудача '+num(q)+'',()=>{
     $('depth').value=i;eventType=win?0:1;tree()
    })
-   b.className=win?(eventType===2||eventType===0&&i===n?'hit':''):(i<n||eventType===1?'path':'')
+   b.className=win===success?'path':''
+   b.setAttribute('aria-label','Попытка '+i+'. '+b.textContent+(win===success?'. Входит в произведение':''))
   }
  }
  const value=[q**(n-1)*p,q**n,1-q**n][eventType]
  const product=Array(n-(eventType===0?1:0)).fill(num(q))
  if(!eventType)product.push(num(p))
- $('calc').innerHTML=['Успех завершает путь.','После последней неудачи продолжаем опыт.','Подходят все выделенные успехи. Исключим путь из одних неудач.'][eventType]+formula((eventType===2?'1 − (':'')+product.join(' · ')+(eventType===2?')':'')+(Math.abs(value-Number(value.toFixed(9)))>1e-14?' ≈ ':' = ')+(value>0&&value<1e-9?value.toFixed(12).replace('.',','):num(value)))
+ $('calc').innerHTML=['Последний множитель — вероятность первого успеха.','Все показанные попытки неудачны. Следующую попытку не учитываем.','Выделен противоположный исход — все попытки неудачны. Вычитаем вероятность этого пути из единицы.'][eventType]+formula((eventType===2?'1 − (':'')+product.map(x=>'<span class="factor">'+x+'</span>').join(' · ')+(eventType===2?')':'')+(Math.abs(value-Number(value.toFixed(9)))>1e-14?' ≈ ':' = ')+(value>0&&value<1e-9?value.toFixed(12).replace('.',','):num(value)))
 }
 for(const id of ['chance','depth'])$(id).oninput=()=>{$('trace').replaceChildren();$('stop').textContent='';tree()}
 $('simulate').onclick=()=>{
