@@ -7,47 +7,58 @@
   <title>Испытания Бернулли – Аксиома</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=study1">
-  <link rel="stylesheet" href="home.css?v=study1">
+  <link rel="stylesheet" href="quadratic/lesson.css?v=locked44">
 <script defer src="site-nav.js"></script>
 <style>
-#course{max-width:980px;padding:32px 0 90px;font:500 clamp(16px,1.6vw,19px)/1.6 var(--sans);--mint:#78f3cd;--lilac:#cabaff}
-#course h1{font-size:clamp(34px,6vw,64px);line-height:1.13;letter-spacing:-.04em;margin:16px 0}
+#course{padding-bottom:90px;font:500 clamp(18px,1.6vw,21px)/1.65 var(--sans);--mint:#006961;--lilac:#4936ac}
+#course .toolbar>*{font-size:16px}
+#course section{margin-top:30px}
+#course section p{max-width:78ch}
+#course .toolbar{margin-bottom:28px}
+#course section :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:680px){
+ #course .toolbar{display:grid;grid-template-columns:repeat(2,1fr)}
+ #course nav.parts a{font-size:16px;padding:9px 10px}
+ #course nav.parts{gap:5px}
+}
 #course h2{font-size:clamp(23px,3vw,32px);line-height:1.25;margin:14px 0}
 #course p{margin:12px 0}
-#course article,#course details{background:#12132bd9;border:1px solid #ffffff24;border-radius:22px;padding:clamp(15px,3vw,30px);margin:16px 0}
+#course article,#course details{background:white;box-shadow:0 6px 26px #38317608;border:1px solid var(--line);border-radius:22px;padding:clamp(15px,3vw,30px);margin:16px 0}
 #course details{padding-block:14px}
 #course summary{cursor:pointer;font-weight:750}
-#course a,#course small,#course output{color:var(--lilac);font-weight:750}
-#course nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-#course button,#course nav a,#course input:not([type=range]){font:inherit;font-weight:700;color:white;border:1px solid #ffffff38;background:#232541;padding:10px 15px;border-radius:14px;cursor:pointer}
+#course section a,#course small,#course output{color:var(--lilac);font-weight:750}
+#course .parts,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+#course section button,#course .parts a,#course input:not([type=range]){font:inherit;font-weight:700;color:var(--ink);border:1px solid #cbd1e5;background:white;padding:10px 15px;border-radius:14px;cursor:pointer}
 #course input:not([type=range]){width:9em;max-width:100%;cursor:text}
-#course button:hover,#course nav a:hover{border-color:var(--mint)}
-#course [aria-current=location],#course [aria-pressed=true],#course .go{background:var(--mint);color:#08251f}
-#course .math{font:1.24em Georgia;text-align:center;padding:15px 4px;background:#ffffff09;border-radius:14px;color:var(--mint);margin:10px 0}
-#course math{font-size:1.18em}
+#course section button:hover,#course .parts a:hover{border-color:var(--mint)}
+#course .parts [aria-current=location],#course section button[aria-pressed=true],#course section .go{background:var(--mint);color:white}
+#course .math{font:500 clamp(25px,2.4vw,34px)/1.65 "Cambria Math",Georgia,serif;text-align:center;padding:16px 6px;background:#e6f7f4;overflow-wrap:anywhere;border-radius:14px;color:var(--mint);margin:10px 0}
+#course math{font-size:1.55em;vertical-align:middle}
+#course .math math{font-size:1.34em}
+#course .math sup{font-size:.72em}
 #course .die{width:54px;height:54px;padding:9px;display:grid;grid-template-columns:repeat(3,1fr);place-items:center}
 .die i,.ball{border-radius:50%;background:currentColor;width:8px;height:8px}
 .ball{width:24px;height:24px;box-shadow:inset -4px -5px 7px #0005,inset 4px 4px 6px #fff5}
 #course .coin{border-radius:50%;width:86px;height:86px;padding:0;border:4px double #ffc665}
-#course .coin[aria-pressed=true]{background:#ffd381}
-#course .lab{background:radial-gradient(ellipse at 90% 0%,#362967,transparent 65%),#12132b}
+#course section .coin[aria-pressed=true]{background:#ffd381;color:#492900}
+#course .lab{background:linear-gradient(155deg,#effbf9,white 42%);border-color:#b7ded9}
 #course input[type=range]{accent-color:var(--mint);max-width:100%}
 #course meter{display:block;width:100%;height:22px}
 #course output{display:block}
 #course .ok{color:var(--mint)}
-#course .bad{color:#ffbc9b}
+#course .bad{color:#9c3619}
 #course .tree{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:550px;margin:auto;text-align:center}
 #course .tree button{margin:6px 0;font-size:.92em;padding:8px}
-.tree b:after{content:"";display:block;height:23px;background:linear-gradient(155deg,transparent 48%,#78f3cd 49% 51%,transparent 52%) left 33% bottom/26% 100% no-repeat,linear-gradient(25deg,transparent 48%,#ffbf78 49% 51%,transparent 52%) right 33% bottom/26% 100% no-repeat}.tree b:not(:first-child):before{content:"↙";display:block;color:#ffbf78;margin-left:28%}.tree b{grid-column:span 2;color:#ccc4ec;font-size:.85em}
-#course .tree .path{border-color:#ffbf78;color:#ffbf78}
-#course .tree .hit{border-color:var(--mint);color:var(--mint);background:#123335}
-#course .tree .path.hit{color:#10241e;background:var(--mint)}
-#course .strip span{padding:9px 14px;border-radius:10px;background:#482d37;color:#ffbf93}
-#course .strip span:last-child{background:#103b34;color:var(--mint)}
+.tree b:after{content:"";display:block;height:23px;background:linear-gradient(155deg,transparent 48%,#00786d 49% 51%,transparent 52%) left 33% bottom/26% 100% no-repeat,linear-gradient(25deg,transparent 48%,#aa4b15 49% 51%,transparent 52%) right 33% bottom/26% 100% no-repeat}.tree b:not(:first-child):before{content:"↙";display:block;color:#aa4b15;margin-left:28%}.tree b{grid-column:span 2;color:#454b6b;font-size:.85em}
+#course .tree .path{border-color:#aa4b15;color:#aa4b15}
+#course .tree .hit{border-color:var(--mint);color:var(--mint);background:#d1f6ec}
+#course .tree .path.hit{color:white;background:var(--mint)}
+#course .strip span{padding:9px 14px;border-radius:10px;background:#ffebda;color:#903c0e}
+#course .strip span:last-child{background:#d1f6ec;color:var(--mint)}
 #course .strip{max-height:160px;overflow:auto}
 #course [hidden]{display:none}
 </style></head>
-<body class="night">
+<body class="algebra" id="top">
   <header>
     <div class="bar">
       <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
@@ -56,15 +67,17 @@
     </div>
   </header>
   <main id="course">
-<a href="lessons.html#statistics">← Вероятность и статистика</a>
+<a class="back" href="lessons.html#statistics">← Вероятность и статистика</a>
 <h1>Испытания Бернулли</h1>
-<details><summary>Урок 1 из 4. Успех и неудача</summary>
-<p>1. Испытание Бернулли. Успех и неудача. Испытания до первого успеха</p>
-<p>2. Испытания до первого успеха. Решение задач (закрыт)</p>
-<small>Начнём с повторения первого урока. Вспомним p и q, независимость, дерево и три формулы. Снова разберём кубик и стрелка.</small>
-<p>3. Серия независимых испытаний Бернулли (закрыт)</p>
-<p>4. Число успехов в серии испытаний (закрыт)</p></details>
-<nav><a href="#theory">Теория</a><a href="#examples">Примеры</a><a href="#practice">Практика</a></nav>
+<button id="fullscreen-toggle" class="primary" type="button" hidden>На весь экран</button>
+<nav class="toolbar" aria-label="Уроки темы">
+  <a href="#top" aria-current="page">Урок 1</a>
+  <button type="button" disabled title="Испытания до первого успеха. Повторение и решение задач">Урок 2</button>
+  <button type="button" disabled title="Серия независимых испытаний Бернулли">Урок 3</button>
+  <button type="button" disabled title="Число успехов в серии испытаний">Урок 4</button>
+</nav>
+<h2>Успех и неудача. Испытания до первого успеха</h2>
+<nav class="parts" aria-label="Разделы урока"><a href="#theory">Теория</a><a href="#examples">Примеры</a><a href="#practice">Практика</a></nav>
 <section id="theory">
 <h2>Что будем считать успехом?</h2>
 <p>На кубике выпало пять очков. Таня ждала число больше четырёх, а Коля ждал шестёрку. Один бросок принёс Тане успех, а Коле — неудачу.</p>
@@ -107,9 +120,22 @@ const num=x=>Number(x.toFixed(9)).toString().replace('.',',')
 const frac=(a,b)=>'<math><mfrac><mn>'+a+'</mn><mn>'+b+'</mn></mfrac></math>'
 const formula=s=>'<div class="math">'+s+'</div>'
 const fold=(title,s)=>'<details><summary>'+title+'</summary>'+s+'</details>'
+const full=$('fullscreen-toggle')
+if(document.fullscreenEnabled){
+ full.hidden=false
+ full.onclick=async()=>{
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen()
+   else await document.documentElement.requestFullscreen()
+  }catch{full.textContent='Полный экран недоступен'}
+ }
+ document.addEventListener('fullscreenchange',()=>{
+  full.textContent=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран'
+ })
+}
 function route(){
  const id=['examples','practice'].includes(location.hash.slice(1))?location.hash.slice(1):'theory'
- document.querySelectorAll('#course nav a').forEach(a=>{
+ document.querySelectorAll('#course .parts a').forEach(a=>{
   const key=a.hash.slice(1)
   $(key).hidden=key!==id
   if(key===id)a.setAttribute('aria-current','location')
