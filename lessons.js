@@ -13,7 +13,10 @@ const subjects = [
       detail: 'Из 6 уроков доступны первые пять' },
     { title: 'Системы уравнений с двумя переменными', detail: '5 уроков' }
   ] },
-  { id: 'statistics', name: 'Вероятность и статистика', lessons: [] }
+  { id: 'statistics', name: 'Вероятность и статистика', lessons: [
+    { title: 'Испытания Бернулли', url: 'bernoulli.html', art: 'ring',
+      detail: 'Открыт первый из четырёх уроков. Успех и неудача' }
+  ] }
 ];
 
 function lessonRow({ title, url, art, detail, icon }) {
