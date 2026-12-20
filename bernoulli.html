@@ -98,6 +98,9 @@
 #course .pair-two span{width:47%;font:22px Georgia,serif}
 #course .pair-two button{font:20px Georgia,serif;min-width:50px;color:var(--blue);padding:3px}
 #course .memo-row b,#course #choices-two button{font:clamp(21px,2vw,26px) Georgia,serif}
+#course #rule-review .memo-row{display:grid;grid-template-columns:minmax(0,1fr) 170px;column-gap:20px}
+#course #rule-review .memo-row b{justify-self:start;text-align:left;white-space:nowrap}
+@media(max-width:680px){#course #rule-review .memo-row{grid-template-columns:1fr}}
 #course .memo-row b{color:var(--lilac)}
 #course #choices-two button{min-width:100px}
 #course #prev-case:disabled{opacity:.55;cursor:default}
@@ -461,7 +464,7 @@ const memo='<p>Производятся последовательные оди�
  '<div class="memo-row"><span>Вероятность события А «Успех случится не позже n испытания» равна:</span><b>Р(А) = 1 − q<sup>n</sup></b></div>'
 const copyRules=writeDown('Три события и их формулы',memo.slice(memo.indexOf('<div')))
 $('rule-one').innerHTML=memo.split('<div')[0]+copyRules
-$('rule-review').innerHTML='<article><h2>Проверь запись с прошлого урока</h2><p>Если формулы уже есть в тетради, повторно писать их не нужно.</p>'+memo+'</article>'
+$('rule-review').innerHTML='<article><h2>Проверь запись с прошлого урока</h2><p><em>Если формулы уже есть в тетради, повторно писать их не нужно.</em></p>'+memo+'</article>'
 $('rule-practice').innerHTML=memo
 
 // Одно и то же событие можно описать разными словами.
