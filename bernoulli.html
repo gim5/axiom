@@ -45,6 +45,17 @@
 #course section .coin[aria-pressed=true]{border-color:#cfc7ff}
 #course .lab{background:linear-gradient(155deg,#f3f1ff,white 42%);border-color:#dad6f5}
 #course input[type=range]{accent-color:var(--blue);max-width:100%}
+.trial-scale{display:block;margin:10px 0;container-type:inline-size}
+.trial-scale b{color:var(--lilac);white-space:nowrap}
+.trial-ticks{display:flex;justify-content:space-between;font-size:clamp(14px,2.4cqw,20px);font-weight:600;line-height:1.3}
+.trial-ticks span{width:0;display:grid;justify-content:center}
+.trial-ticks span:first-child{justify-content:start}
+.trial-ticks span:last-child{justify-content:end}
+.trial-ticks span::before{content:"";height:7px;width:2px;background:currentColor;justify-self:center}
+.trial-ticks span:first-child::before{justify-self:start}
+.trial-ticks span:last-child::before{justify-self:end}
+@container(max-width:350px){.trial-ticks span:nth-child(even){font-size:0}}
+#art-words .ba-row>span{white-space:nowrap;font-weight:800}
 #course meter{display:block;width:100%;height:22px}
 #course output{display:block}
 #course .ok{color:var(--mint)}
@@ -167,8 +178,11 @@
 <div class="math" id="odds"></div>
 <p>Сколько успехов ожидаешь в десяти испытаниях? Запусти серию. Каждый запуск начинает новый опыт.</p>
 <div class="row" id="runs"></div><output id="result" aria-live="polite"></output>
-<label>Вероятность успеха <meter id="expected"></meter></label>
-<label>Относительная частота <meter id="observed"></meter></label>
+<small>Цена деления – 0,1</small>
+<label class="trial-scale">Вероятность успеха <b id="expected-value"></b>
+<meter id="expected" min="0" max="1"></meter><span class="trial-ticks" aria-hidden="true"></span></label>
+<label class="trial-scale">Относительная частота <b id="observed-value"></b>
+<meter id="observed" min="0" max="1"></meter><span class="trial-ticks" aria-hidden="true"></span></label>
 <p>Относительная частота равна числу успехов, делённому на число испытаний. В длинных сериях она обычно близка к p, но совпадение не гарантировано.</p></article>
 <article><h2>До первого успеха</h2>
 <small>Обсудим устно</small><p>Рассмотрим опыты, в которых одинаковые испытания проводятся до наступления первого успеха. Как только успех случился, испытания прекращаются. </p><ul><li>Монету бросают до тех пор, пока не выпадет орёл.</li><li>Стрелок в тире стреляет по мишени до тех пор, пока не собьёт её.</li><li>Мобильный телефон в условиях слабой связи пытается отправить СМС.</li><li>Фрагмент файла (пакет) загружается из Интернета на компьютер. Попытки повторяются до тех пор, пока загрузка не пройдёт без ошибок.</li></ul><p>Мы будем предполагать, что в каждом испытании вероятность успеха неизменно равна p и что все испытания независимы. Исследуем такой случайный опыт.</p><p>Обозначим неудачу буквой Н, а успех — буквой У. Тогда элементарными событиями являются последовательности:</p><div id="art-words"></div><p>Будем считать, что попытки могут продолжаться сколь угодно долго. Значит, теоретически в этом опыте бесконечно много элементарных событий.</p>
@@ -300,6 +314,9 @@ function button(parent,label,fn,selected){
  return b
 }
 let mode=0,faces=[5,6],side=0,red=3,blue=5,good,total
+document.querySelectorAll('.trial-ticks').forEach(scale=>{
+ scale.innerHTML=Array.from({length:11},(_,i)=>'<span>'+num(i/10)+'</span>').join('')
+})
 function lab(){
  $('modes').replaceChildren()
  ;['Кубик','Монета','Шары'].forEach((s,i)=>button('modes',s,()=>{mode=i;side=0;lab()},i===mode))
@@ -327,7 +344,12 @@ function lab(){
   }
  }
  $('odds').innerHTML='p = '+frac(good,total)+' &emsp; q = '+frac(total-good,total)
- $('expected').value=good/total;$('observed').value=0;$('result').textContent='Серия ещё не началась'
+ const probability=good/total
+ const rounded=Number(probability.toFixed(3))
+ $('expected-value').textContent=(rounded===probability?'':'≈ ')+num(rounded)
+ $('observed-value').textContent='–'
+ $('observed').setAttribute('aria-valuetext','Серия ещё не началась')
+ $('expected').value=probability;$('observed').value=0;$('result').textContent='Серия ещё не началась'
 }
 lab()
 ;[1,10,100,1000].forEach(n=>button('runs',n===1?'Один раз':n+' раз',()=>{
@@ -338,6 +360,8 @@ lab()
   if(mode===0?faces.includes(last):mode===1?x===side:(x<red)===(!side))wins++
  }
  $('observed').value=wins/n
+ $('observed').removeAttribute('aria-valuetext')
+ $('observed-value').textContent=num(wins/n)
  $('result').textContent=(n===1?last+' — '+(wins?'успех':'неудача')+'. ':'')+'Успехов '+wins+' из '+n+'. Частота '+num(wins/n)
 }))
 // Each connector spans the grid. Percentage coordinates follow the two columns.
@@ -589,7 +613,7 @@ groups.forEach(([title,description,p,items],i)=>{
 </script>
 <script src="classwork.js?v=zoom1"></script>
 <script src="bernoulli-series.js?v=7"></script>
-<script src="bernoulli-art.js?v=1"></script>
+<script src="bernoulli-art.js?v=2"></script>
 <script>
 function attachHint(details,i){
  const form=details.parentElement.querySelector('form')

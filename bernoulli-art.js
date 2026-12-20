@@ -52,7 +52,7 @@ const showAttempts = (() => {
       '<text x="40" y="53" font-size="42" font-weight="bold" text-anchor="middle" fill="#915217">1</text>'))
   switcher('coin',['Загадан орёл','Загадана решка'],i=>line([0,1].map(j=>
     '<div>'+coin(!j)+(j?'Решка':'Орёл')+'<br>'+tag(i===j?'У':'Н')+' '+(i===j?'p':'q')+'</div>').join('')))
-  mount('words',row(['У','НУ','ННУ','НННУ','ННННУ'].map(w=>'<span>'+[...w].map(tag).join('')+'</span>').join('')+'…'))
+  mount('words',row(['У','НУ','ННУ','НННУ','ННННУ'].map((w,i)=>'<span>'+[...w].map(tag).join('')+(i===4?', …':',')+'</span>').join('')))
   mount('rolls','Один из возможных опытов'+line([3,1,5,2,6].map(n=>'<div aria-label="'+n+' очк.">'+die(n)+tag(n===6?'У':'Н')+'</div>').join('')))
 
   function axis(size,start,accept,tail=false) {
