@@ -6,7 +6,55 @@
     button.type = 'button';
     button.className = 'lesson-screen';
     button.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';
+    const tools = document.createElement('div');
+    tools.className = 'screen-tools';
+    tools.setAttribute('role', 'group');
+    tools.setAttribute('aria-label', 'Масштаб урока и полный экран');
+    const main = row.closest('main');
+    let percent = 100;
+    let automatic = true;
+    function control(text, label, action) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'lesson-screen screen-size';
+      el.textContent = text;
+      el.title = label;
+      el.setAttribute('aria-label', label);
+      el.onclick = action;
+      tools.append(el);
+      return el;
+    }
+    const less = control('А−', 'Уменьшить', () => adjust(-10));
+    const fit = control('Авто', 'Подобрать масштаб по ширине экрана', () => {
+      automatic = true;
+      resize();
+    });
+    const more = control('А+', 'Увеличить', () => adjust(10));
+    function setScale(value) {
+      percent = Math.max(70, Math.min(200, value));
+      main.style.setProperty('--lesson-scale', String(percent / 100));
+      less.disabled = percent <= 70;
+      more.disabled = percent >= 200;
+      fit.setAttribute('aria-pressed', String(automatic));
+      fit.title = 'Автоподбор по ширине экрана (' + percent + '%)';
+    }
+    function adjust(step) {
+      automatic = false;
+      setScale(percent + step);
+    }
+    function resize() {
+      if (document.fullscreenElement !== document.documentElement || !automatic) return;
+      const width = main.clientWidth;
+      // Preserve readable line lengths on a projector and allow long lessons to scroll.
+      setScale(Math.max(100, Math.min(175, Math.round(width / 1050 * 20) * 5)));
+      while (percent > 80 && main.scrollWidth > width + 2) setScale(percent - 5);
+    }
     function syncScreen() {
+      if (!document.fullscreenElement) {
+        automatic = true;
+        main.style.removeProperty('--lesson-scale');
+      }
+      resize();
       const active = Boolean(document.fullscreenElement);
       button.title = active ? 'Выйти из полноэкранного режима' : 'На весь экран';
       button.setAttribute('aria-label', button.title);
@@ -24,6 +72,10 @@
     };
     document.addEventListener('fullscreenchange', syncScreen);
     syncScreen();
-    row.append(button);
+    tools.append(button);
+    row.append(tools);
+    window.addEventListener('resize', resize);
+    window.addEventListener('hashchange', () => requestAnimationFrame(resize));
+    document.fonts?.addEventListener('loadingdone', resize);
   }
 }

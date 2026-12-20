@@ -12,3 +12,18 @@ body main .lesson-heading button.lesson-screen:hover {background:#ebe7ff;border-
   body main .lesson-heading > h1 {font-size:clamp(23px,7vw,29px)}
 }
 @media print {body main .lesson-heading button.lesson-screen {display:none}}
+
+.lesson-heading .screen-tools{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+body main .lesson-heading .screen-tools button.lesson-screen{box-sizing:border-box;margin:0;font:700 16px/1 var(--sans)}
+body main .lesson-heading .screen-tools button.screen-size{display:none}
+:root:fullscreen body main .lesson-heading .screen-tools button.screen-size{display:grid}
+body main .lesson-heading .screen-tools button.screen-size:nth-child(2){font-size:13px}
+body main .lesson-heading .screen-tools button.screen-size[aria-pressed=true]{background:#e8e4ff;border-color:#a89ee8}
+.screen-tools button:disabled{opacity:.45;cursor:default}
+:root:fullscreen body main{width:94%;max-width:none}
+:root:fullscreen body main > :not(.lesson-heading,.lesson-intro,script,style){zoom:var(--lesson-scale,1)}
+:root:fullscreen body main .classwork:not(:fullscreen) .paper-zoom{display:none}
+@media(max-width:850px){
+ :root:fullscreen .lesson-heading{flex-wrap:wrap}
+}
+@media print{.lesson-heading .screen-tools{display:none}}
