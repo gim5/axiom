@@ -92,15 +92,15 @@
  #course :is(#practice,#lesson-2-practice) form{justify-content:flex-end}
 }
 #course #recall details{margin:6px 0}
-#course .pair-two,#course .memo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0}
+#course .pair-two{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0}
 #course .pair-two+.pair-two,#course .memo-row+.memo-row{border-top:1px solid var(--line)}
 #course .pair-two{max-width:440px;margin:auto}
 #course .pair-two span{width:47%;font:22px Georgia,serif}
 #course .pair-two button{font:20px Georgia,serif;min-width:50px;color:var(--blue);padding:3px}
 #course .memo-row b,#course #choices-two button{font:clamp(21px,2vw,26px) Georgia,serif}
-#course #rule-review .memo-row{display:grid;grid-template-columns:minmax(0,1fr) 170px;column-gap:20px}
-#course #rule-review .memo-row b{justify-self:start;text-align:left;white-space:nowrap}
-@media(max-width:680px){#course #rule-review .memo-row{grid-template-columns:1fr}}
+#course .memo-row{display:grid;align-items:center;padding:6px 0;gap:8px;grid-template-columns:minmax(0,1fr) 170px;column-gap:20px}
+#course .memo-row b{justify-self:start;text-align:left;white-space:nowrap}
+@media(max-width:680px){#course .memo-row{grid-template-columns:1fr}}
 #course .memo-row b{color:var(--lilac)}
 #course #choices-two button{min-width:100px}
 #course #prev-case:disabled{opacity:.55;cursor:default}
@@ -109,6 +109,7 @@
 #course #tasks-two article[id] h2{margin-top:3px}
 #course #tasks-two article[id] p{max-width:none}
 #course #tasks-two .math{font-size:clamp(22px,2.1vw,30px)}
+#course .series-unit table :is(td,th){text-align:left}
 </style>  <link rel="stylesheet" href="lesson-screen.css">
   <script defer src="lesson-screen.js"></script>
 <link rel="stylesheet" href="classwork.css">
