@@ -29,3 +29,22 @@
 #course .classwork:fullscreen h2{font-size:1.2em;margin:0}
 #course .classwork:fullscreen .paper-tools{margin-top:0}
 @media(max-width:600px){#course .series-unit .parts a{font-size:15px;padding:8px}}
+
+#course #unit-5 .dist-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+#course .dist-inputs label{background:white;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+#course .dist-inputs input{display:block;width:100%;margin:8px 0 0;min-height:26px}
+#course .dist-inputs b,#course #dist-table .included{color:var(--blue);font-weight:800}
+#course #dist-table{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#course #histogram{display:flex;height:clamp(170px,23vw,245px);margin:38px 0 46px;gap:4px;position:relative;background:linear-gradient(to bottom,#d8dced 1px,transparent 1px) 0 0/100% 50%;border-bottom:1px solid #9299b4}
+#course .dist-scale{display:flex;flex-direction:column;justify-content:space-between;font-size:13px;font-weight:700;color:#545972;background:white;margin:-10px 0;min-width:42px}
+#course .dist-col{display:flex;flex:1;align-items:end;justify-content:center;position:relative;color:#49516a}
+#course .dist-col div{width:72%;max-width:96px;border-radius:7px 7px 0 0;background:#b9c1d7;position:relative}
+#course .dist-col span{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap}
+#course .dist-col b{position:absolute;top:calc(100% + 5px);font-size:15px}
+#course .dist-col.included{color:#4936ac}
+#course .dist-col.included div{background:var(--blue)}
+#course .dist-col.included b{background:#ebe7ff;border-radius:6px;padding:0 6px}
+#course #six-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:4px}
+#course #six-paths .row{margin:0;gap:4px}
+#course #unit-5 button:disabled{opacity:.55;cursor:default}
+#course #unit-5 .math{font-size:clamp(22px,2vw,29px)}

@@ -109,7 +109,7 @@
 </style>  <link rel="stylesheet" href="lesson-screen.css">
   <script defer src="lesson-screen.js"></script>
 <link rel="stylesheet" href="classwork.css">
-<link rel="stylesheet" href="bernoulli-series.css">
+<link rel="stylesheet" href="bernoulli-series.css?v=5">
 </head>
 <body class="algebra" id="top">
   <header>
@@ -127,6 +127,7 @@
   <a href="#lesson-2">Урок 2</a>
   <a href="#lesson-3">Урок 3</a>
   <a href="#lesson-4">Урок 4</a>
+  <a href="#lesson-5">Урок 5</a>
 </nav>
 <div id="first-lesson">
 <h2>Успех и неудача. Испытания до первого успеха</h2>
@@ -241,7 +242,7 @@ function route(){
  const page=Array.from(document.querySelectorAll('#course .parts a')).some(a=>a.hash==='#'+hash)?hash:'theory'
  const unit=page.startsWith('lesson-')?Number(page[7]):1
  const second=unit===2,id=page
- ;['first-lesson','bernoulli-two','unit-3','unit-4'].forEach((key,i)=>$(key).hidden=unit!==i+1)
+ ;['first-lesson','bernoulli-two','unit-3','unit-4','unit-5'].forEach((key,i)=>$(key).hidden=unit!==i+1)
  seriesLessons.stops.forEach((leave,i)=>{if(page!=='lesson-'+(i+3)+'-work')leave()})
  document.querySelectorAll('#course .toolbar a').forEach((a,i)=>{
   if(i===unit-1)a.setAttribute('aria-current','page')
@@ -562,5 +563,5 @@ groups.forEach(([title,description,p,items],i)=>{
 })
 </script>
 <script src="classwork.js"></script>
-<script src="bernoulli-series.js"></script>
+<script src="bernoulli-series.js?v=5"></script>
 <script>route()</script></body></html>

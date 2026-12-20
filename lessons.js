@@ -15,7 +15,7 @@ const subjects = [
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [
     { title: 'Испытания Бернулли', url: 'bernoulli.html', art: 'crystal', icon: 'bernoulli.webp',
-      detail: 'Все 4 урока открыты. От первого успеха до числа успехов в серии' }
+      detail: 'Открыты все 5 уроков. От первого успеха до формулы Бернулли' }
   ] }
 ];
 

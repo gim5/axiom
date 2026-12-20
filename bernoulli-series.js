@@ -83,7 +83,7 @@ function unit(n,title){
  box.hidden=true
  box.innerHTML='<h2>'+title+'</h2><nav class="parts" aria-label="Разделы урока '+n+'">'+ids.map((id,i)=>'<a href="#'+id+'">'+tabs[i]+'</a>').join('')+'</nav>'+ids.map(id=>'<section hidden id="'+id+'"></section>').join('')
  $('course').append(box)
- stops.push(mountClasswork($(ids[4]),n===3?8:12))
+ stops.push(mountClasswork($(ids[4]),n===4?12:8))
  return ids.map($)
 }
 const [review,series,examples,practice]=unit(3,'Серия независимых испытаний Бернулли')
@@ -280,5 +280,153 @@ task(training,b.slice(18,22).join('<br>'),[check('а)',121,'Для 0, 1 или 2
 training.insertAdjacentHTML('beforeend','<h2>Домашнее задание</h2>')
 training.insertAdjacentHTML('beforeend','<p>Введи сочетание в виде C(n,k) или целое число.</p>')
 task(training,b[22],[check('Комбинаций',choose(100,67),'Выбираем 67 пассажиров из 100. Остальные получают рыбу.'+formula(C(100,67)+' = '+choose(100,67)),'Выбери, кто из пассажиров получит курицу. Порядок выбора не важен.')])
-return {stops,words,choose,matches}
+
+// Урок 5. Конспект и рабочий лист № 16.
+const [refresh,derive,workedFive,labFive]=unit(5,'Вероятности событий в испытаниях Бернулли')
+const sheet=[
+ "Рабочий лист №16 на тему «Вероятности событий в испытании Бернулли»",
+ "Повторение",
+ "Задача 1. Выпишите все элементарные события, благоприятствующие:",
+ "а) 2 успехам в серии из 4 испытаний Бернулли;",
+ "б) 5 успехам в серии из 6 испытаний Бернулли.",
+ "Задача 2. Сколько элементарных событий в серии из 8 испытаний Бернулли благоприятствует:",
+ "а) 2 успехам; б) 6 успехам; в) 5 успехам; г) 3 успехам?",
+ "Задача 3. Сколько элементарных событий благоприятствует появлению трёх орлов, если монету бросают:",
+ "а) 3 раза; б) 5 раз; в) 7 раз; г) n раз?",
+ "Задача 4. Проводится серия из 10 испытаний Бернулли. Каких элементарных событий больше: тех, в которых 3 успеха, или тех, в которых 7 успехов?",
+ "Задача 5. Проведена серия из n испытаний Бернулли. Найдите n, если общее число элементарных событий равно:",
+ "а) 16; б) 64; в) 256; г) 2048; д) 2<sup>n</sup>.",
+ "Работа по теме урока",
+ "Пример 1. Игральный кубик бросают четыре раза. Найдите вероятность того, что шестёрка выпадет ровно два раза.",
+ "Пример 2. Стрелок 7 раз стреляет по мишени с вероятностью попадания {third} при каждом отдельном выстреле. Какова вероятность события «мишень будет поражена ровно 3 раза»?",
+ "Пример 3. Бросаем игральную кость. Успехом будем считать выпадение шестёрки. Найдём вероятность того, что при 8 бросках шестёрка выпадет от 4 до 6 раз.",
+ "Пример 4. Проводится серия из 6 испытаний Бернулли. Вероятность успеха p равна 0,3. Найдём вероятность события A, состоящего в том, что в этой серии наступит хотя бы один успех.",
+ "Пример 5. В 2009 г. в первой части ЕГЭ по математике было 10 заданий с выбором ответа. К каждому заданию предлагалось 4 варианта ответа, но только один из них верный. Если участник экзамена выбирал ответы случайным образом, то для него эти 10 заданий превращались в серию из 10 испытаний Бернулли с вероятностью успеха p = 0,25. Чтобы успешно сдать экзамен, участнику нужно было указать верные ответы хотя бы к трём заданиям. Какова была вероятность при таких условиях сдать экзамен, ничего не зная?",
+ "Домашнее задание:",
+ "1дз. Запишите формулу вероятности события «наступило 3 успеха в серии из 8 испытаний Бернулли».",
+ "2дз. Запишите выражение для вероятности события «наступило 2 или 3 успеха в серии из 9 испытаний Бернулли».",
+ "3дз. Как найти вероятность события «хотя бы один успех» в серии испытаний Бернулли?"
+]
+const question=(i,j=i)=>sheet.slice(i,j+1).join('<br>').replace('{third}',frac(1,3))
+const bn=(n,k)=>C(n,k)+' · p<sup>'+k+'</sup> · q<sup>'+(n-k)+'</sup>'
+const general=C('n','k')+'p<sup>k</sup>q<sup>n−k</sup>'
+refresh.innerHTML=note('Перед уроком','<p>Для устной работы — задачи 1, 2 и 4. Задачи 3 и 5 можно оставить для повторения дома.</p>'+
+ fold('Вспомнить формулы','<p>Всего исходов — 2<sup>n</sup>. Ровно k успехов встречаются в '+C('n','k')+' последовательностях. Вероятность одной такой последовательности равна p<sup>k</sup>q<sup>n−k</sup>.</p>'))+
+ explain(question(2,4),'Разместим буквы У на выбранных местах, остальные места займут Н.'+
+ [[4,2],[6,5]].map(([n,k],i)=>'<p>'+['а','б'][i]+') '+words(n,k).join(', ')+'.</p>').join(''))+
+ explain(question(5,6),'Выбираем позиции успехов. '+[2,6,5,3].map((k,i)=>'<p>'+'абвг'[i]+') '+C(8,k)+' = '+choose(8,k)+'.</p>').join(''))+
+ explain(question(7,8),'Выбираем три броска, в которых выпадет орёл.'+formula(C(3,3)+' = 1, &nbsp; '+C(5,3)+' = 10, &nbsp; '+C(7,3)+' = 35')+'г) '+C('n',3)+' при n ≥ 3. При меньшем числе бросков это невозможно.')+
+ explain(question(9),'Поменяем У и Н местами. Получим взаимно однозначное соответствие двух наборов.'+formula(C(10,3)+' = '+C(10,7)+' = 120'))+
+ explain(question(10,11),'Представим числа в виде степеней двойки.'+formula('16 = 2⁴, &nbsp; 64 = 2⁶, &nbsp; 256 = 2⁸, &nbsp; 2048 = 2¹¹')+'а) 4, б) 6, в) 8, г) 11. В пункте д) дано общее выражение для числа исходов. Оно верно при любом натуральном n, поэтому единственного ответа нет.')
+const dieP=frac(1,6),dieQ=frac(5,6)
+const dieAnswer=formula(C(4,2)+' · p² · q² = 6 · ('+dieP+')² · ('+dieQ+')² = '+frac(25,216))
+derive.innerHTML='<article class="lab"><h2>Одна последовательность или несколько?</h2>'+textBlock(sheet[13])+
+ '<p>Успех — выпала шестёрка. Броски независимы.</p>'+formula('n = 4, &nbsp; k = 2, &nbsp; p = '+dieP+', &nbsp; q = '+dieQ)+
+ '<p>Сколько путей подходит? Назови следующий путь и проверь, какие уже собраны.</p><div id="six-paths" aria-live="polite"></div>'+
+ '<div class="row"><button id="next-path" class="go">Следующий путь</button><button id="all-paths">Показать все</button><button id="reset-paths">Сначала</button></div>'+
+ '<div id="six-sum" hidden><p>Пути несовместны. Для каждого нужны две шестёрки и два других результата, поэтому все шесть вероятностей одинаковы.</p>'+
+ formula(Array(6).fill('p²q²').join(' + ')+' = 6 · p²q²')+
+ '<p>Шесть — это число способов выбрать два места из четырёх.</p>'+dieAnswer+'</div></article>'+
+ note('В тетрадь',textBlock("Формула Бернулли. Пусть проводится серия испытаний Бернулли из n одинаковых и независимых испытаний с вероятностью успеха p и вероятностью неудачи q = 1 – p в каждом испытании. Вероятность того, что в этой серии наступит ровно k успехов, равна "+general+' .'))+
+ note('Как прочитать формулу',formula('P(X = k) = '+general)+'<p>X — число успехов. Сочетание показывает, сколько путей подходит. Произведение степеней даёт вероятность одного пути.</p>')
+let shown=0
+function revealPaths(amount){
+ shown=Math.max(0,Math.min(6,amount))
+ $('six-paths').innerHTML=words(4,2).slice(0,shown).map(w=>'<div class="row">'+paint(w)+'<b>p²q²</b></div>').join('')
+ $('six-sum').hidden=shown!==6
+ $('next-path').disabled=$('all-paths').disabled=shown===6
+}
+$('next-path').onclick=()=>revealPaths(shown+1)
+$('all-paths').onclick=()=>revealPaths(6)
+$('reset-paths').onclick=()=>revealPaths(0)
+revealPaths(0)
+const step=(name,body)=>fold(name,body)
+workedFive.innerHTML='<p>В разборах X — число успехов, P<sub>k</sub> — вероятность ровно k успехов. Для вычислений можно использовать калькулятор.</p>'+
+ note('Ровно два успеха',textBlock(sheet[13])+step('1. Вероятность одного пути','Две шестёрки на заданных местах дают p²q², где p = '+dieP+', q = '+dieQ+'.')+step('2. Число путей и ответ',dieAnswer))
+task(workedFive,question(14),[check('Точная дробь','560/2187','Вероятность промаха равна '+frac(2,3)+'. Выбираем три попадания из семи.'+formula(bn(7,3)+' = 35 · ('+frac(1,3)+')³ · ('+frac(2,3)+')⁴ = '+frac(560,2187)),'Нужны три попадания и четыре промаха. Выбери места попаданий.')])
+workedFive.insertAdjacentHTML('beforeend',
+ note('От четырёх до шести',textBlock(sheet[15])+step('1. Выбрать события','Подходят ровно 4, 5 или 6 шестёрок. События несовместны, поэтому складываем вероятности. p = '+dieP+', q = '+dieQ+'.')+
+ step('2. Применить формулу к каждому событию',[4,5,6].map(k=>formula('P<sub>'+k+'</sub> = '+bn(8,k)+' = '+frac(Number(choose(8,k))*5**(8-k),6**8))).join(''))+
+ step('3. Сложить',formula('P₄ + P₅ + P₆ = '+frac(51450,1679616)+' ≈ 0,0306')))+
+ note('Хотя бы один успех',textBlock(sheet[16])+step('1. Найти противоположное событие','Ни одного успеха. Все шесть испытаний закончились неудачей.'+formula('P₀ = 0,7⁶ = 0,117649'))+
+ step('2. Вычесть из единицы',formula('1 − P₀ = 1 − 0,117649 = 0,882351')))+
+ note('Дополнительная задача',textBlock(sheet[17])+step('1. Когда экзамен не сдан?','При нуле, одном или двух верных ответах. Вероятность ошибки в каждом задании равна 0,75.')+
+ step('2. Сложить вероятности неудачного результата',formula('P₀ + P₁ + P₂ = 0,75¹⁰ + 10 · 0,25 · 0,75⁹ + 45 · 0,25² · 0,75⁸'))+
+ step('3. Найти вероятность сдачи',formula('1 − (P₀ + P₁ + P₂) = '+frac(124363,262144)+' ≈ 0,4744'))))
+
+// Общий знаменатель 100^n позволяет сложить вероятности без округления.
+function distribution(n,percent,mode,k,end){
+ const total=100n**BigInt(n)
+ const low=mode==='any'?1:mode==='max'?0:k
+ const high=mode==='range'?end:mode==='exact'||mode==='max'?k:n
+ const rows=Array.from({length:n+1},(_,i)=>({
+  i,selected:i>=low&&i<=high,
+  mass:BigInt(choose(n,i))*BigInt(percent)**BigInt(i)*BigInt(100-percent)**BigInt(n-i)
+ }))
+ return {rows,total,sum:rows.reduce((s,x)=>x.selected?s+x.mass:s,0n)}
+}
+function decimal(mass,total){
+ const digits=mass.toString().padStart(total.toString().length,'0')
+ return (digits[0]+','+digits.slice(1)).replace(/0+$/,'').replace(/,$/,'')
+}
+const modesFive={exact:'Ровно',min:'Не менее',max:'Не более',range:'От … до …',any:'Хотя бы один'}
+labFive.innerHTML='<article class="lab"><h2>Лаборатория формулы Бернулли</h2><p>Сначала сделай прогноз. Как изменится вероятность, если при четырёх бросках монеты вместо двух орлов потребуется хотя бы два?</p>'+
+ '<div class="row" id="dist-modes"></div><div class="dist-inputs">'+
+ [['n','Испытаний n',1,12,4],['p','Вероятность p',0,100,50],['k','Успехов k',0,4,2],['end','До включительно',0,4,3]].map(([key,title,min,max,value])=>'<label id="wrap-'+key+'"><span>'+title+'</span> <b id="read-'+key+'"></b><input type="range" min="'+min+'" max="'+max+'" id="dist-'+key+'" value="'+value+'"></label>').join('')+
+ '</div><div id="dist-summary" aria-live="polite"></div><p>По горизонтали — число успехов, по вертикали — вероятность. Подписи округлены до тысячных. Фиолетовым выделены подходящие исходы.</p>'+
+ '<div class="scroll-tree"><div id="histogram"></div></div><div id="dist-formula"></div>'+
+ '<details><summary>Посмотреть точные значения и подстановку</summary><div id="dist-table"></div></details>'+
+ '<button id="dist-reset">Вернуть пример с монетой</button></article>'+
+ note('Попробуй самостоятельно','<p>1. При n = 4 и p = 0,5 сравни «ровно 2» и «не менее 2».</p>'+fold('Проверить прогноз','0,375 и 0,6875. Во втором случае подходят также 3 и 4 успеха.')+
+ '<p>2. При n = 6 и p = 0,3 сравни «хотя бы один» и «не менее 1».</p>'+fold('Проверить прогноз','В обоих случаях 0,882351. Подходят одни и те же столбцы.'))+
+ note('Домашнее задание',sheet.slice(19,22).map(textBlock).join(''))
+let eventMode='exact'
+const input=key=>$('dist-'+key)
+function renderDist(){
+ const n=+input('n').value,percent=+input('p').value
+ input('k').max=n
+ const k=Math.min(n,+input('k').value)
+ input('end').max=n
+ input('end').min=k
+ const end=Math.max(k,Math.min(n,+input('end').value))
+ const p=num(percent/100),q=num(1-percent/100)
+ $('wrap-k').hidden=eventMode==='any'
+ $('wrap-end').hidden=eventMode!=='range'
+ $('wrap-k').querySelector('span').textContent=eventMode==='range'?'От включительно':'Успехов k'
+ for(const [key,value] of Object.entries({n,p,k,end}))$('read-'+key).textContent=value
+ Object.keys(modesFive).forEach((key,i)=>$('dist-modes').children[i].setAttribute('aria-pressed',String(key===eventMode)))
+ const {rows,total,sum}=distribution(n,percent,eventMode,k,end)
+ const event={exact:'X = '+k,min:'X ≥ '+k,max:'X ≤ '+k,range:k+' ≤ X ≤ '+end,any:'X ≥ 1'}[eventMode]
+ const exact=decimal(sum,total)
+ const result=exact.length>10?' ≈ '+Number(exact.replace(',','.')).toPrecision(6).replace('.',','):' = '+exact
+ $('dist-summary').innerHTML=formula('P('+event+')'+result)
+ const terms=rows.filter(x=>x.selected)
+ const factor=(v,e)=>e===0?'1':power(v,e)
+ const term=i=>choose(n,i)+' · '+factor(p,i)+' · '+factor(q,n-i)
+ const expression=eventMode==='any'?'1 − '+factor(q,n):terms.length===1?term(terms[0].i):terms.map(x=>'P<sub>'+x.i+'</sub>').join(' + ')
+ $('dist-formula').innerHTML=formula(expression+result)
+ const peak=Math.max(...rows.map(r=>Number(r.mass)/Number(total)))
+ const ceiling=Math.ceil(peak*10)/10
+ $('histogram').style.minWidth=Math.max(280,rows.length*54+52)+'px'
+ $('histogram').innerHTML='<div class="dist-scale"><span>'+num(ceiling)+'</span><span>'+num(ceiling/2)+'</span><span>0</span></div>'+
+ rows.map(({i,mass,selected})=>{
+  const value=Number(mass)/Number(total)
+  const label=mass===0n?'0':value<.001?'&lt;0,001':mass<total&&value>.999?'&gt;0,999':num(Math.round(value*1000)/1000)
+  return '<div class="dist-col '+(selected?'included':'')+'" title="P('+i+') = '+decimal(mass,total)+'"><div style="height:'+100*value/ceiling+'%"><span>'+label+'</span></div><b>'+i+'</b></div>'
+ }).join('')
+ $('dist-table').innerHTML=rows.map(({i,mass,selected})=>'<p class="'+(selected?'included':'')+'">P<sub>'+i+'</sub> = '+term(i)+' = '+decimal(mass,total)+'</p>').join('')+
+ '<strong>P('+event+') = '+exact+'</strong>'
+}
+Object.entries(modesFive).forEach(([key,label])=>button('dist-modes',label,()=>{eventMode=key;renderDist()}))
+for(const key of ['n','k','p','end'])input(key).oninput=renderDist
+$('dist-reset').onclick=()=>{
+ eventMode='exact'
+ input('n').value=4;input('p').value=50
+ input('k').max=input('end').max=4
+ input('end').min=0
+ input('k').value=2;input('end').value=3
+ renderDist()
+}
+renderDist()
+return {stops,words,choose,matches,distribution,decimal}
 })()
