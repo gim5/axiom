@@ -1,0 +1,62 @@
+#course .ba {
+  --hit:#087443;
+  --miss:#b32638;
+  margin:12px auto;
+  padding:12px;
+  max-width:760px;
+  background:linear-gradient(125deg,#f3f1ff,#f7faff);
+  border-radius:16px;
+  text-align:center;
+  font-size:clamp(16px,1.35vw,22px);
+  container-type:inline-size;
+}
+.ba-row {display:flex;align-items:center;justify-content:center;gap:clamp(3px,1cqw,10px);margin:7px auto;flex-wrap:wrap}
+.ba-line {display:flex;align-items:center;justify-content:center;gap:1.5%;margin:8px auto}
+.ba-line>* {min-width:0;flex:0 1 74px}
+.ba svg {display:block;width:100%;margin:auto;max-width:84px;filter:drop-shadow(0 3px 2px #30276220)}
+.ba [data-r="У"] {color:var(--hit)}
+.ba [data-r="Н"] {color:var(--miss)}
+.ba [data-r="–"] {opacity:.48}
+.ba .ba-tag,.ba-axis span {display:inline-block;font-weight:800;border-radius:8px;background:white;min-width:1.55em;margin:1px}
+.ba .ba-tag[data-r="У"] {background:#d6f5e6}
+.ba .ba-tag[data-r="Н"] {background:#ffe5e9}
+.ba-axis {display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:10px auto}
+.ba-axis span {min-width:0;padding:4px 0;color:#505675}
+.ba-axis .ba-on {color:white;background:#087443;box-shadow:inset 0 -4px #034429}
+#course .ba button {font-size:inherit;padding:5px 10px;line-height:1.3}
+#course .ba button:focus-visible {outline:3px solid #6d47c7;outline-offset:3px}
+#course .ba button.ba-money {border:none;background:none;min-width:0;padding:0;flex:0 1 65px}
+@keyframes ba-flip {from {transform:rotateY(180deg)} to {transform:rotateY(0)}}
+.ba-money:focus svg {animation:ba-flip .32s}
+.ba .ba-pile {position:relative;height:130px}
+.ba-pile svg {position:absolute;left:calc(50% - 39px);width:78px;transform:scaleY(.42)}
+.ba-pencil {transition:transform .4s}
+.ba-pencil.ba-out {transform:translateY(-38px)}
+.ba .ba-box {max-width:300px;overflow:visible}
+.ba .ba-screen {max-width:125px}
+.ba .ba-rack {padding:8px;background:#302f50;max-width:450px;border-radius:12px;color:white}
+.ba-rack circle:last-child {transform-origin:center;transform:scale(0);transition:transform .35s}
+.ba-rack .ba-shut circle:last-child {transform:scale(1)}
+.ba-rack .ba-tag {color:#302f50}
+#course .ba:empty {display:none}
+.ba .ba-fade {opacity:.25}
+.ba .ba-formula {white-space:nowrap;flex-wrap:nowrap;gap:3px;font:clamp(16px,6.6cqw,30px) Georgia,serif;color:#463797}
+#course .ba-formula button {font:inherit;padding:5px clamp(4px,1.5cqw,10px)}
+.ba .ba-person {flex-basis:150px}
+.ba .ba-person svg {max-width:68px}
+.ba .ba-path {justify-content:flex-start;max-width:330px}
+.ba-path>* {flex-basis:23%}
+.ba .ba-six {display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:470px;margin:auto}
+.ba-six .ba-line {background:white;border-radius:10px;margin:0;padding:4px}
+.ba-six svg {max-width:38px}
+@container (min-width:520px) {
+  .ba-axis.ba-long {grid-template-columns:repeat(16,1fr)}
+}
+@media(min-width:850px) {
+  #course article:has(> .ba-side) {display:flow-root}
+  #course .ba-side {float:right;width:38%;margin:0 0 10px 20px}
+  #course .ba-side~:is(details,.subtask,.row,output) {clear:both}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ba * {animation:none!important;transition:none!important}
+}

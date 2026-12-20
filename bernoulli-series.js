@@ -70,7 +70,7 @@ const prob=x=>[power('p',x.split('У').length-1),power('q',x.split('Н').length-
 const paint=x=>[...x].map(c=>'<span class="outcome" data-letter="'+c+'">'+c+'</span>').join('')
 const note=(title,body)=>'<article><h2>'+title+'</h2>'+body+'</article>'
 const textBlock=s=>'<p>'+markTask(s)+'</p>'
-const explain=(q,answer)=>'<article>'+textBlock(q)+fold('Разбор',answer)+'</article>'
+const explain=(q,answer,art="")=>'<article>'+textBlock(q)+art+fold('Разбор',answer)+'</article>'
 const check=(label,answer,solution,hint='')=>({label,answer:String(answer),solution,hint})
 const stops=[]
 function unit(n,title){
@@ -88,9 +88,9 @@ function unit(n,title){
 }
 const [review,series,examples,practice]=unit(3,'Серия независимых испытаний Бернулли')
 const [recap,counting,samples,training]=unit(4,'Число успехов в серии испытаний Бернулли')
-function task(parent,statement,items){
+function task(parent,statement,items,art=""){
  const card=document.createElement('article')
- card.innerHTML=textBlock(statement)
+ card.innerHTML=textBlock(statement)+art
  parent.append(card)
  for(const {label,answer,solution,hint} of items){
   const block=document.createElement('div')
@@ -134,7 +134,7 @@ $('shots').oninput=()=>{
 }
 $('shots').oninput()
 series.innerHTML=note('Серия испытаний',writeDown('Определение и две формулы',textBlock(t[0].replace('Серия испытаний Бернулли','<strong>Серия испытаний Бернулли</strong>'))+textBlock(t[2].slice(t[2].indexOf('В серии из')).replace('2<sup>n</sup>','<strong>2<sup>n</sup></strong>'))+textBlock(t[3])+formula('p<sup>k</sup>q<sup>n−k</sup>'))+fold('Почему это работает?',textBlock(t[2].split(' В серии из')[0])+textBlock(t[1])))+
- note('Что меняется после успеха?', 'При стрельбе до первого попадания путь ННУ завершает опыт. Если назначено пять выстрелов, остаются ещё два. Например, ННУУН.')+
+ note('Что меняется после успеха?', 'При стрельбе до первого попадания путь ННУ завершает опыт. Если назначено пять выстрелов, остаются ещё два. Например, ННУУН.<div id="art-compare"></div>')+
  '<article class="lab"><h2>Дерево независимых испытаний</h2><p>Выбери исход в нижнем ряду или нажми на ветвь. После каждого результата дерево снова разветвляется.</p>'+
  '<div class="row"><label>Испытаний <b id="levels"></b> <input id="levels-range" type="range" min="1" max="5" value="3"></label><label>p = <b id="p-val"></b> <input id="series-p" type="range" min="1" max="19" value="10"></label><b id="q-val"></b></div>'+
  '<div class="scroll-tree"><div id="binary"></div></div><div class="row" id="path-choices"></div><output id="path-product"></output></article>'+
@@ -183,8 +183,8 @@ slots()
 examples.innerHTML=explain(a[1],words(3).join(', ')+'. Всего 2³ = 8 путей.')+
  explain(a[2],paint('УУН')+formula('P(А) = p · p · q = p²q'))+
  explain(a[3],'<table><thead><tr><th>'+a[4]+'</th><th>'+a[5]+'</th></tr></thead><tbody>'+words(3).map(w=>'<tr><td>'+paint(w)+'</td><td>'+prob(w)+'</td></tr>').join('')+'</tbody></table>')+
- explain(a[6],'После возврата карандаша состав коробки тот же. '+paint('УНУУ')+formula('('+frac(3,8)+')³ · '+frac(5,8)+' = '+frac(135,4096)))+
- explain(a[7],'Считаем выстрелы независимыми, p = 0,8. '+paint('УНУУН')+formula('0,8³ · 0,2² = 0,02048'))
+ explain(a[6],'После возврата карандаша состав коробки тот же. '+paint('УНУУ')+formula('('+frac(3,8)+')³ · '+frac(5,8)+' = '+frac(135,4096)),'<div id="art-pencils"></div>')+
+ explain(a[7],'Считаем выстрелы независимыми, p = 0,8. '+paint('УНУУН')+formula('0,8³ · 0,2² = 0,02048'),'<div id="art-biathlon"></div>')
 practice.innerHTML='<h2>Последовательности и вероятности</h2><p>В задачах 1 и 3 вводи последовательности буквами У и Н через пробел в любом порядке. Для дробей используй знак /.</p>'
 function listTask(n,start){
  return [0,1,2].map(i=>{
@@ -208,12 +208,12 @@ practice.insertAdjacentHTML('beforeend','<h2>Дополнительное зад
 task(practice,extra[1],[check('Патронов',5,'При четырёх выстрелах 1 − 0,8⁴ = 0,5904. При пяти 1 − 0,8⁵ = 0,67232. Впервые порог достигнут при пяти выстрелах.','Подбирай n, пока 1 − 0,8ⁿ не станет не меньше 0,6.')])
 recap.innerHTML='<h2>Отдельные испытания и серии</h2><p>Обыкновенные дроби вводи через /.</p>'
 task(recap,b[2],[check('а)','2/3','Для неудачи подходят четыре из шести граней.'+formula(frac(4,6)+' = '+frac(2,3))),check('б)','8/27',formula('q³ = ('+frac(2,3)+')³ = '+frac(8,27)))])
-recap.insertAdjacentHTML('beforeend',explain(b.slice(3,7).join('<br>'),'а) Все четыре результата заданы. P = p⁴.<br>б) НУУН. P = p²q².<br>в) Н??Н. P = q², поскольку средние броски могут быть любыми.'))
+recap.insertAdjacentHTML('beforeend',explain(b.slice(3,7).join('<br>'),'а) Все четыре результата заданы. P = p⁴.<br>б) НУУН. P = p²q².<br>в) Н??Н. P = q², поскольку средние броски могут быть любыми.','<div id="art-basket"></div>'))
 task(recap,b.slice(7,10).join('<br>'),[check('а)','0.0407253125',formula('0,95⁴ · 0,05 = 0,0407253125')),check('б)','0.7737809375',formula('0,95⁵ = 0,7737809375'))])
 recap.insertAdjacentHTML('beforeend',note('Вспомним сочетания','<p>5! = 5 · 4 · 3 · 2 · 1 = 120. По определению 0! = 1. Сочетания считаем, когда порядок выбранных элементов не важен.</p>'+formula(C('n','k')+' = '+'<math><mfrac><mtext>n!</mtext><mtext>k! · (n − k)!</mtext></mfrac></math>')))
 const combos=[[5,0],[5,5],[7,2],[7,3],[8,3]]
 task(recap,b[10].replace('{C}',combos.map(x=>C(...x)).join(', ')+'.'),[check('Пять чисел через пробел','1 1 21 35 56','Считай строки и позиции с нуля. '+combos.map(x=>C(...x)+' = '+choose(...x)).join(', '))])
-task(recap,b[11],[check('Способов',21,'Выбираем два места для орлов из семи. '+C(7,2)+' = 21.')])
+task(recap,b[11],[check('Способов',21,'Выбираем два места для орлов из семи. '+C(7,2)+' = 21.')],'<div id="art-seven"></div>')
 counting.innerHTML=note('От последовательности к числу исходов',textBlock(t[4])+textBlock(b[13])+textBlock(t[5])+textBlock(t[6].replace('{C}',C(5,3)+' = 10.')))+
  writeDown('Одно правило о числе исходов',t[7].replace('{C}',C('n','k')+'.'))+
  '<article class="lab"><h2>Сколько последовательностей?</h2><div class="row"><label>Испытаний n = <b id="cn"></b> <input type="range" min="1" max="8" value="4" id="cn-slider"></label><label>Успехов k = <b id="ck"></b> <input type="range" min="0" max="4" value="2" id="ck-slider"></label></div>'+
@@ -276,8 +276,8 @@ $('clear-set').onclick=$('cn-slider').oninput=$('ck-slider').oninput=updateCount
 updateCount()
 samples.innerHTML=explain(b[13],'Выбираем места трёх успехов. '+C(5,3)+' = 10.')+
  explain(b.slice(14,17).join('<br>'),'а) '+C(7,5)+' = 21.<br>б) Считаем последовательности У и Н, где У — шестёрка. '+C(8,3)+' = 56.<br>в) Поменяем местами У и Н. Каждому пути с пятью успехами соответствует один путь с пятнадцатью. '+C(20,5)+' = '+C(20,15)+' = 15504.')
-task(training,b[17],[check('Способов',210,'Выбираем четыре позиции из десяти. '+C(10,4)+' = 210.')])
-task(training,b.slice(18,22).join('<br>'),[check('а)',121,'Для 0, 1 или 2 успехов складываем 1 + 15 + 105 = 121.'),check('б)',12870,C(15,7)+' + '+C(15,8)+' = 6435 + 6435 = 12870.'),check('в)',121,'Возможны 0, 1 или 2 неудачи. Выбираем их места. 1 + 15 + 105 = 121.')])
+task(training,b[17],[check('Способов',210,'Выбираем четыре позиции из десяти. '+C(10,4)+' = 210.')],'<div id="art-stack"></div>')
+task(training,b.slice(18,22).join('<br>'),[check('а)',121,'Для 0, 1 или 2 успехов складываем 1 + 15 + 105 = 121.'),check('б)',12870,C(15,7)+' + '+C(15,8)+' = 6435 + 6435 = 12870.'),check('в)',121,'Возможны 0, 1 или 2 неудачи. Выбираем их места. 1 + 15 + 105 = 121.')],'<div id="art-count"></div>')
 training.insertAdjacentHTML('beforeend','<h2>Домашнее задание</h2>')
 training.insertAdjacentHTML('beforeend','<p>Введи сочетание в виде C(n,k) или целое число.</p>')
 task(training,b[22],[check('Комбинаций',choose(100,67),'Выбираем 67 пассажиров из 100. Остальные получают рыбу.'+formula(C(100,67)+' = '+choose(100,67)),'Выбери, кто из пассажиров получит курицу. Порядок выбора не важен.')])
@@ -329,7 +329,7 @@ derive.innerHTML='<article class="lab"><h2>Одна последовательн
  formula(Array(6).fill('p²q²').join(' + ')+' = 6 · p²q²')+
  '<p>Шесть — это число способов выбрать два места из четырёх.</p>'+dieAnswer+'</div></article>'+
  writeDown('Формулировка и формула',textBlock("<strong>Формула Бернулли.</strong> Пусть проводится серия испытаний Бернулли из n одинаковых и независимых испытаний с вероятностью успеха p и вероятностью неудачи q = 1 – p в каждом испытании. Вероятность того, что в этой серии наступит ровно k успехов, равна ")+formula(general))+
- note('Как прочитать формулу',formula('P(X = k) = '+general)+'<p>X — число успехов. Сочетание показывает, сколько путей подходит. Произведение степеней даёт вероятность одного пути.</p>')
+ note('Как прочитать формулу','<div id="art-factors"></div>'+'<p>X — число успехов. Сочетание показывает, сколько путей подходит. Произведение степеней даёт вероятность одного пути.</p>')
 let shown=0
 function revealPaths(amount){
  shown=Math.max(0,Math.min(6,amount))
