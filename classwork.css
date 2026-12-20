@@ -1,0 +1,16 @@
+.classwork{color:var(--ink);background:var(--paper)}
+.classwork:fullscreen{overflow:auto;padding:1.5vw;font:500 clamp(16px,1.3vw,24px)/1.4 var(--sans)}
+.classwork :is(.paper-tools,.paper-views){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0;font-size:16px}
+.classwork time{font:800 28px var(--sans);font-variant-numeric:tabular-nums;color:var(--blue)}
+.classwork .ending{color:#ae1930}
+.classwork button,.classwork input{min-height:44px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font:inherit;max-width:100%}
+.classwork button{cursor:pointer}
+.classwork button:disabled{opacity:.6;cursor:default}
+.classwork :is(button[aria-pressed=true],[data-clock]){background:var(--blue);color:white}
+.classwork .paper-select{padding:18px;border:1px solid var(--line);border-radius:16px;background:white;margin:12px 0}
+.classwork .papers{display:flex;gap:12px}
+.classwork .papers article{flex:1;min-width:0;background:white;padding:14px;border:1px solid var(--line);border-radius:14px}
+.classwork .papers p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.42;margin:10px 0}
+.classwork .papers h2{color:var(--blue);margin:0;font-size:1.2em}
+.classwork [hidden]{display:none!important}
+@media(max-width:740px){.classwork .papers{flex-direction:column}}

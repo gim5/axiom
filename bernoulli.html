@@ -108,6 +108,8 @@
 #course #tasks-two .math{font-size:clamp(22px,2.1vw,30px)}
 </style>  <link rel="stylesheet" href="lesson-screen.css">
   <script defer src="lesson-screen.js"></script>
+<link rel="stylesheet" href="classwork.css">
+<link rel="stylesheet" href="bernoulli-series.css">
 </head>
 <body class="algebra" id="top">
   <header>
@@ -123,8 +125,8 @@
 <nav class="toolbar" aria-label="Уроки темы">
   <a href="#top" aria-current="page">Урок 1</a>
   <a href="#lesson-2">Урок 2</a>
-  <button type="button" disabled title="Серия независимых испытаний Бернулли">Урок 3</button>
-  <button type="button" disabled title="Число успехов в серии испытаний">Урок 4</button>
+  <a href="#lesson-3">Урок 3</a>
+  <a href="#lesson-4">Урок 4</a>
 </nav>
 <div id="first-lesson">
 <h2>Успех и неудача. Испытания до первого успеха</h2>
@@ -236,12 +238,13 @@ const formula=s=>'<div class="math">'+s+'</div>'
 const fold=(title,s)=>'<details><summary>'+title+'</summary>'+s+'</details>'
 function route(){
  const hash=location.hash.slice(1)
- const second=['lesson-2','lesson-2-examples','lesson-2-practice'].includes(hash)
- const id=second?hash:['examples','practice'].includes(hash)?hash:'theory'
- $('first-lesson').hidden=second
- $('bernoulli-two').hidden=!second
+ const page=Array.from(document.querySelectorAll('#course .parts a')).some(a=>a.hash==='#'+hash)?hash:'theory'
+ const unit=page.startsWith('lesson-')?Number(page[7]):1
+ const second=unit===2,id=page
+ ;['first-lesson','bernoulli-two','unit-3','unit-4'].forEach((key,i)=>$(key).hidden=unit!==i+1)
+ seriesLessons.stops.forEach((leave,i)=>{if(page!=='lesson-'+(i+3)+'-work')leave()})
  document.querySelectorAll('#course .toolbar a').forEach((a,i)=>{
-  if(i===Number(second))a.setAttribute('aria-current','page')
+  if(i===unit-1)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  })
  const host=$(second?'tree-two':'tree-one')
@@ -557,5 +560,7 @@ groups.forEach(([title,description,p,items],i)=>{
   exercise('tasks-two',(i+1)+letter,task)
  })
 })
-route()
-</script></body></html>
+</script>
+<script src="classwork.js"></script>
+<script src="bernoulli-series.js"></script>
+<script>route()</script></body></html>
