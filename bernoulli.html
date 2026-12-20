@@ -81,6 +81,12 @@
 #course #practice form input{width:7em;flex:1 1 80px;max-width:150px}
 #course #practice article details{box-shadow:none;padding:8px 12px;border-radius:10px;margin:0}
 #course #practice article details[open] summary{margin-bottom:8px}
+#course #tasks article>details{border:0;background:transparent;padding:0;color:#50566c;font-size:16px}
+#course #tasks article>details>summary{width:fit-content;padding:4px 3px;font-size:15px;font-weight:400;color:#60667a;border-radius:5px}
+#course #tasks article>details>summary::marker{font-size:.75em}
+#course #tasks article>details>summary:is(:hover,:focus-visible){color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+#course #tasks article>details[open]>summary{margin-bottom:3px}
+@media(pointer:coarse){#course #tasks article>details>summary{padding-block:11px}}
 @media(min-width:820px){
  #course #practice article:has(form){grid-template-columns:minmax(0,1fr) 260px}
  #course #practice form{justify-content:flex-end}
