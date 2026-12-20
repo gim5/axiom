@@ -109,7 +109,19 @@
 #course #tasks-two article[id] h2{margin-top:3px}
 #course #tasks-two article[id] p{max-width:none}
 #course #tasks-two .math{font-size:clamp(22px,2.1vw,30px)}
-#course .series-unit table :is(td,th){text-align:left}
+/* Override the fixed columns and large single-line labels of algebra charts. */
+#course .series-unit table{table-layout:auto;width:100%;max-width:680px}
+#course .series-unit table :is(td,th){
+ font:500 clamp(14px,1.25vw,16px)/1.4 var(--sans);
+ text-align:left;white-space:normal;overflow-wrap:anywhere;vertical-align:middle
+}
+#course .series-unit table th{font-weight:700}
+#course .series-unit table tr > :first-child{width:auto}
+#course .series-unit table thead th:first-child{width:55%}
+#course .series-unit table:not(:has(thead)) th{width:24%;min-width:6em}
+@media(max-width:480px){
+ #course .series-unit table .outcome{min-width:23px;margin:1px;padding:2px}
+}
 </style>  <link rel="stylesheet" href="lesson-screen.css">
   <script defer src="lesson-screen.js"></script>
 <link rel="stylesheet" href="classwork.css">
