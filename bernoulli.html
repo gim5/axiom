@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070818">
+  <title>Испытания Бернулли – Аксиома</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="site-nav.css?v=study1">
+  <link rel="stylesheet" href="home.css?v=study1">
+<script defer src="site-nav.js"></script>
+<style>
+#course{max-width:980px;padding:32px 0 90px;font:500 clamp(16px,1.6vw,19px)/1.6 var(--sans);--mint:#78f3cd;--lilac:#cabaff}
+#course h1{font-size:clamp(34px,6vw,64px);line-height:1.13;letter-spacing:-.04em;margin:16px 0}
+#course h2{font-size:clamp(23px,3vw,32px);line-height:1.25;margin:14px 0}
+#course p{margin:12px 0}
+#course article,#course details{background:#12132bd9;border:1px solid #ffffff24;border-radius:22px;padding:clamp(15px,3vw,30px);margin:16px 0}
+#course details{padding-block:14px}
+#course summary{cursor:pointer;font-weight:750}
+#course a,#course small,#course output{color:var(--lilac);font-weight:750}
+#course nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+#course button,#course nav a,#course input:not([type=range]){font:inherit;font-weight:700;color:white;border:1px solid #ffffff38;background:#232541;padding:10px 15px;border-radius:14px;cursor:pointer}
+#course input:not([type=range]){width:9em;max-width:100%;cursor:text}
+#course button:hover,#course nav a:hover{border-color:var(--mint)}
+#course [aria-current=location],#course [aria-pressed=true],#course .go{background:var(--mint);color:#08251f}
+#course .math{font:1.24em Georgia;text-align:center;padding:15px 4px;background:#ffffff09;border-radius:14px;color:var(--mint);margin:10px 0}
+#course math{font-size:1.18em}
+#course .die{width:54px;height:54px;padding:9px;display:grid;grid-template-columns:repeat(3,1fr);place-items:center}
+.die i,.ball{border-radius:50%;background:currentColor;width:8px;height:8px}
+.ball{width:24px;height:24px;box-shadow:inset -4px -5px 7px #0005,inset 4px 4px 6px #fff5}
+#course .coin{border-radius:50%;width:86px;height:86px;padding:0;border:4px double #ffc665}
+#course .coin[aria-pressed=true]{background:#ffd381}
+#course .lab{background:radial-gradient(ellipse at 90% 0%,#362967,transparent 65%),#12132b}
+#course input[type=range]{accent-color:var(--mint);max-width:100%}
+#course meter{display:block;width:100%;height:22px}
+#course output{display:block}
+#course .ok{color:var(--mint)}
+#course .bad{color:#ffbc9b}
+#course .tree{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:550px;margin:auto;text-align:center}
+#course .tree button{margin:6px 0;font-size:.92em;padding:8px}
+.tree b:after{content:"";display:block;height:23px;background:linear-gradient(155deg,transparent 48%,#78f3cd 49% 51%,transparent 52%) left 33% bottom/26% 100% no-repeat,linear-gradient(25deg,transparent 48%,#ffbf78 49% 51%,transparent 52%) right 33% bottom/26% 100% no-repeat}.tree b:not(:first-child):before{content:"↙";display:block;color:#ffbf78;margin-left:28%}.tree b{grid-column:span 2;color:#ccc4ec;font-size:.85em}
+#course .tree .path{border-color:#ffbf78;color:#ffbf78}
+#course .tree .hit{border-color:var(--mint);color:var(--mint);background:#123335}
+#course .tree .path.hit{color:#10241e;background:var(--mint)}
+#course .strip span{padding:9px 14px;border-radius:10px;background:#482d37;color:#ffbf93}
+#course .strip span:last-child{background:#103b34;color:var(--mint)}
+#course .strip{max-height:160px;overflow:auto}
+#course [hidden]{display:none}
+</style></head>
+<body class="night">
+  <header>
+    <div class="bar">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
+      <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice">Тренажёры</a><a href="lessons.html" aria-current="page">Уроки</a></nav>
+      <a class="random" href="bank.html#/random"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>Случайная задача</a>
+    </div>
+  </header>
+  <main id="course">
+<a href="lessons.html#statistics">← Вероятность и статистика</a>
+<h1>Испытания Бернулли</h1>
+<details><summary>Урок 1 из 4. Успех и неудача</summary>
+<p>1. Испытание Бернулли. Успех и неудача. Испытания до первого успеха</p>
+<p>2. Испытания до первого успеха. Решение задач (закрыт)</p>
+<small>Начнём с повторения первого урока. Вспомним p и q, независимость, дерево и три формулы. Снова разберём кубик и стрелка.</small>
+<p>3. Серия независимых испытаний Бернулли (закрыт)</p>
+<p>4. Число успехов в серии испытаний (закрыт)</p></details>
+<nav><a href="#theory">Теория</a><a href="#examples">Примеры</a><a href="#practice">Практика</a></nav>
+<section id="theory">
+<h2>Что будем считать успехом?</h2>
+<p>На кубике выпало пять очков. Таня ждала число больше четырёх, а Коля ждал шестёрку. Один бросок принёс Тане успех, а Коле — неудачу.</p>
+<details><summary>Вспомним изученное. Три задачи</summary><div id="warm"></div></details>
+<article><h2>Два возможных результата</h2>
+<p>В испытании Бернулли мы отмечаем, произошло ли выбранное событие. Если да, записываем успех (У), иначе — неудачу (Н). Даже поломку телефона можно назвать успехом, если мы изучаем частоту поломок.</p>
+<p>Обозначим вероятность успеха буквой <i>p</i>, а вероятность неудачи — <i>q</i>. Других вариантов нет, и одновременно они произойти не могут.</p>
+<div class="math">p + q = 1 &emsp; q = 1 − p</div></article>
+<article class="lab"><small>Лаборатория</small><h2>Сделай прогноз и проверь его</h2>
+<div class="row" id="modes"></div><div id="settings"></div>
+<div class="math" id="odds"></div>
+<p>Сколько успехов ожидаешь в десяти испытаниях? Запусти серию. Каждый запуск начинает новый опыт.</p>
+<div class="row" id="runs"></div><output id="result" aria-live="polite"></output>
+<label>Вероятность успеха <meter id="expected"></meter></label>
+<label>Относительная частота <meter id="observed"></meter></label>
+<p>Относительная частота равна числу успехов, делённому на число испытаний. В длинных сериях она обычно близка к p, но совпадение не гарантировано.</p></article>
+<article><h2>До первого успеха</h2>
+<p>Коля бросает правильный кубик, пока не выпадет шестёрка. Какова вероятность, что впервые она появится на пятом броске?</p>
+<div class="row strip"><span>Н</span><span>Н</span><span>Н</span><span>Н</span><span>У</span></div>
+<p>Первые четыре раза шестёрка не выпала. На пятом броске она выпала, и опыт закончился. Броски независимы, поэтому вероятности перемножаем.</p>
+<div class="math" id="kolya"></div>
+<p>Во всех задачах ниже считаем испытания независимыми, а вероятность успеха постоянной. Это значит, что предыдущие результаты не меняют шанс следующего успеха.</p>
+<div id="rules"></div></article>
+<article class="lab"><h2>Как читать дерево испытаний</h2>
+<p>Начни сверху. После неудачи спускайся к следующей развилке. Успех завершает путь. Выбери результат на любой строке, чтобы увидеть расчёт.</p>
+<label>Вероятность успеха p = <b id="pv"></b><br><input type="range" min="1" max="20" value="4" id="chance"></label>
+<p><label>Число испытаний n = <b id="nv"></b><br><input type="range" min="1" max="8" value="3" id="depth"></label></p>
+<div class="row" id="events"></div><div class="tree" id="tree"></div>
+<output id="calc"></output><button class="go" id="simulate">До первого успеха</button>
+<div class="row strip" id="trace"></div><output id="stop" aria-live="polite"></output></article>
+<a href="#examples">К разобранным примерам →</a></section>
+<section hidden id="examples"><h2>Разберём вместе</h2><div id="worked"></div><a href="#practice">К самостоятельным заданиям →</a></section>
+<section hidden id="practice"><h2>Практика</h2><p>Введи обыкновенную дробь через / или десятичную дробь. Для каждого ответа можно открыть подсказку.</p>
+<div id="tasks"></div><h2>Проверь себя</h2><p>Пять заданий без подсказок. Можно исправлять ответы.</p><output id="score"></output><div id="quiz"></div>
+<article><h2>Домашнее задание</h2><p>Найди вероятность неудачи q для каждого значения p. Запиши вычисления в тетради.</p><div id="hw"></div></article>
+<a href="#theory">Вернуться к теории ↑</a></section></main>
+<script>
+const $=id=>document.getElementById(id)
+const num=x=>Number(x.toFixed(9)).toString().replace('.',',')
+const frac=(a,b)=>'<math><mfrac><mn>'+a+'</mn><mn>'+b+'</mn></mfrac></math>'
+const formula=s=>'<div class="math">'+s+'</div>'
+const fold=(title,s)=>'<details><summary>'+title+'</summary>'+s+'</details>'
+function route(){
+ const id=['examples','practice'].includes(location.hash.slice(1))?location.hash.slice(1):'theory'
+ document.querySelectorAll('#course nav a').forEach(a=>{
+  const key=a.hash.slice(1)
+  $(key).hidden=key!==id
+  if(key===id)a.setAttribute('aria-current','location')
+  else a.removeAttribute('aria-current')
+ })
+ window.scrollTo({top:0,behavior:'instant'})
+}
+window.addEventListener('hashchange',route)
+route()
+$('warm').innerHTML=[
+ ['Правильную игральную кость бросают дважды. Какова вероятность, что сначала выпадет шестёрка, а затем от одного до пяти очков?', 'Для первого броска подходит одна грань из шести, для второго — пять. Броски независимы.'+formula(frac(1,6)+' · '+frac(5,6)+' = '+frac(5,36))],
+ ['Диаметр подшипника отличается от 65 мм более чем на 0,01 мм с вероятностью 0,03. Какова вероятность диаметра от 64,99 до 65,01 мм включительно?', 'Нужное событие противоположно выходу за пределы допуска. Вычитаем вероятность отклонения из единицы.'+formula('1 − 0,03 = 0,97')],
+ ['Стрелок попадает с вероятностью 0,6. Какова вероятность двух промахов и затем попадания при трёх независимых выстрелах?', 'Вероятность промаха равна 1 − 0,6 = 0,4. Порядок задан.'+formula('0,4 · 0,4 · 0,6 = 0,096')]
+].map(([q,a],i)=>'<p>'+(i+1)+'. '+q+'</p>'+fold('Решение',a)).join('')
+$('kolya').innerHTML='q⁴ · p = ('+frac(5,6)+')⁴ · '+frac(1,6)+' = '+frac(625,7776)
+$('rules').innerHTML='<h2>Когда наступит первый успех?</h2><p>Ровно на n-й попытке. Перед успехом нужны n − 1 неудач.</p>'+formula('P = q<sup>n−1</sup> · p')+'<p>Позже n-й попытки. Все первые n попыток неудачны. Что будет дальше, пока не важно.</p>'+formula('P = q<sup>n</sup>')+'<p>Не позже n-й попытки. Исключаем случай, когда все n попыток неудачны.</p>'+formula('P = 1 − q<sup>n</sup>')
+function button(parent,label,fn,selected){
+ const b=document.createElement('button')
+ b.innerHTML=label
+ if(selected!==undefined)b.setAttribute('aria-pressed',selected)
+ b.onclick=fn
+ $(parent).append(b)
+ return b
+}
+let mode=0,faces=[5,6],side=0,red=3,blue=5,good,total
+function lab(){
+ $('modes').replaceChildren()
+ ;['Кубик','Монета','Шары'].forEach((s,i)=>button('modes',s,()=>{mode=i;side=0;lab()},i===mode))
+ const box=$('settings')
+ box.innerHTML='<p>'+['Отметь все грани правильного кубика, которые считаешь успехом.','Выбери успех для симметричной монеты.','Выбери цвет успеха. После каждого извлечения возвращаем шар и перемешиваем шары.'][mode]+'</p><div class="row" id="choices"></div>'
+ if(!mode){
+  total=6;good=faces.length
+  ;['5','19','159','1379','13579','134679'].forEach((dots,i)=>{
+   const n=i+1,on=faces.includes(n)
+   const b=button('choices',[...dots].map(d=>'<i style="grid-area:'+Math.ceil(d/3)+'/'+((d-1)%3+1)+'"></i>').join(''),()=>{faces=on?faces.filter(v=>v!==n):faces.concat(n);lab()},on)
+   b.className='die';b.setAttribute('aria-label','Грань '+n)
+  })
+ }else{
+  total=mode===1?2:red+blue;good=mode===1?1:side?blue:red
+  ;(mode===1?['Орёл','Решка']:['Красный','Синий']).forEach((s,i)=>button('choices',s,()=>{side=i;lab()},i===side).className=mode===1?'coin':'')
+  if(mode===2){
+   box.insertAdjacentHTML('beforeend','<div class="row">'+Array.from({length:total},(_,i)=>'<i class="ball" style="color:'+(i<red?'#ff646f':'#649cff')+'"></i>').join('')+'</div>')
+   ;['Красных','Синих'].forEach((s,i)=>{
+    const count=i?blue:red
+    const l=document.createElement('label')
+    l.innerHTML=s+' '+count+' <input type="range" min="1" max="10" value="'+count+'"> '
+    l.lastElementChild.onchange=e=>{if(i)blue=+e.target.value;else red=+e.target.value;lab()}
+    box.append(l)
+   })
+  }
+ }
+ $('odds').innerHTML='p = '+frac(good,total)+' &emsp; q = '+frac(total-good,total)
+ $('expected').value=good/total;$('observed').value=0;$('result').textContent='Серия ещё не началась'
+}
+lab()
+;[1,10,100,1000].forEach(n=>button('runs',n===1?'Один раз':n+' раз',()=>{
+ let wins=0,last
+ for(let i=0;i<n;i++){
+  const x=Math.floor(Math.random()*total)
+  last=mode===0?x+1:mode===1?['Орёл','Решка'][x]:x<red?'Красный':'Синий'
+  if(mode===0?faces.includes(last):mode===1?x===side:(x<red)===(!side))wins++
+ }
+ $('observed').value=wins/n
+ $('result').textContent=(n===1?last+' — '+(wins?'успех':'неудача')+'. ':'')+'Успехов '+wins+' из '+n+'. Частота '+num(wins/n)
+}))
+let eventType=0
+function tree(){
+ const p=+$('chance').value/20,q=1-p,n=+$('depth').value
+ $('pv').textContent=num(p);$('nv').textContent=n
+ $('events').replaceChildren();$('tree').replaceChildren()
+ ;['Ровно '+n,'Больше '+n,'Не больше '+n].forEach((s,i)=>button('events',s,()=>{eventType=i;tree()},eventType===i))
+ for(let i=1;i<=n;i++){
+  $('tree').insertAdjacentHTML('beforeend','<b>'+i+'-я попытка</b>')
+  for(const win of [true,false]){
+   const b=button('tree',win?'Успех '+num(p):'Неудача '+num(q)+'',()=>{
+    $('depth').value=i;eventType=win?0:1;tree()
+   })
+   b.className=win?(eventType===2||eventType===0&&i===n?'hit':''):(i<n||eventType===1?'path':'')
+  }
+ }
+ const value=[q**(n-1)*p,q**n,1-q**n][eventType]
+ const product=Array(n-(eventType===0?1:0)).fill(num(q))
+ if(!eventType)product.push(num(p))
+ $('calc').innerHTML=['Успех завершает путь.','После последней неудачи продолжаем опыт.','Подходят все выделенные успехи. Исключим путь из одних неудач.'][eventType]+formula((eventType===2?'1 − (':'')+product.join(' · ')+(eventType===2?')':'')+(Math.abs(value-Number(value.toFixed(9)))>1e-14?' ≈ ':' = ')+(value>0&&value<1e-9?value.toFixed(12).replace('.',','):num(value)))
+}
+for(const id of ['chance','depth'])$(id).oninput=()=>{$('trace').replaceChildren();$('stop').textContent='';tree()}
+$('simulate').onclick=()=>{
+ const p=+$('chance').value/20
+ let k=1
+ while(Math.random()>=p)k++
+ $('trace').innerHTML='<span>Н</span>'.repeat(k-1)+'<span>У</span>'
+ $('trace').scrollTop=$('trace').scrollHeight
+ $('stop').textContent='Первый успех на попытке № '+k+'.'
+}
+tree()
+$('worked').innerHTML=[
+ ['Кубик Тани','Таня бросает правильный кубик и ждёт больше четырёх очков. Можно ли считать это испытанием Бернулли? Назови успех и неудачу, найди p и q.','Да. Разделим шесть граней на две группы. Успех — 5 или 6. Неудача — 1, 2, 3 или 4.'+formula('p = '+frac(2,6)+' = '+frac(1,3)+' &emsp; q = '+frac(2,3))],
+ ['Стрелок','Стрелок стреляет до первого попадания. Вероятность попадания при каждом независимом выстреле равна 0,2. Какова вероятность, что потребуется ровно два выстрела? А не больше пяти?','Вероятность промаха q = 1 − 0,2 = 0,8.<p>а) Сначала промах, затем попадание.</p>'+formula('q · p = 0,8 · 0,2 = 0,16')+'<p>б) Подходит попадание с первого по пятый выстрел включительно. Исключим пять промахов подряд.</p>'+formula('1 − 0,8⁵ = 0,67232')]
+].map(([t,q,a])=>'<article><h2>'+t+'</h2><p>'+q+'</p>'+fold('Показать решение',a)+'</article>').join('')
+let solved=new Set()
+function score(){$('score').textContent='Верно '+solved.size+' из 5'}
+score()
+function exercise(id,index,[question,answer,hint,solution]){
+ const card=document.createElement('article')
+ card.innerHTML='<p>'+question+'</p><form class="row"><input aria-label="Ответ '+index+'" placeholder="Ответ" maxlength="32" autocomplete="off"><button>Проверить</button></form><output aria-live="polite"></output>'+(hint?fold('Подсказка',hint)+ '<div hidden>'+fold('Решение',solution)+'</div>':'')
+ $(id).append(card)
+ const field=card.querySelector('input'),out=card.querySelector('output')
+ field.oninput=()=>{out.textContent='';if(!hint){solved.delete(index);score()}}
+ card.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const s=field.value.trim().replace(/,/g,'.').replace(/\s*\/\s*/g,'/')
+  const [a,b=1]=s.split('/').map(Number)
+  out.className='bad'
+  if(!/^(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+)?$/.test(s)||!b||a>b){out.textContent='Введи число от 0 до 1. Например, 0,5 или 1/2.';return}
+  if(hint)card.lastElementChild.hidden=false
+  if(Math.abs(a/b-answer)<1e-10){
+   out.textContent='Верно!';out.className='ok'
+   if(!hint){solved.add(index);score()}
+  }else out.textContent=hint?'Попробуй ещё раз. '+hint:['Посчитай чётные грани и раздели на число всех граней.','Сумма p и q равна 1.','Нужны два промаха и попадание.','Первые две попытки должны быть неудачными.','Исключи три решки подряд.'][index]
+ }
+}
+$('tasks').innerHTML='<article><h2>1. До первого орла</h2>Симметричную монету бросают до первого орла. Построй дерево в тетради и выдели для каждого события подходящие пути. Найди вероятности.</article>'
+;[
+ ['а) Потребуется ровно два броска.',1/4,'Сначала должна выпасть решка.','Решка, затем орёл.'+formula('0,5² = '+frac(1,4))],
+ ['б) Три раза выпадет решка, на четвёртый раз — орёл.',1/16,'В этой последовательности четыре заданных результата.','Умножаем вероятности трёх решек и орла.'+formula('0,5⁴ = '+frac(1,16))],
+ ['в) До первого орла потребуется три или четыре броска.',3/16,'Сложи вероятности двух несовместных событий.','Первый орёл может появиться на третьем или четвёртом броске.'+formula(frac(1,8)+' + '+frac(1,16)+' = '+frac(3,16))],
+ ['г) Первые четыре броска окончатся решкой.',1/16,'Результат пятого броска не задан.','Нужны только четыре решки подряд.'+formula('0,5⁴ = '+frac(1,16))],
+ ['2. Правильную игральную кость бросают до выпадения единицы или двойки. Какова вероятность, что это впервые случится при втором, третьем или четвёртом броске?',38/81,'Определи p и q. Сложи вероятности трёх подходящих путей.','Подходят две грани из шести. p = '+frac(1,3)+', q = '+frac(2,3)+'.'+formula('qp + q²p + q³p = '+frac(38,81))+'Введи результат обыкновенной дробью.']
+].forEach((task,i)=>exercise('tasks',i+1,task))
+;[
+ ['1. Успех — чётное число очков на правильном кубике. Чему равно p?',.5],
+ ['2. Вероятность успеха 0,35. Чему равно q?',.65],
+ ['3. Вероятность попадания 0,4. Стрелок стреляет до первого попадания. Какова вероятность, что потребуется ровно три выстрела?',.144],
+ ['4. Сообщение отправляется с вероятностью 0,2 за одну попытку. Какова вероятность, что понадобится больше двух попыток?',.64],
+ ['5. Монету бросают до первого орла. Какова вероятность, что для симметричной монеты хватит не более трёх бросков?',.875]
+].forEach((task,i)=>exercise('quiz',i+1,task))
+$('hw').innerHTML='а) '+frac(1,4)+' &emsp; б) 0,02 &emsp; в) '+frac(2,7)+' &emsp; г) 0,83'
+</script></body></html>
