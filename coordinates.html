@@ -6,8 +6,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070818">
-  <title>Декартовы координаты – Аксиома</title>
-  <script type="module" src="coordinates.js"></script>
+  <title>Декартовы координаты | Аксиома</title>
+  <script type="module" src="coordinates.js?v=2"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=axioma">
   <link rel="stylesheet" href="coordinates.css">
@@ -26,32 +26,36 @@
   <main>
 <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
 <div class="lesson-heading"><h1>Декартовы координаты</h1></div>
-<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 2–12 закрыты</span></nav>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Остальные уроки закрыты</span></nav>
 <h2 id="lesson-1">Расстояние между двумя точками</h2>
 <section><h3>Разминка</h3>
 <div class="pair"><div id="warm"></div><div>
-<ol><li>Назовите координаты точек.</li><li>В какой четверти находится каждая точка?</li><li>Найдите расстояния от A до осей координат.</li></ol>
-<div class="row"><button id="shuffle">Новые точки</button><button data-reset="warm" aria-label="Вернуть исходные точки">↺</button></div>
-<p class="hint">Нажмите на точку, чтобы увидеть её координаты. Точки можно перемещать.</p>
+<p>Чему равно расстояние от точки M (−6; 9) до:<br>1) оси абсцисс; &nbsp; 2) оси ординат?</p>
+<p>Чему равно расстояние от начала координат до точки:<br>1) A (3; 4); &nbsp; 2) B (0; −6)?</p>
+<div class="row"><button id="shuffle">Свободный режим</button><button data-reset="warm" aria-label="Вернуть исходные точки">↺</button></div>
+<p class="hint">Нажмите на точку, чтобы увидеть её координаты. Для перемещения точек включите свободный режим.</p>
 <output id="readout"></output></div></div>
-<h4>Найдите гипотенузу</h4><div id="triangles"></div></section>
-<section><h3>Как найти длину AB без линейки?</h3>
+<h4>Теорема Пифагора</h4><div id="triangles"></div></section>
+<section><h3>Как найти расстояние между двумя точками, если известны их координаты?</h3>
 <div class="row" id="cases"><button>По горизонтали</button><button>По вертикали</button><button>Произвольно</button><button data-reset="lab" aria-label="Сбросить чертёж">↺</button></div>
 <div class="pair"><div id="lab"></div><div>
 <div id="coords" class="math"></div><div id="steps" aria-live="polite"></div>
 <div class="row"><button id="next" class="primary"></button><button id="prev" aria-label="На шаг назад">←</button></div>
 </div></div></section>
 <section><h3>Вывод формулы</h3>
-<div class="pair"><div id="symbol"></div><div><div class="math">A(x₁; y₁), B(x₂; y₂), C(x₂; y₁)</div>
+<p>Научимся находить расстояние между точками A (x₁; y₁) и B (x₂; y₂), заданными на плоскости xy.</p>
+<p>Рассмотрим случай, когда отрезок AB не перпендикулярен ни одной из координатных осей (рис. 70).</p>
+<div class="pair"><div><div id="symbol"></div><small>Рис. 70</small></div><div><div class="math">A (x₁; y₁), B (x₂; y₂)</div>
 <div id="proof" aria-live="polite"></div><div class="row"><button id="derive">Показать катеты</button><button id="restart" aria-label="Начать вывод заново">↺</button></div></div></div>
-<details><summary>Обсудим</summary><ol><li>Почему исчезли знаки модуля?</li><li>Почему перед корнем нет знака ±?</li><li>Что изменится, если поменять A и B местами?</li></ol></details></section>
+<details><summary>Обсудим</summary>Докажите самостоятельно, что эта формула остаётся верной и для случая, когда отрезок AB перпендикулярен одной из осей координат.</details></section>
 <section><h3>Подставьте координаты</h3>
 <p>Перетащите числа в формулу или нажмите на число и ячейку.</p>
-<div id="given" class="math"></div><div id="slots" class="math"></div><div id="tiles" class="row"></div>
+Найдите расстояние между точками A и B, если:<div id="given" class="math"></div><div id="slots" class="math"></div><div id="tiles" class="row"></div>
 <div class="row"><button class="primary" id="check">Проверить</button><button id="more">Новый пример</button><button id="clear" aria-label="Очистить формулу">↺</button></div><output id="feedback"></output></section>
-<section><h3>№ 291</h3>Найдите расстояние между точками A и B.<div id="book"></div></section>
-<section><h3>Найди ошибку</h3><div class="math">A(−2; 3), B(4; 5)</div><div id="quiz"></div></section>
-<section class="home"><h3>Домашнее задание</h3><b>§ 8, № 292</b><p>Выучите формулу расстояния между двумя точками. Найдите расстояние между C и D.</p><div class="math">1) C(−2; −4), D(4; −12)<br>2) C(6; 3), D(7; −1)</div></section>
-<section><details><summary>Доп</summary><h4>Найдите расстояние между A и B</h4><div id="extra"></div><h4>№ 293</h4>Вершинами треугольника являются точки A(−1; 3), B(5; 9), C(6; 2). Докажите, что треугольник ABC – равнобедренный.
-<details><summary>Подсказка</summary>Можно ли сравнить длины сторон, не извлекая квадратные корни?</details></details></section>
+<section><h3>№ 291</h3>Найдите расстояние между точками A и B, если:<div id="book"></div></section>
+<section><h3>Проверка решения</h3>Вычислите длину отрезка MK, если M (2; −1) и K (1; 2).<div id="quiz"></div></section>
+<section class="home"><h3>Домашнее задание</h3><b>§ 8, № 292</b><p>Найдите расстояние между точками C и D, если:</p><div class="math">1) C (−2; −4), D (4; −12);<br>2) C (6; 3), D (7; −1).</div>
+<p>Запишите формулу, по которой находят расстояние между точками A (x₁; y₁) и B (x₂; y₂) координатной плоскости.</p></section>
+<section><details><summary>Доп</summary><h4>№ 293</h4>Вершинами треугольника являются точки A (−1; 3), B (5; 9), C (6; 2). Докажите, что треугольник ABC – равнобедренный.
+<h4>№ 295</h4>Докажите, что углы B и C треугольника ABC равны, если A (5; −7), B (−3; 8), C (−10; −15).</details></section>
 <a href="#top">Наверх ↑</a></main></body></html>
