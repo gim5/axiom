@@ -107,7 +107,7 @@ function toggleFree(active){
 }
 $('shuffle').onclick=()=>toggleFree(!free)
 document.querySelector('[data-reset=warm]').onclick=()=>toggleFree(false)
-$('triangles').innerHTML=[[3,4],[6,8],[5,12]].map(([a,b],i)=>`<div><svg viewBox="0 0 180 130" aria-label="Катеты ${a} и ${b}"><path d="M35 100V${100-112*a/b}L147 100Z" fill="#e8e4ff" stroke="#5742c4" stroke-width="3"/><path d="M35 88h12v12" fill="none" stroke="#5742c4"/><g font-size="21" fill="#272443"><text x="12" y="68">${a}</text><text x="85" y="123">${b}</text><text x="99" y="47">?</text></g></svg><button>${i+1}) Ответ</button><output hidden>c = ${length(a*a+b*b)}</output></div>`).join('')
+$('triangles').innerHTML=[[3,4],[6,8],[2,3]].map(([a,b],i)=>`<div><svg viewBox="0 0 180 130" aria-label="Катеты ${a} и ${b}"><path d="M35 100V${100-112*a/b}L147 100Z" fill="#e8e4ff" stroke="#5742c4" stroke-width="3"/><path d="M35 88h12v12" fill="none" stroke="#5742c4"/><g font-size="21" fill="#272443"><text x="12" y="68">${a}</text><text x="85" y="123">${b}</text><text x="99" y="47">?</text></g></svg><button>${i+1}) Ответ</button><output hidden>c = ${length(a*a+b*b)}</output></div>`).join('')
 $('triangles').querySelectorAll('button').forEach(b=>b.onclick=()=>b.nextElementSibling.hidden=!b.nextElementSibling.hidden)
 const cases=[...$('cases').querySelectorAll('button:not([data-reset])')]
 function setMode(m){
