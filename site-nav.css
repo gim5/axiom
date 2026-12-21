@@ -158,3 +158,26 @@ footer a,.back {display:inline-flex;align-items:center;min-height:44px}
   .bar .site-nav {gap:4px}
   .bar .site-nav a {font-size:12px}
 }
+
+header .ax-entry, dialog.ax-profile button, dialog.ax-profile a {
+  font:700 15px/1.4 Manrope,sans-serif; cursor:pointer; padding:10px 16px;
+  border-radius:14px; border:0; text-decoration:none; background:#eceef9; color:#272952;
+}
+header .ax-entry {background:#ffe39a; color:#201d36; margin-left:auto}
+dialog.ax-profile {
+  box-sizing:border-box; width:min(418px,92vw); margin:auto; padding:30px;
+  border:0; border-radius:26px; background:#fff; color:#171832;
+  font:600 16px/1.5 Manrope,sans-serif; text-align:left; color-scheme:light;
+}
+dialog.ax-profile::backdrop {background:#08091ac2}
+dialog.ax-profile small {font-weight:800; letter-spacing:.12em; color:#5955b6}
+dialog.ax-profile h2 {margin:12px 0 20px; font:800 26px/1.25 Manrope,sans-serif; color:inherit}
+dialog.ax-profile p {font:500 14px/1.55 Manrope,sans-serif; color:#565976; margin:14px 0}
+dialog.ax-profile input {box-sizing:border-box; width:100%; margin-top:8px; padding:14px; font:inherit; border:1px solid #999db8; border-radius:14px; background:white; color:#151731}
+dialog.ax-profile .ax-close {position:absolute; top:14px; right:14px; padding:4px 12px; font-size:22px}
+dialog.ax-profile a,dialog.ax-profile .ax-main {display:block; text-align:center; box-sizing:border-box; width:100%; margin:10px 0}
+dialog.ax-profile .ax-main {background:#4039ab; color:white; padding:14px}
+dialog.ax-profile .ax-out {float:right}
+dialog.ax-profile [role=status]:empty {margin:0}
+.ax-counts {font-weight:800; margin-bottom:18px}
+@media(max-width:600px){header .ax-entry {padding:8px 12px; font-size:13px}}

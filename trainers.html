@@ -6,6 +6,7 @@
 window.GEOMETRY_API = "";
 </script><link rel="stylesheet" href="site-nav.css?v=study1">
 <link rel="icon" href="assets/mark.svg">
+<script src="account.js"></script>
 <script defer src="site-nav.js"></script>
 </head><body><header><div class="bar"><a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
       <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice" aria-current="page">Тренажёры</a><a href="lessons.html">Уроки</a></nav>
@@ -84,7 +85,7 @@ const app=document.querySelector("#app"), teacherLink=document.querySelector("#t
 const profileKey="axioma.geometry.v1";
 let p=null, view="home", mode="all", statusMsg="", sending=new Set();
 let storageOK=true;
-try { p=JSON.parse(localStorage.getItem(profileKey)); } catch { storageOK=false; }
+try { p=JSON.parse((globalThis.axiomStore || localStorage).getItem(profileKey)); } catch { storageOK=false; }
 if(!p) {
   const id=freshId();
   p={id,name:"Участник "+id.slice(0,6),secret:freshId(),rev:0,stats:{},session:null,ack:0};
@@ -96,7 +97,7 @@ const matches=(q,m)=>m==="all" || (m==="errors" ? p.stats[q.id]?.[3]===false : q
 function shuffle(list){for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;}
 function modes(selected){return opt("all","Все темы вперемешку",selected)+TOPICS.map((t,i)=>opt(i,t,selected)).join("")+(p && Object.values(p.stats).some(s=>!s[3])?opt("errors","Работа над ошибками",selected):"");}
 function save(){
-  try {localStorage.setItem(profileKey,JSON.stringify(p));storageOK=true;}
+  try {(globalThis.axiomStore || localStorage).setItem(profileKey,JSON.stringify(p));storageOK=true;}
   catch {storageOK=false;}
 }
 function freshId(){if(globalThis.crypto?.randomUUID)return crypto.randomUUID();const bytes=crypto.getRandomValues(new Uint8Array(16));return [...bytes].map(b=>b.toString(16).padStart(2,"0")).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,"$1-$2-$3-$4-$5");}
@@ -173,7 +174,7 @@ function trophyShelf(a) {
 }
 
 function scoreHtml(){return '<div class="score">'+mastery(p)+' <small>/ '+BANK.length+'</small></div>';}
-function syncText(){return !storageOK?"Сохранение недоступно.":!api?"Результат сохраняется в этом браузере.":p.ack===p.rev?"Результат передан учителю.":statusMsg || "Ожидает отправки учителю.";}
+function syncText(){if(window.axiomStore)return "Сохранение в личном кабинете";return !storageOK?"Сохранение недоступно.":!api?"Результат сохраняется в этом браузере.":p.ack===p.rev?"Результат передан учителю.":statusMsg || "Ожидает отправки учителю.";}
 function exportButton(){return '<button class="secondary" id="export">Скачать результат</button>';}
 function exportBind(){document.querySelector("#export").onclick=()=>download("ОГЭ19_"+p.name.replace(/[^\p{L}\p{N}-]/gu,"_")+".json",publicReport(p));}
 function dashboard(){
@@ -252,7 +253,7 @@ async function sync(person){
 }
 window.addEventListener("online",()=>sync(p));
 window.addEventListener("storage",e=>{
- if(e.key!==profileKey || !e.newValue)return;
+ if(window.axiomStore || e.key!==profileKey || !e.newValue)return;
  try {
    p=JSON.parse(e.newValue);
    if(view==="game" && p.session)game();

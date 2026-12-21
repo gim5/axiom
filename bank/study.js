@@ -1,7 +1,7 @@
 const key = 'axiom.study.v1';
 export function read() {
   try {
-    const data = JSON.parse(localStorage.getItem(key));
+    const data = JSON.parse((globalThis.axiomStore || localStorage).getItem(key));
     if (data?.items && typeof data.items === 'object') {
       // The former true/false cards used the same routes as the new triples.
       if (!data.triples19) {
@@ -20,14 +20,14 @@ export function read() {
   return { items: {}, triples19: true };
 }
 export function save(data) {
-  try { localStorage.setItem(key, JSON.stringify(data)); }
+  try { (globalThis.axiomStore || localStorage).setItem(key, JSON.stringify(data)); }
   catch {
     const notice = document.querySelector('#storage-warning');
     if (notice) notice.hidden = false;
   }
 }
 export function reset() {
-  try { localStorage.removeItem(key); } catch { return false; }
+  try { (globalThis.axiomStore || localStorage).removeItem(key); } catch { return false; }
   return true;
 }
 export function valid(path) {
