@@ -20,7 +20,7 @@ const sections = [
 
 function readProgress() {
   try {
-    const seen = JSON.parse(localStorage.getItem(progressKey));
+    const seen = JSON.parse((globalThis.axiomStore || localStorage).getItem(progressKey));
     return new Set(Array.isArray(seen) ? seen : []);
   } catch {
     return new Set();
@@ -30,7 +30,7 @@ function readProgress() {
 function finish(id) {
   saved.add(id);
   try {
-    localStorage.setItem(progressKey, JSON.stringify([...saved]));
+    (globalThis.axiomStore || localStorage).setItem(progressKey, JSON.stringify([...saved]));
     return true;
   } catch {
     return false;

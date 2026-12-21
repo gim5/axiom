@@ -8,9 +8,9 @@ function openCredit(){
   const labels=['А','Б','В','Г'];
   const nav='<nav class="crumb"><a href="#credit">← К выбору варианта</a></nav>';
   let state={round:null,notes:{}};
-  try {state=JSON.parse(localStorage.getItem(storageKey)) || state;} catch {}
+  try {state=JSON.parse((globalThis.axiomStore || localStorage).getItem(storageKey)) || state;} catch {}
   function save(){
-    try {localStorage.setItem(storageKey,JSON.stringify(state));}
+    try {(globalThis.axiomStore || localStorage).setItem(storageKey,JSON.stringify(state));}
     catch {document.querySelector('#storage-note').hidden=false;}
   }
   function show(html){
