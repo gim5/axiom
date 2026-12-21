@@ -10,8 +10,7 @@ function length(n){
   return d*d===n?String(d):(d===1?'':d)+root(n/(d*d))
 }
 const xColor='#175ab5',yColor='#ad4b04',green='#00785b'
-const start=[[-2,1],[2,4]], initial=[[-6,9],[3,4],[0,-6]]
-let free=false
+const start=[[-2,1],[2,4]], initial=[[-4,3],[2,5],[4,-2],[-3,-4]]
 let warm=structuredClone(initial), points=structuredClone(start), selected=-1, mode=2, step=0
 function plane(id,P,{focus=-1,legs=false,values=false,symbol=false,limit=6}={}){
   const host=$(id), w=520,h=440, unit=190/limit
@@ -24,8 +23,8 @@ function plane(id,P,{focus=-1,legs=false,values=false,symbol=false,limit=6}={}){
     const [x,y]=xy([i,i])
     s+=line([x,12],[x,h-12])+line([12,y],[w-12,y])
     if(!symbol && i%(limit>10?3:1)===0){
-      s+=label(x-(i?0:12),239,num(i))
-      if(i && !(legs && y===xy(P[1])[1]))s+=label(242,y+5,num(i))
+      if(focus<0||P[focus][0]!==i)s+=label(x-(i?0:12),239,num(i))
+      if(i && (focus<0||P[focus][1]!==i) && !(legs && y===xy(P[1])[1]))s+=label(242,y+5,num(i))
     }
   }
   s+=line([10,220],[509,220],'#626c88',2)+line([260,430],[260,9],'#626c88',2)
@@ -33,13 +32,14 @@ function plane(id,P,{focus=-1,legs=false,values=false,symbol=false,limit=6}={}){
   s+=label(502,205,'x','label')+label(280,21,'y','label')
   const [A,B]=P.map(xy),[a,b]=A,[c,d]=B
   if(symbol){
-    s+=label(a-17,243,'x₁','label')+label(c,243,'x₂','label')+label(240,b+6,'y₁','label')+label(240,d-9,'y₂','label')
+    s+=label(a-17,243,'x<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">&#8203;</tspan>','label')+label(c,243,'x<tspan dy="5" font-size="13">2</tspan><tspan dy="-5">&#8203;</tspan>','label')+label(240,b+6,'y<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">&#8203;</tspan>','label')+label(240,d-9,'y<tspan dy="5" font-size="13">2</tspan><tspan dy="-5">&#8203;</tspan>','label')
     for(const [x,y] of [A,B])s+=line([x,220],[x,y],'#8c93ae',1.5,'5 4')+line([260,y],[x,y],'#8c93ae',1.5,'5 4')
   }
   if(focus>=0){
     const [x,y]=xy(P[focus])
     s+=line([x,220],[x,y],yColor,2,'6 4')+line([260,y],[x,y],xColor,2,'6 4')
-    s+=label(x,240,num(P[focus][0]),'label','--tone:'+xColor)+label(241,y+5,num(P[focus][1]),'label','--tone:'+yColor)
+    if(P[focus][0])s+=label(x,240,num(P[focus][0]),'label','--tone:'+xColor)
+    if(P[focus][1])s+=label(241,y+5,num(P[focus][1]),'label','--tone:'+yColor)
   }
   if(legs&&a!==c&&b!==d){
     const C=[a,d],u=Math.sign(c-a),v=Math.sign(b-d)
@@ -47,32 +47,32 @@ function plane(id,P,{focus=-1,legs=false,values=false,symbol=false,limit=6}={}){
     s+=`<path d="M${a+12*u} ${d}v${12*v}h${-12*u}" stroke="#535c75" fill="none" stroke-width="2"/>`
     s+=label(a-15*u,d-17*v+5,'C','label')
     if(values){
-      s+=label((a+c)/2+(Math.abs((a+c)/2-260)<15?(symbol?63:24):0),d-22*v+6,symbol?'|x₂ − x₁|':Math.abs(P[0][0]-P[1][0]),'label','--tone:'+xColor)
-      s+=label(a-(symbol?57:22)*u,(b+d)/2+6,symbol?'|y₂ − y₁|':Math.abs(P[0][1]-P[1][1]),'label','--tone:'+yColor)
+      s+=label((a+c)/2+(Math.abs((a+c)/2-260)<15?(symbol?63:24):0),d-22*v+6,symbol?'|x<tspan dy="5" font-size="13">2</tspan><tspan dy="-5">&#8203;</tspan> − x<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">&#8203;</tspan>|':Math.abs(P[0][0]-P[1][0]),'label','--tone:'+xColor)
+      s+=label(a-(symbol?57:22)*u,(b+d)/2+6,symbol?'|y<tspan dy="5" font-size="13">2</tspan><tspan dy="-5">&#8203;</tspan> − y<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">&#8203;</tspan>|':Math.abs(P[0][1]-P[1][1]),'label','--tone:'+yColor)
     }
     s+='</g>'
   }
   if(P.length===2)s+=line(A,B,green,5)
   P.forEach((p,i)=>{
-    const [x,y]=xy(p),name=(id==='warm'?'MAB':'AB')[i],interactive=id==='warm'||id==='lab'
+    const [x,y]=xy(p),name=(id==='warm'?'ABCD':'AB')[i],interactive=id==='warm'||id==='lab'
     const dx=P.length===2?(i?1:-1)*(c<a?-1:1)*17:(x<260?-17:17)
-    s+=label(x+dx,y+(symbol&&i?29:y<45?26:-13),symbol?['A (x₁; y₁)','B (x₂; y₂)'][i]:name,'label')
+    s+=label(x+dx,y+(symbol&&i?29:y<45?26:-13),symbol?['A (x<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">&#8203;</tspan>; y<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">&#8203;</tspan>)','B (x<tspan dy="5" font-size="13">2</tspan><tspan dy="-5">&#8203;</tspan>; y<tspan dy="5" font-size="13">2</tspan><tspan dy="-5">&#8203;</tspan>)'][i]:name,'label')
     s+=`<g ${interactive?'class="handle" tabindex="0" role="button" aria-label="'+name+' '+pt(p)+'" data-i="'+i+'"':''}><circle cx="${x}" cy="${y}" r="8" fill="${i===focus?'#ad4b04':'#5641c7'}" stroke="white" stroke-width="2"/><circle cx="${x}" cy="${y}" r="20" fill="transparent"/></g>`
   })
   host.innerHTML=`<svg class="board" viewBox="0 0 520 440" aria-label="Координатная плоскость">${s}</svg>`
 }
 function drawWarm(){
-  plane('warm',warm,{focus:selected,limit:10})
-  $('readout').textContent=selected<0?'':'MAB'[selected]+pt(warm[selected])
+  plane('warm',warm,{focus:selected})
+  $('readout').textContent=selected<0?'':'ABCD'[selected]+pt(warm[selected])
 }
 function bind(id){
   const el=$(id)
   let drag=null
   function move(i,x,y){
     const p=id==='warm'?warm:points
-    const clamp=v=>Math.max(id==="warm"?-9:-6,Math.min(id==="warm"?9:6,v))
+    const clamp=v=>Math.max(-6,Math.min(6,v))
     p[i]=[clamp(x),clamp(y)]
-    if(id==='warm'){if(!free)warm=structuredClone(initial);selected=i;drawWarm();return}
+    if(id==='warm'){selected=i;drawWarm();return}
     if(mode<2)p[1-i][1-mode]=p[i][1-mode]
     drawLab()
   }
@@ -84,9 +84,9 @@ function bind(id){
     if(id==='warm'){selected=drag;drawWarm()}
   }
   el.onpointermove=e=>{
-    if((id==='warm'&&!free)||drag===null||!el.hasPointerCapture(e.pointerId))return
+    if(drag===null||!el.hasPointerCapture(e.pointerId))return
     const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.firstChild.getScreenCTM().inverse())
-    const scale=(id==="warm"?10:6)/190
+    const scale=6/190
     move(drag,Math.round((pos.x-260)*scale),Math.round((220-pos.y)*scale))
   }
   el.onlostpointercapture=()=>drag=null
@@ -99,14 +99,13 @@ function bind(id){
     el.querySelectorAll('.handle')[i].focus()
   }
 }
-function toggleFree(active){
-  free=active
-  $('shuffle').setAttribute('aria-pressed',active)
-  $('shuffle').textContent=active?'К заданию':'Свободный режим'
-  warm=structuredClone(initial);selected=-1;drawWarm()
+function resetWarm(P){
+  warm=structuredClone(P)
+  selected=-1
+  drawWarm()
 }
-$('shuffle').onclick=()=>toggleFree(!free)
-document.querySelector('[data-reset=warm]').onclick=()=>toggleFree(false)
+$('shuffle').onclick=()=>resetWarm(initial.map(p=>p.map(v=>Math.sign(v)*(1+Math.floor(Math.random()*5)))))
+document.querySelector('[data-reset=warm]').onclick=()=>resetWarm(initial)
 $('triangles').innerHTML=[[3,4],[6,8],[2,3]].map(([a,b],i)=>`<div><svg viewBox="0 0 180 130" aria-label="Катеты ${a} и ${b}"><path d="M35 100V${100-112*a/b}L147 100Z" fill="#e8e4ff" stroke="#5742c4" stroke-width="3"/><path d="M35 88h12v12" fill="none" stroke="#5742c4"/><g font-size="21" fill="#272443"><text x="12" y="68">${a}</text><text x="85" y="123">${b}</text><text x="99" y="47">?</text></g></svg><button>${i+1}) Ответ</button><output hidden>c = ${length(a*a+b*b)}</output></div>`).join('')
 $('triangles').querySelectorAll('button').forEach(b=>b.onclick=()=>b.nextElementSibling.hidden=!b.nextElementSibling.hidden)
 const cases=[...$('cases').querySelectorAll('button:not([data-reset])')]
@@ -122,9 +121,9 @@ function drawLab(){
   $('coords').textContent='A'+pt(points[0])+', B'+pt(points[1])
   const straight=!x||!y
   const rows=straight?[
-    x||y?(x?'y₁ = y₂':'x₁ = x₂'):'Точки совпали.',
+    x||y?'AB = ?':'AB = 0',
     x?'AB = |'+num(c)+' − '+term(a)+'| = '+x:'AB = |'+num(d)+' − '+term(b)+'| = '+y,
-    x?'AB = |x₂ − x₁|':y?'AB = |y₂ − y₁|':'AB = 0'
+    x?'AB = |x<sub>2</sub> − x<sub>1</sub>|':y?'AB = |y<sub>2</sub> − y<sub>1</sub>|':'AB = 0'
   ]:[
     'AB = ?',
     'C '+pt([a,d]),
@@ -132,11 +131,15 @@ function drawLab(){
     `AB² = BC² + AC²<br>AB² = <span class="x">${x}²</span> + <span class="y">${y}²</span>`,
     '<b class="z">AB = '+length(x*x+y*y)+'</b>'
   ]
+  if(!x&&!y)rows.length=1
   const visible=Math.min(step,rows.length-1)
-  $('steps').innerHTML=rows.slice(0,visible+1).map((r,i)=>'<div class="'+(i?'math':'hint')+'">'+r+'</div>').join('')
+  $('steps').innerHTML=rows.slice(visible?1:0,visible+1).map(r=>'<div class="math">'+r+'</div>').join('')
   $('prev').disabled=!step
   $('next').textContent=(straight?['Найти длину','Обобщить']:['Достроить треугольник','Найти катеты','Теорема Пифагора','Найти длину'])[visible]||'Сначала'
-  $('next').onclick=()=>{step=visible===rows.length-1?0:visible+1;drawLab()}
+  if(visible===rows.length-1){
+    $('next').textContent=['По вертикали →','Произвольно →','Сначала'][mode]
+    $('next').onclick=()=>setMode(Math.min(2,mode+1))
+  }else $('next').onclick=()=>{step=visible+1;drawLab()}
 }
 cases.forEach((btn,i)=>btn.onclick=()=>setMode(i))
 $('prev').onclick=()=>{step--;drawLab()}
@@ -145,12 +148,12 @@ drawWarm();bind('warm');bind('lab');setMode(0)
 let stage=0
 function proof(){
   plane('symbol',[[-4,4],[4,-2]],{legs:stage>0,values:stage>0,symbol:true})
-  const sum='<span class="x">(x₂ − x₁)²</span> + <span class="y">(y₂ − y₁)²</span>'
+  const sum='<span class="x">(x<sub>2</sub> − x<sub>1</sub>)²</span> + <span class="y">(y<sub>2</sub> − y<sub>1</sub>)²</span>'
   const rows=[
-    'Через точки A и B проведём прямые, перпендикулярные координатным осям. Получим прямоугольный треугольник ACB, в котором<div class="math"><span class="x">BC = |x₂ − x₁|</span>, <span class="y">AC = |y₂ − y₁|</span>.</div>',
-    'Отсюда<div class="math">AB² = BC² + AC²</div>',
-    '<div class="math">= |x₂ − x₁|² + |y₂ − y₁|²<br>= '+sum+'.</div>',
-    'Тогда формулу расстояния между точками A (x₁; y₁) и B (x₂; y₂) можно записать так:<div class="math final">AB = '+root(sum)+'</div>'
+    '<div class="math"><span class="x">BC = |x<sub>2</sub> − x<sub>1</sub>|</span>, <span class="y">AC = |y<sub>2</sub> − y<sub>1</sub>|</span>.</div>',
+    '<div class="math">AB² = BC² + AC²</div>',
+    '<div class="math">= |x<sub>2</sub> − x<sub>1</sub>|² + |y<sub>2</sub> − y<sub>1</sub>|²<br>= '+sum+'.</div>',
+    '<h4>В тетрадь</h4>Тогда формулу расстояния между точками A (x<sub>1</sub>; y<sub>1</sub>) и B (x<sub>2</sub>; y<sub>2</sub>) можно записать так:<div class="math final">AB = '+root(sum)+'</div>'
   ]
   $('proof').innerHTML=rows.slice(0,stage).join('')
   $('derive').textContent=['Показать катеты','Теорема Пифагора','Подставить','Записать формулу'][stage]||'Готово'

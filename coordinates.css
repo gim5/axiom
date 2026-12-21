@@ -1,9 +1,9 @@
 *{box-sizing:border-box}
 main{width:min(94%,1100px);margin:24px auto 70px;font-size:clamp(17px,1.5vw,21px)}
 main a,summary{color:var(--blue);font-weight:800;text-decoration:none}
-.back,.chapters,.hint{font-size:16px}
+.back,.chapters{font-size:16px}
 .chapters,.chapters span,.row,#triangles{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.chapters span,.hint{color:var(--muted)}
+.chapters span{color:var(--muted)}
 .chapters a,.primary,button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
 .chapters a{border-radius:12px;padding:10px 18px}
 :fullscreen .chapters{display:none}
@@ -54,3 +54,8 @@ li:before{content:counter(q) ")";position:absolute;left:0;color:var(--blue);font
 @media(max-width:540px){button{padding:9px;font-size:14px}.row{gap:8px}#slots{font-size:17px}#slots button{min-width:44px;font-size:16px;padding:1px}#slots .root{display:flex;width:fit-content}#slots .root>span{display:flex;align-items:center}#triangles>div{min-width:120px}.chapters{font-size:14px}}
 @media(max-width:365px){section{padding:10px}#slots{font-size:14px}#slots button{min-width:43px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}.board .draw{animation:appear .24s ease-out}@keyframes appear{from{opacity:.25}}}
+main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
+#steps .math:only-child{margin-bottom:8px}
+#proof .math{margin-top:5px}
+.home h4{margin-bottom:.25em}
+.home p{margin:.35em 0}
