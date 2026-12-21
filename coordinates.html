@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070818">
+  <title>Декартовы координаты – Аксиома</title>
+  <script type="module" src="coordinates.js"></script>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="site-nav.css?v=axioma">
+  <link rel="stylesheet" href="coordinates.css">
+<script defer src="site-nav.js"></script>
+  <link rel="stylesheet" href="lesson-screen.css?v=2">
+  <script defer src="lesson-screen.js?v=2"></script>
+</head>
+<body class="algebra" id="top">
+  <header>
+    <div class="bar">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
+      <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice">Тренажёры</a><a href="lessons.html" aria-current="page">Уроки</a></nav>
+      <a class="random" href="bank.html#/random"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>Случайная задача</a>
+    </div>
+  </header>
+  <main>
+<a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
+<div class="lesson-heading"><h1>Декартовы координаты</h1></div>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 2–12 закрыты</span></nav>
+<h2 id="lesson-1">Расстояние между двумя точками</h2>
+<section><h3>Разминка</h3>
+<div class="pair"><div id="warm"></div><div>
+<ol><li>Назовите координаты точек.</li><li>В какой четверти находится каждая точка?</li><li>Найдите расстояния от A до осей координат.</li></ol>
+<div class="row"><button id="shuffle">Новые точки</button><button data-reset="warm" aria-label="Вернуть исходные точки">↺</button></div>
+<p class="hint">Нажмите на точку, чтобы увидеть её координаты. Точки можно перемещать.</p>
+<output id="readout"></output></div></div>
+<h4>Найдите гипотенузу</h4><div id="triangles"></div></section>
+<section><h3>Как найти длину AB без линейки?</h3>
+<div class="row" id="cases"><button>По горизонтали</button><button>По вертикали</button><button>Произвольно</button><button data-reset="lab" aria-label="Сбросить чертёж">↺</button></div>
+<div class="pair"><div id="lab"></div><div>
+<div id="coords" class="math"></div><div id="steps" aria-live="polite"></div>
+<div class="row"><button id="next" class="primary"></button><button id="prev" aria-label="На шаг назад">←</button></div>
+</div></div></section>
+<section><h3>Вывод формулы</h3>
+<div class="pair"><div id="symbol"></div><div><div class="math">A(x₁; y₁), B(x₂; y₂), C(x₂; y₁)</div>
+<div id="proof" aria-live="polite"></div><div class="row"><button id="derive">Показать катеты</button><button id="restart" aria-label="Начать вывод заново">↺</button></div></div></div>
+<details><summary>Обсудим</summary><ol><li>Почему исчезли знаки модуля?</li><li>Почему перед корнем нет знака ±?</li><li>Что изменится, если поменять A и B местами?</li></ol></details></section>
+<section><h3>Подставьте координаты</h3>
+<p>Перетащите числа в формулу или нажмите на число и ячейку.</p>
+<div id="given" class="math"></div><div id="slots" class="math"></div><div id="tiles" class="row"></div>
+<div class="row"><button class="primary" id="check">Проверить</button><button id="more">Новый пример</button><button id="clear" aria-label="Очистить формулу">↺</button></div><output id="feedback"></output></section>
+<section><h3>№ 291</h3>Найдите расстояние между точками A и B.<div id="book"></div></section>
+<section><h3>Найди ошибку</h3><div class="math">A(−2; 3), B(4; 5)</div><div id="quiz"></div></section>
+<section class="home"><h3>Домашнее задание</h3><b>§ 8, № 292</b><p>Выучите формулу расстояния между двумя точками. Найдите расстояние между C и D.</p><div class="math">1) C(−2; −4), D(4; −12)<br>2) C(6; 3), D(7; −1)</div></section>
+<section><details><summary>Доп</summary><h4>Найдите расстояние между A и B</h4><div id="extra"></div><h4>№ 293</h4>Вершинами треугольника являются точки A(−1; 3), B(5; 9), C(6; 2). Докажите, что треугольник ABC – равнобедренный.
+<details><summary>Подсказка</summary>Можно ли сравнить длины сторон, не извлекая квадратные корни?</details></details></section>
+<a href="#top">Наверх ↑</a></main></body></html>

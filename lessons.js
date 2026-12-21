@@ -5,6 +5,8 @@ const subjects = [
       detail: 'Два урока о дугах, секторах и выводе формул' },
     { title: 'Разбор нулевого варианта контрольной работы № 2', url: 'geometry-review.html', art: 'square', icon: 'polygon.svg',
       detail: 'Правильные многоугольники, круг и дуги' },
+    { title: 'Декартовы координаты', url: 'coordinates.html', art: 'wave', icon: 'coordinates.svg',
+      detail: 'Урок 1 – Расстояние между двумя точками' },
     { title: 'Сложная планиметрия', url: 'book25.html', art: 'crystal',
       detail: '16 занятий и справочник для 8–9 классов' }
   ] },
