@@ -75,13 +75,10 @@
     dialog.setAttribute('aria-labelledby','ax-heading');
     dialog.innerHTML = '<button class="ax-close" aria-label="Закрыть">×</button><small>АКСИОМА / 9Б</small>' +
       (session ? `<h2 id="ax-heading">Личный кабинет</h2>
-      <p>Банк заданий ОГЭ</p><div class="ax-counts"></div>
-      <a class="ax-main" href="bank.html#/oge">Открыть банк</a>
-      <a href="bank.html#/review">Работа над ошибками</a>
-      <a href="bank.html#/stars">Избранное</a>
+      <div class="ax-content"></div>
       <p role="status"></p><button class="ax-retry">Сохранить</button><button class="ax-out">Выйти</button>` :
       `<h2 id="ax-heading">Вход в Аксиому</h2>
-      <form><label>Логин ученика<input type="password" maxlength="64" required autocomplete="off" spellcheck="false" placeholder="Логин из Сборки"></label>
+      <form><label>Логин ученика<input type="text" autocapitalize="characters" autocorrect="off" maxlength="64" required autocomplete="off" spellcheck="false" placeholder="Логин из Сборки"></label>
       <p>Гостевые результаты останутся в браузере. На школьном компьютере выйди из кабинета после занятия.</p>
       <button class="ax-main">Войти</button><p role="status"></p></form>`);
     document.body.append(dialog);
@@ -89,20 +86,23 @@
     status = find('[role=status]');
     find('.ax-close').onclick = () => dialog.close();
     dialog.onclose = () => { if (!session) { find('form').reset(); status.textContent=''; } };
-    entry.onclick = () => {
-      if (session) {
-        const bank = JSON.parse(session.state['axiom.study.v1'] || '{}');
-        const items = Object.values(bank.items || {});
-        find('.ax-counts').textContent = 'Решено ' + items.filter(i=>i.correct).length +
-          '   /   С ошибками ' + items.filter(i=>i.correct===false).length;
-        if (/^(?:1-5\/[a-z]+|[6-9]|1\d|2[0-5])\/[1-9]\d{0,4}$/.test(bank.last)) {
-          find('.ax-main').href='bank.html#/oge/'+bank.last;
-          find('.ax-main').textContent='Продолжить решение';
-        }
-      }
+    entry.onclick = async () => {
       dialog.showModal();
-      find('input')?.focus();
+      if (!session) return find('input').focus();
+      dialog.classList.add('ax-dashboard');
+      const content = find('.ax-content');
+      content.textContent = 'Загрузка…';
+      try {
+        const {dashboard} = await import('./dashboard.js');
+        dashboard(content, session.state);
+      } catch {
+        content.textContent = 'Не удалось открыть результаты. Обнови страницу.';
+      }
+      dialog.scrollTop = 0;
     };
+    dialog.addEventListener('click', event => {
+      if (event.target.closest('a')) dialog.close();
+    });
     if (session) {
       flush();
       find('.ax-retry').onclick = flush;

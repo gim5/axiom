@@ -303,6 +303,7 @@ function record(correct) {
   const item = data.items[current];
   item.attempts = (item.attempts || 0) + 1;
   item.correct = correct;
+  item.checkedAt = Date.now();
   if (session) {
     if (session.mock) session.results[current] ??= correct;
     else session.results[current] = correct;

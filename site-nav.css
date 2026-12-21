@@ -187,3 +187,45 @@ dialog.ax-profile .ax-out {float:right}
 dialog.ax-profile [role=status]:empty {margin:0}
 .ax-counts {font-weight:800; margin-bottom:18px}
 
+
+dialog.ax-dashboard {
+  width:min(760px,95vw); max-height:92dvh; padding:clamp(16px,4vw,30px);
+  overscroll-behavior:contain; overflow-wrap:anywhere;
+}
+.ax-dashboard h3 {font:800 18px/1.35 Manrope,sans-serif; margin:22px 0 10px; color:inherit}
+.ax-dashboard .ax-resume {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:18px; border-radius:18px; background:linear-gradient(115deg,#252154,#5341b6); color:white;
+}
+.ax-dashboard .ax-resume small {color:#ded9ff; letter-spacing:normal}
+.ax-dashboard strong,.ax-dashboard b,.ax-dashboard small {display:block}
+.ax-dashboard .ax-resume a.ax-main {margin:0; width:auto; flex:none; background:#fff; color:#373098}
+.ax-grid {display:grid; gap:8px; grid-template-columns:repeat(3,minmax(0,1fr))}
+.ax-dashboard .ax-content a {margin:0; text-align:left; font-size:14px}
+.ax-dashboard .ax-content a:hover {box-shadow:inset 0 0 0 2px #7469db}
+.ax-numbers {grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:10px}
+.ax-dashboard .ax-numbers a,.ax-awards div {text-align:center; padding:10px 4px; background:#f3f4fc}
+.ax-numbers b {font-size:24px; color:#4639aa}
+.ax-numbers a:first-child b,.ax-dashboard .ax-right strong {color:#087356}
+.ax-numbers a:nth-child(2) b,.ax-dashboard .ax-wrong strong {color:#ad352e}
+.ax-courses {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ax-courses strong {color:#5149ab; font-size:13px; margin-top:4px}
+.ax-awards div {border-radius:14px; color:#525470; font-size:13px}
+.ax-awards .earned {background:#fff0c8; color:#7a4806}
+.ax-dashboard .ax-filters button {padding:8px 2px; font-size:14px}
+.ax-dashboard button[aria-pressed=true] {background:#4039ab; color:white}
+.ax-dashboard .ax-history {margin:12px 0; font-size:14px}
+.ax-dashboard .ax-history a {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:white; padding:10px 6px; border-bottom:1px solid #e4e6f4; border-radius:6px;
+}
+.ax-history strong {flex:none}
+.ax-dashboard .ax-history small {letter-spacing:normal; color:#606381; font-weight:500; margin-top:3px}
+@media(max-width:540px) {
+  .ax-dashboard .ax-resume {align-items:stretch; flex-direction:column}
+  .ax-dashboard .ax-resume a.ax-main {text-align:center}
+  .ax-numbers {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ax-dashboard .ax-courses a {padding:10px; font-size:13px}
+  .ax-dashboard .ax-awards {grid-template-columns:1fr}
+  .ax-awards div {display:flex; justify-content:space-between; padding-inline:12px}
+}
