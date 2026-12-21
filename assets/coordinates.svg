@@ -1,5 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#73ebff"/><stop offset="1" stop-color="#ad73ff"/></linearGradient></defs>
-<path d="M7 64H94l-7-6m7 6-7 6M37 94V6l-6 7m6-7 6 7" stroke="#ada6ef" stroke-width="4" fill="none"/>
-<path d="M16 82L78 25V82Z" fill="#6c55ff" fill-opacity=".4" stroke="url(#a)" stroke-width="5" stroke-linejoin="round"/>
-<g fill="#a5f8ff"><circle cx="16" cy="82" r="8"/><circle cx="78" cy="25" r="8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">
+  <defs>
+    <linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#f8ffff"/><stop offset=".18" stop-color="#42eeff"/>
+      <stop offset=".4" stop-color="#5770ff"/><stop offset=".56" stop-color="#dabfff"/>
+      <stop offset=".76" stop-color="#9751ff"/><stop offset="1" stop-color="#4431bf"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2=".4">
+      <stop stop-color="#4ee6ff"/><stop offset=".38" stop-color="#fff"/>
+      <stop offset=".68" stop-color="#749bff"/><stop offset="1" stop-color="#ffcaff"/>
+    </linearGradient>
+    <linearGradient id="axis" x1="0" x2="0" y2="1">
+      <stop stop-color="#eefaff"/><stop offset=".48" stop-color="#91afff"/>
+      <stop offset="1" stop-color="#8457ed"/>
+    </linearGradient>
+    <radialGradient id="orb" cx=".32" cy=".24" r=".8">
+      <stop stop-color="#fff"/><stop offset=".25" stop-color="#8effff"/>
+      <stop offset=".58" stop-color="#13caff"/><stop offset=".86" stop-color="#3e5bda"/>
+      <stop offset="1" stop-color="#8bfaff"/>
+    </radialGradient>
+    <g id="arrow">
+      <path d="M7 68H91L88 63 105 70 88 77 91 72H7Z" fill="url(#axis)"/>
+      <path d="M8 68.5H92L89.5 64 103 70" fill="none" stroke="#e1faff" stroke-width=".9"/>
+    </g>
+    <g id="point">
+      <circle r="8" fill="url(#orb)" stroke="#bafcff" stroke-width="1.2"/>
+      <ellipse cx="-2.5" cy="-3.5" rx="3.1" ry="1.5" transform="rotate(-25 -2.5 -3.5)" fill="white"/>
+    </g>
+  </defs>
+  <use href="#arrow" x="3"/>
+  <use href="#arrow" transform="translate(-28 3) rotate(-90 56 56)"/>
+  <g stroke-linejoin="round">
+    <path d="M19 88 82 25V88Z" fill="#613bf5" fill-opacity=".29" stroke="url(#glass)" stroke-width="8"/>
+    <path d="M19 88 82 25V88Z" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+    <path d="M30 83 77 36V49Z" fill="#b5ecff" opacity=".23"/>
+    <path d="M19 84 78 25M86 25V88Q86 92 82 92H19" fill="none" stroke="url(#edge)" stroke-width="1.3"/>
+  </g>
+  <use href="#point" x="19" y="88"/>
+  <use href="#point" x="82" y="25"/>
+  <path d="M80 9 81.5 19 91 21 81.5 22.5 80 33 78.5 22.5 69 21 78.5 19Z" fill="white"/>
+</svg>
