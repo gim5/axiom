@@ -108,3 +108,14 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
 #complete-square .group-y{color:#ad4b04}
 #square-range{width:100%;margin:16px 0}
 #lesson-6 li details{font:1rem/1.6 var(--sans);margin-bottom:20px}
+#lesson-7 .coefficients label{display:grid;grid-template-columns:5em 1fr;align-items:center}
+#lesson-7 .coefficients input{min-width:0}
+#lesson-7 .math{overflow-wrap:anywhere}
+#lesson-7 .system{display:flex;align-items:center;gap:.3em}
+#lesson-7 .system:before{content:"{";font:3em/1 Georgia;transform:scaleX(.65)}
+#lesson-7 .line-choice{display:flex;flex-wrap:wrap;gap:8px}
+#lesson-7 .line-choice button{min-width:44px}
+#lesson-7 .line-note{border-left:4px solid var(--blue);padding-left:1em}
+#lesson-7 .line-feedback{min-height:3em;margin-top:12px}
+#lesson-7 .line-feedback.correct{color:#00785b}
+#lesson-7 .line-feedback.retry{color:#993e06}

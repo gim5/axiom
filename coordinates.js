@@ -256,7 +256,7 @@ quiz()
 const workMinutes={3:11,6:11}
 let stopWork
 function openLesson(){
-  const route=location.hash.match(/^#lesson-([1-6])(-work)?$/)
+  const route=location.hash.match(/^#lesson-([1-7])(-work)?$/)
   const number=Number(route?.[1]||1)
   const work=Boolean(route?.[2] && workMinutes[number])
   const lesson=$('lesson-'+number)
@@ -622,3 +622,156 @@ $('square-start').onclick=()=>{
   drawSquareCase(false)
 }
 drawSquareCase(false)
+
+// Урок 7. Пересекаем прямую с границами видимой сетки.
+function plotLine(g,[a,b,c],bounds=[-6,5,1],color=purple){
+  const [left,top,s]=bounds
+  const x0=left*s,x1=(left+12)*s,y0=(top-10)*s,y1=top*s
+  const ends=[]
+  function add(x,y){
+    if(x>=x0&&x<=x1&&y>=y0&&y<=y1&&!ends.some(p=>p[0]===x&&p[1]===y))ends.push([x,y])
+  }
+  if(b)for(const x of [x0,x1])add(x,(c-a*x)/b)
+  if(a)for(const y of [y0,y1])add((c-b*y)/a,y)
+  if(ends.length===2)g.segment(...ends,color,4)
+}
+
+function lineEditor(id,mode){
+  const host=$(id),general=mode==='general',vertical=mode==='vertical'
+  const names=general?['a','b','c']:['k','b']
+  const initial=general?[2,1,4]:[1,0]
+  const points=vertical?[[3,2],[3,-4]]:[[-2,3],[2,-1]]
+  const presets=general?[[2,1,4],[2,1,0],[0,1,3],[1,0,3],[0,0,0],[0,0,5]]:[]
+  const equation=([a,b,c])=>num(a)+'x '+(b<0?'− ':'+ ')+Math.abs(b)+'y = '+num(c)
+  host.innerHTML='<div></div><div><div class="math" aria-live="polite"></div><div class="coefficients">'+
+    names.map((n,i)=>'<label><span>'+n+' = <span></span></span><input type="range" min="-4" max="4" value="'+initial[i]+'"></label>').join('')+
+    '</div><div class="row">'+presets.map(p=>'<button>'+equation(p)+'</button>').join('')+
+    (general?'':'<button class="primary">'+(vertical?'Показать прямую':'Через две точки')+'</button>')+
+    '<button>Сброс</button></div><div class="line-feedback" aria-live="polite"></div></div>'
+  const inputs=[...host.querySelectorAll('input')],buttons=host.querySelectorAll('button')
+  const note=host.querySelector('.line-feedback')
+  let reveal=false
+  function draw(){
+    const g=grid()
+    const values=inputs.map((input,i)=>{
+      host.querySelectorAll('label span span')[i].textContent=num(input.value)
+      return +input.value
+    })
+    const [a,b,c]=values
+    let text='',formula
+    if(general){
+      formula=equation(values)
+      if(!a&&!b){
+        text=c?'Равенство невозможно. Нет решений.':'Равенство верно для любой точки плоскости.'
+        if(!c)for(let y=-5;y<=5;y+=.1)g.segment([-6,y],[6,y],'#6048d41c',4)
+      }else plotLine(g,values)
+    }else{
+      formula='y = '+(a===0?num(b):(a===1?'':a===-1?'−':num(a))+'x'+(b?' '+(b<0?'−':'+')+' '+Math.abs(b):''))
+      if(vertical&&reveal){
+        plotLine(g,[1,0,3],undefined,green)
+        formula='x = 3'
+        g.point('C',[3,1],green)
+        g.point('D',[3,-2],green)
+        text='C (3; 1), D (3; −2). Что общего у всех четырёх точек?'
+      }else plotLine(g,[-a,1,b])
+      if(vertical||reveal)points.forEach((p,i)=>g.point(i?'B':'A',p,green))
+      if(!vertical&&reveal)text=points.every(([x,y])=>a*x+b===y)?'Верно! Обе точки лежат на прямой.':'Проведите прямую через A (−2; 3) и B (2; −1).'
+    }
+    host.firstElementChild.innerHTML=boardMarkup(g,formula)
+    host.querySelector('.math').textContent=formula
+    note.textContent=text
+  }
+  function set(values){
+    inputs.forEach((input,i)=>input.value=values[i])
+    reveal=false
+    draw()
+  }
+  inputs.forEach((input,i)=>{
+    input.min=general&&i===2?'-5':'-4'
+    input.max=general&&i===2?'5':'4'
+    input.oninput=()=>{if(vertical)reveal=false;draw()}
+  })
+  presets.forEach((p,i)=>buttons[i].onclick=()=>set(p))
+  if(!general)buttons[0].onclick=()=>{reveal=true;draw()}
+  buttons[buttons.length-1].onclick=()=>set(initial)
+  set(initial)
+}
+lineEditor('line-warm','warm')
+lineEditor('line-vertical','vertical')
+lineEditor('line-general','general')
+
+const axisCases=[
+  [[1,0,3],'x = 3','Прямая параллельна оси ординат.'],
+  [[0,1,2],'y = 2','Прямая параллельна оси абсцисс.'],
+  [[1,0,0],'x = 0','Ось ординат.'],
+  [[0,1,0],'y = 0','Ось абсцисс.']
+]
+lab('line-cases','Прямые и координатные оси',{},['Другой пример','Другой пример','Другой пример'],(g,_,k)=>{
+  const [coeff,eq,description]=axisCases[k]
+  plotLine(g,coeff,undefined,coeff[0]?yColor:xColor)
+  return [eq,description]
+})
+
+function lineQuiz(){
+  const tasks=[
+    ['2x − 3y = 5',[2,-3,5],'Оба коэффициента отличны от нуля.'],
+    ['2x − 3y = 0',[2,-3,0],'Прямая проходит через начало координат.'],
+    ['2x² − 3y = 5',null,'График – парабола. В уравнении есть x².'],
+    ['2x = 5',[2,0,5],'Вертикальная прямая x = 2,5.'],
+    ['−3y = 5',[0,-3,5],'Горизонтальная прямая, параллельная оси абсцисс.'],
+    ['2x + 0y = 0',[2,0,0],'Получаем x = 0. Это ось ординат.'],
+    ['0x + 0y = 0',null,'Подходит любая точка плоскости.'],
+    ['0x + 0y = 5',null,'Равенство 0 = 5 невозможно. Решений нет.']
+  ]
+  const host=$('line-quiz')
+  host.innerHTML='<div></div><div><div class="line-choice">'+tasks.map((_,i)=>'<button>'+(i+1)+'</button>').join('')+
+    '</div><div class="math"></div><div class="row"><button>Да</button><button>Нет</button><button>Сброс</button></div><div class="line-feedback" aria-live="polite"></div></div>'
+  const choices=host.querySelectorAll('.line-choice button')
+  const [yes,no,reset]=host.querySelectorAll('.row button')
+  const note=host.querySelector('.line-feedback')
+  function show(i,answer){
+    const [eq,coeff,why]=tasks[i],g=grid()
+    choices.forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i))
+    host.querySelector('.math').textContent=(i+1)+') '+eq+(i===7?'?':';')
+    note.className='line-feedback'
+    note.textContent=''
+    if(answer!==undefined){
+      const correct=answer===Boolean(coeff)
+      note.classList.add(correct?'correct':'retry')
+      note.textContent=(correct?'Верно. ':'Ошибка. ')+why
+      if(coeff)plotLine(g,coeff)
+      if(i===2){
+        const f=x=>(2*x*x-5)/3
+        for(let j=-100;j<100;j++)g.segment([j/32,f(j/32)],[(j+1)/32,f((j+1)/32)],purple,3)
+      }
+      if(i===6)for(let y=-5;y<=5;y+=.1)g.segment([-6,y],[6,y],'#6048d41c',4)
+    }
+    host.firstElementChild.innerHTML=boardMarkup(g,answer===undefined?'Координатная плоскость':why)
+    yes.onclick=()=>show(i,true)
+    no.onclick=()=>show(i,false)
+  }
+  choices.forEach((btn,i)=>btn.onclick=()=>show(i))
+  reset.onclick=()=>show(0)
+  show(0)
+}
+lineQuiz()
+
+function lineExercise(id,bounds,points,coeff,answer,example=false){
+  const labels=example?['Провести прямую','Составить систему','Найти k и b','Ответ']:['Провести прямую','Ответ']
+  lab('line-'+id,'Прямая по условию № '+id,{bounds},labels,(g,_,k)=>{
+    if(k)plotLine(g,coeff,bounds,green)
+    for(const [name,x,y] of points)g.point(name,[x,y],purple,16, y>0||y===-1?22:-13)
+    return example?[
+      k>=1&&'y = kx + b',
+      k>=2&&'<div class="system"><div>−3 = k + b,<br>−9 = −2k + b.</div></div>',
+      k>=3&&'k = 2, b = −5',
+      k===4&&answer
+    ]:[k===2&&answer]
+  })
+}
+lineExercise('359',[-3,5,1],[['A',6,-3]],[1,0,6],'x = 6<br>(6; 0)')
+lineExercise('360',[-6,4,2],[['B',5,-8]],[0,1,-8],'y = −8<br>(0; −8)')
+lineExercise('362-1',[-6,4,2],[['A',1,-3],['B',-2,-9]],[2,-1,5],'y = 2x − 5',true)
+lineExercise('362-2',[-6,4,2],[['C',3,5],['D',3,-10]],[1,0,3],'x = 3')
+lineExercise('362-3',[-6,5,2],[['E',-4,-1],['F',9,-1]],[0,1,-1],'y = −1')
+lineExercise('362-4',[-6,7,2],[['M',3,-3],['K',-6,12]],[5,3,6],'y = −<span class="frac"><span>5</span><span>3</span></span>x + 2')
