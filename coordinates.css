@@ -138,3 +138,21 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
 .coord-pair .board .tick{font-size:14px}
 .coord-pair .math .frac{max-width:100%}
 .coord-pair .board .handle circle:last-of-type{r:21px}
+#lesson-11 .review-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.review-choice strong{flex:1 1 270px}
+#exam-clock{display:block;font:800 clamp(64px,18vw,220px)/1.2 var(--sans);font-variant-numeric:tabular-nums;text-align:center;color:#342888}
+#exam-clock.ending{color:#ae480a}
+#exam-tools{justify-content:center}
+#lesson-12{text-align:center}
+#lesson-12 section{max-width:100%}
+#home-print{display:none}
+.coord-pair .choice-set{margin:14px 0}
+.coord-pair .choice-set button{margin:3px}
+#order-list li button{margin-left:8px}
+@media print{
+  body.print-training>*:not(main),body.print-training main>*:not(#lesson-11),
+  body.print-training #lesson-11>*:not(#training),body.print-training #training button,
+  body.print-training #training details,body.print-training #training .row{display:none!important}
+  body.print-training #training{display:block;background:white;color:black;border:0;box-shadow:none;padding:0;font:12pt/1.35 "Times New Roman",serif}
+  body.print-training #training p{break-inside:avoid}
+}
