@@ -9,10 +9,10 @@
   <title>Декартовы координаты | Аксиома</title>
   <link rel="stylesheet" href="classwork.css?v=zoom1">
   <script defer src="classwork.js?v=zoom1"></script>
-  <script type="module" src="coordinates.js?v=10"></script>
+  <script type="module" src="coordinates.js?v=11"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="coordinates.css?v=9">
+  <link rel="stylesheet" href="coordinates.css?v=10">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
@@ -28,7 +28,7 @@
   <main>
 <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
 <div class="lesson-heading"><h1>Декартовы координаты</h1></div>
-<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><a href="#lesson-7">Урок 7</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 8–12 закрыты</span></nav>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><a href="#lesson-7">Урок 7</a><a href="#lesson-8">Урок 8</a><a href="#lesson-9">Урок 9</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 10–12 закрыты</span></nav>
 <article id="lesson-1"><h2>Расстояние между двумя точками</h2>
 <section><h3>Разминка</h3>
 <div class="pair"><div id="warm"></div><div>
@@ -368,6 +368,126 @@
 <ol><li>оси абсцисс;</li><li>оси ординат.</li></ol>
 <h4>№ 363</h4>Составьте уравнение прямой, проходящей через точки:
 <ol><li>A (2; −5) и B (−3; 10);</li><li>C (6; −1) и D (24; 2).</li></ol></section>
+<a href="#lesson-8">Урок 8 →</a>
+</article>
+<article class="coord-pair" id="lesson-8" hidden>
+<h2>Решение задач на уравнение прямой</h2>
+<a class="work-link" href="#lesson-8-work">Самостоятельная работа</a>
+<section><h3>Сверка домашнего задания</h3>
+<details><summary>№ 346 (2)</summary><div class="math">(x − 4)² + (y + 2)² = 5</div>Центр (4; −2), R = <span data-root="5"></span>. Почему радиус не равен 5?</details>
+<details><summary>№ 358</summary>С осью абсцисс – (4; 0), с осью ординат – (0; 3). Принадлежит только K.</details>
+<details><summary>№ 361</summary><ol><li>y = 9</li><li>x = −4</li></ol></details>
+<details><summary>№ 363</summary><ol><li>y = −3x + 1</li><li>y = <span class="frac"><span>1</span><span>6</span></span>x − 2</li></ol></details></section>
+<section><h3>Разминка</h3>Назовите уравнение прямой.<div class="pair lab" id="guess-line"></div></section>
+<section><h3>Как найти точку пересечения без чертежа?</h3>
+<div class="math"><div class="xval">y = x + 1</div><div class="yval">y = −2x + 7</div></div>
+<div class="pair lab" id="cross-example"></div>
+<details><summary>В тетрадь</summary><ol><li>Составьте систему из уравнений данных прямых.</li><li>Решите систему.</li><li>Запишите координаты точки пересечения.</li><li>Подставьте координаты в оба уравнения для проверки.</li></ol></details></section>
+<section><h3>Сколько общих точек у двух прямых?</h3>
+<div class="pair lab" id="cross-lines"></div></section>
+<section><h3>№ 364</h3>Найдите координаты точки пересечения прямых:
+<div class="math">1) y = 3x − 7 и y = 5x + 9;</div>
+<details><summary>Подсказка</summary>Приравняйте правые части уравнений.</details>
+<details><summary>Чертёж</summary><div class="task" id="cross-1"></div></details>
+<details><summary>Ответ</summary>(−8; −31)</details>
+<div class="math">2) 2x − 7y = −16 и 6x + 11y = 16.</div>
+<details><summary>Подсказка</summary>Умножьте первое уравнение на −3 и сложите его со вторым.</details>
+<details><summary>Чертёж</summary><div class="task" id="cross-2"></div></details>
+<details><summary>Ответ</summary>(−1; 2)</details></section>
+<section><h3>№ 366</h3>
+Точки A (−6; −1), B (1; 2) и C (−5; −8) – вершины треугольника ABC. Составьте уравнение прямой, содержащей медиану AK треугольника ABC.
+<p>Что мы находили в № 299? Как изменится последний шаг?</p>
+<div class="pair lab" id="median-line"></div>
+<details><summary>В тетрадь</summary><ol><li>Найдите координаты середины стороны, к которой проведена медиана.</li><li>Составьте уравнение прямой через найденную точку и противоположную вершину треугольника.</li></ol></details></section>
+<section><h3>Повторение</h3>Найдите на оси абсцисс точку, равноудалённую от точек A (−2; 3) и B (4; 1).
+<div class="pair lab" id="same-distance"></div>
+<details><summary>Первый шаг</summary>M (x; 0), MA² = MB².<div class="math">(x + 2)² + 9 = (x − 4)² + 1</div></details></section>
+<section><details><summary>Доп</summary>
+<h4>№ 367</h4>Точки A (−3; −4), B (−2; 2), C (1; 3) и D (3; −2) – вершины трапеции ABCD (BC ∥ AD). Составьте уравнение прямой, содержащей среднюю линию трапеции.
+<details><summary>Ответ</summary>2x − 6y = 1</details>
+<h4>№ 369</h4>Найдите периметр треугольника, ограниченного осями координат и прямой 4x − 3y = 12.
+<details><summary>Ответ</summary>12</details>
+<h4>№ 370</h4>Найдите площадь треугольника, ограниченного осями координат и прямой 7y − 2x = 28.
+<details><summary>Ответ</summary>28</details>
+<h4>№ 372</h4>Докажите, что окружность (x − 5)² + (y − 5)² = 9 и прямая x + y = 7 пересекаются, и найдите координаты их точек пересечения.
+<details><summary>Ответ</summary>(2; 5) и (5; 2).</details></details></section>
+<a href="#lesson-9">Урок 9 →</a>
+</article>
+<article class="coord-pair" id="lesson-9" hidden>
+<h2>Угловой коэффициент прямой</h2>
+<section><h3>Разминка</h3>
+<p>Как выразить тангенс острого угла через катеты?</p>
+<div class="pair lab" id="tan-triangle"></div>
+<details><summary>Определение тангенса</summary><div class="math">tg α = <span class="frac"><span>sin α</span><span>cos α</span></span>, &nbsp; cos α ≠ 0</div></details>
+<h4>Вспомните значения тангенса</h4><div class="angles" id="tan-table"></div>
+<div class="row"><button id="tan-clear">Сброс</button></div>
+<details><summary>Почему тангенс тупого угла отрицательный?</summary>На единичной полуокружности ордината положительна, абсцисса отрицательна.<div class="math">tg (180° − α) = −tg α</div></details></section>
+<section><h3>Почему коэффициент k называют угловым?</h3>
+<p>Что изменится, если увеличить k? А если изменить только b?</p>
+<div class="pair lab" id="line-trace"></div></section>
+<section><h3>Угол наклона прямой</h3>
+<p>Отсчитывайте угол от положительного направления оси абсцисс против часовой стрелки.</p>
+<div class="pair lab" id="rotate-line"></div>
+<p><em>В тетрадь</em> – два чертежа с острым и тупым углами.</p>
+<details><summary>Какой угол соответствует горизонтальной прямой?</summary>Если прямая y = kx совпадает с осью абсцисс, то угол между этой прямой и положительным направлением оси абсцисс считают равным 0°.</details></section>
+<section><h3>Как связаны k и угол α?</h3>
+<div class="pair lab" id="derive-tan"></div>
+<details><summary>В тетрадь</summary><p>Таким образом, для прямой y = kx + b получаем, что</p>
+<div class="math">k = tg α,</div>
+<p>где α – угол, который образует эта прямая с положительным направлением оси абсцисс. Поэтому коэффициент k называют <em>угловым коэффициентом</em> этой прямой.</p>
+<p>α = 0° &nbsp; ⇒ &nbsp; k = 0</p><p>0° &lt; α &lt; 90° &nbsp; ⇒ &nbsp; k &gt; 0</p>
+<p>α = 90° &nbsp; ⇒ &nbsp; k не определён</p><p>90° &lt; α &lt; 180° &nbsp; ⇒ &nbsp; k &lt; 0</p></details>
+<details><summary>Почему в уроке 7 не удалось построить вертикальную прямую?</summary>cos 90° = 0, поэтому tg 90° не определён. Вертикальная прямая имеет уравнение x = p.</details></section>
+<section><h3>Как найти k по двум точкам?</h3>
+<p>Можно ли обойтись без решения системы?</p>
+<div class="pair lab" id="two-slope"></div>
+<details><summary>Вывод формулы</summary><div class="math">y<sub>1</sub> = kx<sub>1</sub> + b<br>y<sub>2</sub> = kx<sub>2</sub> + b</div>Вычтем первое уравнение из второго.<div class="math">y<sub>2</sub> − y<sub>1</sub> = k(x<sub>2</sub> − x<sub>1</sub>)</div></details>
+<details><summary>В тетрадь</summary><div class="math">k = <span class="frac"><span>y<sub>2</sub> − y<sub>1</sub></span><span>x<sub>2</sub> − x<sub>1</sub></span></span>, &nbsp; x<sub>1</sub> ≠ x<sub>2</sub></div>Вычитайте координаты в одном и том же порядке.</details></section>
+<section><h3>№ 362 (1). Второй способ</h3>Составьте уравнение прямой, проходящей через точки:
+<p>1) A (1; −3) и B (−2; −9);</p>
+<details><summary>Найти k</summary><div class="math">k = <span class="frac"><span>−9 − (−3)</span><span>−2 − 1</span></span> = 2</div></details>
+<details><summary>Найти b</summary>−3 = 2 · 1 + b, откуда b = −5.</details>
+<details><summary>Ответ</summary>y = 2x − 5</details></section>
+<section><h3>Параллельность прямых</h3>
+<p>Сделайте прямые параллельными. Затем добейтесь их совпадения.</p>
+<div class="pair lab" id="parallel-lines"></div>
+<details><summary>В тетрадь. Теорема 11.1</summary>
+Прямые y = k<sub>1</sub>x + b<sub>1</sub> и y = k<sub>2</sub>x + b<sub>2</sub> параллельны тогда и только тогда, когда k<sub>1</sub> = k<sub>2</sub> и b<sub>1</sub> ≠ b<sub>2</sub>.
+<p>При разных угловых коэффициентах прямые пересекаются.</p><p>При одинаковых угловых коэффициентах и равных свободных членах прямые совпадают.</p></details>
+<details><summary>А как расположены x = 2 и x = −3?</summary>Эти вертикальные прямые параллельны. Угловой коэффициент у них не определён.</details></section>
+<section><h3>№ 387</h3>Чему равен угловой коэффициент прямой:
+<div id="read-slope"></div></section>
+<section><h3>№ 388</h3>Какие из прямых
+<div id="select-lines" class="formula-list"></div>параллельны?
+<div class="row"><button class="primary" id="check-lines">Проверить</button><button id="clear-lines">Сброс</button></div><output id="lines-feedback"></output></section>
+<section><h3>№ 391</h3>Составьте уравнение прямой, проходящей через точку A (−3; 7), угловой коэффициент которой равен:
+<ol><li>4;</li><li>−3;</li><li>0.</li></ol>
+<div class="pair lab" id="slope-391"></div></section>
+<section><h3>№ 393 (1)</h3>Составьте уравнение прямой, проходящей через точку M (−1; 9) и параллельной прямой:
+<div class="math">1) y = −7x + 3;</div><div class="pair lab" id="slope-393"></div></section>
+<section><details><summary>Доп</summary>
+<h4>Почему y = kx и y = kx + b параллельны при b ≠ 0?</h4>
+<div class="pair lab" id="parallel-proof"></div>
+<h4>№ 393 (2)</h4>Составьте уравнение прямой, проходящей через точку M (−1; 9) и параллельной прямой:
+<div class="math">2) 3x − 4y = −8.</div>
+<details><summary>Подсказка</summary>Выразите y и определите угловой коэффициент.</details>
+<details><summary>Ответ</summary>3x − 4y = −39</details>
+<h4>№ 390</h4>Найдите уравнение прямой, проходящей через начало координат и параллельной прямой:
+<ol><li>y = 14x − 11;</li><li>y = −1,15x + 2.</li></ol>
+<details><summary>Ответ</summary><ol><li>y = 14x</li><li>y = −1,15x</li></ol></details></details></section>
+<section><h3>Подведём итоги</h3><ol>
+<li>Почему коэффициент k называют угловым?</li><li>Какой знак имеет k при α = 120°?</li><li>Как найти k по координатам двух точек?</li><li>Когда две невертикальные прямые параллельны?</li><li>Есть ли угловой коэффициент у вертикальной прямой?</li></ol></section>
+<section class="home"><h3>Домашнее задание</h3>
+<p>Повторить §§ 10–11. Выучить теорему 11.1 и формулы углового коэффициента.</p>
+<h4>№ 365</h4>Найдите координаты точки пересечения прямых:
+<ol><li>y = −4x + 1 и y = 2x − 11;</li><li>3x + 2y = 10 и x − 8y = 12.</li></ol>
+<h4>№ 389</h4>Какое число надо поставить вместо звёздочки, чтобы прямые были параллельными:
+<ol><li>y = 8x − 14 и y = ∗x + 2;</li><li>y = ∗x − 1 и y = 3 − 4x?</li></ol>
+<h4>№ 392</h4>Составьте уравнение прямой, проходящей через точку B (2; −5), угловой коэффициент которой равен −0,5.
+<h4>№ 394 (1)</h4>Составьте уравнение прямой, проходящей через точку K (−<span class="frac"><span>1</span><span>3</span></span>; 10) и параллельной прямой:
+<div class="math">1) y = 9x − 16;</div>
+<h4>Дополнительная задача</h4>Точки A (2; 5), B (−4; 1) и C (4; −3) – вершины треугольника ABC. Составьте уравнение прямой, содержащей медиану AM.
+</section>
 </article>
 <div id="work-view" hidden>
   <a id="return-lesson" href="#lesson-1"></a>
