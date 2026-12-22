@@ -252,15 +252,35 @@ function quiz(){
 }
 quiz()
 
-// Уроки 2 и 3. Ссылки на уроки работают и после перезагрузки.
+// Для доски используем тот же загрузчик двух вариантов, что и на уроках Бернулли.
+const workMinutes=[5,8,11,8,10]
+let stopWork
 function openLesson(){
-  const target=/^#lesson-[12345]$/.test(location.hash)?location.hash:'#lesson-1'
-  document.querySelectorAll('main article').forEach(el=>el.hidden='#'+el.id!==target)
+  const route=location.hash.match(/^#lesson-([1-5])(-work)?$/)
+  const number=Number(route?.[1]||1)
+  const work=Boolean(route?.[2])
+  const lesson=$('lesson-'+number)
+  const target='#'+lesson.id
+  const panel=$('work-panel')
+  if(stopWork&&!$('work-view').hidden){
+    stopWork()
+    panel.querySelector('.paper-views button:last-child').click()
+  }
+  document.querySelectorAll('main > article').forEach(el=>el.hidden=work||el!==lesson)
   document.querySelectorAll('.chapters a').forEach(a=>{
     if(a.hash===target)a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   })
-  document.title=$(target.slice(1)).querySelector('h2').textContent+' | Аксиома'
+  $('to-top').hidden=work
+  $('work-view').hidden=!work
+  if(work){
+    $('return-lesson').href=target
+    $('return-lesson').textContent='← Урок '+number+'. '+lesson.querySelector('h2').textContent
+    if(!stopWork)stopWork=mountClasswork(panel,workMinutes[number-1])
+    panel.querySelector('input[type=number]').value=workMinutes[number-1]
+    panel.querySelector('[data-reset]').click()
+  }
+  document.title=(work?'Самостоятельная работа. Урок '+number:lesson.querySelector('h2').textContent)+' | Аксиома'
   requestAnimationFrame(()=>window.scrollTo(0,0))
 }
 window.addEventListener('hashchange',openLesson)

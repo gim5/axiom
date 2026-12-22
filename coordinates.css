@@ -93,3 +93,14 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
 #point-feedback{font-size:1em}
 #plots{margin-top:12px;grid-template-columns:1fr 1fr}
 @media(max-width:680px){#plots{grid-template-columns:1fr}}
+.work-link,#return-lesson{display:inline-flex;align-items:center;min-height:44px;margin:0 0 16px;padding:8px 14px;font-size:16px;border:1px solid #cfc7f5;border-radius:12px;background:white}
+.work-link:hover,#return-lesson:hover{background:#eeeaff}
+#work-panel{margin:0;padding:clamp(8px,1.3vw,18px)}
+#work-panel input[type=file]{display:block;width:min(100%,360px);margin-top:10px;cursor:pointer}
+#work-panel input[type=number]{width:5em}
+#work-panel .paper-tools label{white-space:nowrap}
+#work-panel .paper-select{overflow-wrap:anywhere}
+#work-panel:fullscreen{width:100%;height:100%;overflow:auto;border:0;border-radius:0}
+#work-panel:fullscreen .papers article{margin:0;padding:14px}
+#work-panel:fullscreen .paper-tools{margin-top:0}
+#work-panel .papers h2{margin:0;font-size:1.2em}
