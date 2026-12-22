@@ -1,15 +1,16 @@
 // Load teacher-selected plain text in memory only. No storage or network requests.
 function mountClasswork(root,minutes){
  root.classList.add('classwork')
- root.innerHTML='<div class="paper-tools"><strong>Самостоятельная работа</strong><time role="timer"></time><label><input type="number" min="1" max="90" value="'+minutes+'"> мин</label><button data-clock>Старт</button><button data-reset>Сброс</button><button data-expand>Развернуть</button><div class="paper-zoom" hidden><button data-less aria-label="Уменьшить текст">А−</button><button data-fit title="Автоматический размер текста">Авто</button><button data-more aria-label="Увеличить текст">А+</button></div></div>'+
+ const timerTools=minutes ? '<time role="timer"></time><label><input type="number" min="1" max="90" value="'+minutes+'"> мин</label><button data-clock>Старт</button><button data-reset>Сброс</button>' : ''
+ root.innerHTML='<div class="paper-tools"><strong>Самостоятельная работа</strong>'+timerTools+'<button data-expand>Развернуть</button><div class="paper-zoom" hidden><button data-less aria-label="Уменьшить текст">А−</button><button data-fit title="Автоматический размер текста">Авто</button><button data-more aria-label="Увеличить текст">А+</button></div></div>'+
  '<div class="paper-select"><label>Выбрать файл с вариантами <input type="file" accept=".txt,text/plain"></label><p>Файл открывается только на этом устройстве. После обновления страницы выбери его снова.</p><output role="status"></output></div>'+
  '<div class="paper-views" hidden><button>Оба варианта</button><button>Вариант 1</button><button>Вариант 2</button><button>Скрыть</button><button>Закрыть работу</button></div><div class="papers" hidden><article></article><article></article></div>'
  const find=s=>root.querySelector(s)
  const file=find('[type=file]'),duration=find('[type=number]'),clock=find('time'),play=find('[data-clock]'),expand=find('[data-expand]')
  const sheets=find('.papers'),views=find('.paper-views'),select=find('.paper-select')
- duration.value=minutes
  let left,deadline=0,interval,loaded=false
  function draw(){
+  if(!clock)return
   const s=Math.ceil(left/1000)
   clock.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
   clock.classList.toggle('ending',s<=60)
@@ -24,24 +25,28 @@ function mountClasswork(root,minutes){
   draw()
  }
  function reset(){
+  if(!clock)return
   pause()
   duration.disabled=false
   duration.value=Math.max(1,Math.min(90,Math.round(Number(duration.value)||minutes)))
   left=Number(duration.value)*60000
   draw()
  }
- duration.onchange=reset
- find('[data-reset]').onclick=reset
- play.onclick=()=>{
-  if(deadline)return pause()
-  duration.disabled=true
-  deadline=Date.now()+left
-  interval=setInterval(()=>{
-   left=Math.max(0,deadline-Date.now())
-   if(!left)pause()
-   else draw()
-  },200)
-  draw()
+ if(clock){
+  duration.value=minutes
+  duration.onchange=reset
+  find('[data-reset]').onclick=reset
+  play.onclick=()=>{
+   if(deadline)return pause()
+   duration.disabled=true
+   deadline=Date.now()+left
+   interval=setInterval(()=>{
+    left=Math.max(0,deadline-Date.now())
+    if(!left)pause()
+    else draw()
+   },200)
+   draw()
+  }
  }
  const zoom=find('.paper-zoom'),auto=find('[data-fit]')
  let manual=false,frame
