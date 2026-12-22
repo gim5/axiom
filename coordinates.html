@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070818">
   <title>Декартовы координаты | Аксиома</title>
-  <script type="module" src="coordinates.js?v=4"></script>
+  <script type="module" src="coordinates.js?v=5"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="coordinates.css?v=4">
+  <link rel="stylesheet" href="coordinates.css?v=5">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
@@ -26,8 +26,8 @@
   <main>
 <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
 <div class="lesson-heading"><h1>Декартовы координаты</h1></div>
-<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Остальные уроки закрыты</span></nav>
-<h2 id="lesson-1">Расстояние между двумя точками</h2>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 4–12 закрыты</span></nav>
+<article id="lesson-1"><h2>Расстояние между двумя точками</h2>
 <section><h3>Разминка</h3>
 <div class="pair"><div id="warm"></div><div>
 <ol><li>Назовите координаты точек.</li><li>В какой четверти находится каждая точка?</li><li>Найдите расстояния от точки A до каждой координатной оси.</li></ol>
@@ -81,4 +81,72 @@
 <h4>№ 304</h4>
 <p>Докажите, что точки M (−4; 5), N (−10; 7) и K (8; 1) лежат на одной прямой, и укажите, какая из них лежит между двумя другими.</p>
 </section>
-<a href="#top">Наверх ↑</a></main></body></html>
+<a href="#lesson-2">Урок 2 →</a>
+</article>
+<article id="lesson-2" hidden>
+<h2>Координаты середины отрезка</h2>
+<section><h3>Домашнее задание</h3>
+<details><summary>Сверить ответы</summary>
+<div class="checks">
+<b>№ 292</b><div>1) 10 &nbsp; 2) <span data-root="17"></span></div>
+<b>№ 295</b><div>AB = AC = 17, поэтому ∠B = ∠C.</div>
+<b>№ 302</b><div>1) Да, прямой угол при третьей вершине.<br>2) Нет. Квадраты сторон равны 34, 68 и 74.</div>
+<b>№ 304</b><div>NM + MK = NK. Точка M лежит между N и K.</div>
+</div></details></section>
+<section><h3>Разминка</h3>
+<ol><li>Какое число находится посередине между −4 и 2?</li><li>Точка M (1; 0) лежит на оси абсцисс. Найдите расстояние от M до A (−3; 0).</li><li>Где поставить точку B, чтобы M была серединой AB?</li></ol>
+<details><summary>Ответы</summary>1) −1 &nbsp; 2) 4 &nbsp; 3) B (5; 0)</details></section>
+<section><h3>Где середина отрезка?</h3>
+<div id="mid" class="pair lab"></div>
+<details><summary>Почему делим на 2?</summary>
+<p>По теореме Фалеса проекции равных отрезков AM и MB на каждую ось равны.</p>
+<div class="math x">x<sub>0</sub> − x<sub>1</sub> = x<sub>2</sub> − x<sub>0</sub><br>2x<sub>0</sub> = x<sub>1</sub> + x<sub>2</sub></div>
+<div class="math y">2y<sub>0</sub> = y<sub>1</sub> + y<sub>2</sub></div></details>
+<details><summary>В тетрадь</summary>
+<p>Пусть A (x<sub>1</sub>; y<sub>1</sub>) и B (x<sub>2</sub>; y<sub>2</sub>) – точки на плоскости xy. Найдём координаты (x<sub>0</sub>; y<sub>0</sub>) точки M – середины отрезка AB.</p>
+<div class="math final formulas">
+<span class="x">x<sub>0</sub> = <span class="frac"><span>x<sub>1</sub> + x<sub>2</sub></span><span>2</span></span></span>
+<span class="y">y<sub>0</sub> = <span class="frac"><span>y<sub>1</sub> + y<sub>2</sub></span><span>2</span></span></span>
+</div></details></section>
+<section><h3>№ 296</h3>Найдите координаты середины отрезка BC, если:
+<ol class="math"><li>B (5; 4), C (3; 2);</li><li>B (−2; −1), C (−1; 7).</li></ol>
+<details><summary>Ответы</summary>1) (4; 3) &nbsp; 2) (−1,5; 3)</details></section>
+<section><h3>Как восстановить конец отрезка?</h3><div class="pair lab" id="reverse"></div></section>
+<section><h3>№ 297</h3>Точка C – середина отрезка AB. Найдите координаты точки B, если:
+<ol class="math"><li>A (3; −4), C (2; 1);</li><li>A (−1; 1), C (0,5; −1).</li></ol>
+<details><summary>Ответы</summary>1) B (1; 6) &nbsp; 2) B (2; −3)</details></section>
+<section><h3>№ 298</h3>Точка K – середина отрезка AD. Заполните таблицу.
+<table class="mid-table"><thead><tr><th scope="col">Точка</th><th colspan="3" scope="colgroup">Координаты точки</th></tr></thead>
+<tbody><tr><th scope="row">A</th><td>(−3; 1)</td><td>(−8; 2)</td><td><button data-value="(11; 2)" aria-label="Показать A в третьем столбце">?</button></td></tr>
+<tr><th scope="row">D</th><td>(−1; −3)</td><td><button data-value="(0; 10)" aria-label="Показать D во втором столбце">?</button></td><td>(−9; 2)</td></tr>
+<tr><th scope="row">K</th><td><button data-value="(−2; −1)" aria-label="Показать K в первом столбце">?</button></td><td>(−4; 6)</td><td>(1; 2)</td></tr></tbody></table></section>
+<section><h3>№ 299</h3>Найдите медиану BM треугольника, вершинами которого являются точки A (3; −2), B (2; 3) и C (7; 4).
+<div id="median" class="pair lab"></div></section>
+<section><details><summary>Доп</summary><h4>№ 308</h4>Найдите координаты точки, которая делит отрезок AB в отношении 1 : 3, считая от точки A, если A (5; −3) и B (−3; 7).
+<details><summary>Подсказка</summary>Найдите середину AB. Какой отрезок теперь нужно разделить пополам?</details>
+<details><summary>Ответ</summary>(3; −0,5)</details></details></section>
+<a href="#lesson-3">Урок 3 →</a>
+</article>
+<article id="lesson-3" hidden>
+<h2>Решение задач методом координат</h2>
+<section><h3>Разминка</h3>
+<ol><li>Вычислите длину отрезка MK, если M (2; −1) и K (1; 2).</li><li>Найдите координаты середины отрезка CD, если C (−2; 4) и D (2; −6).</li></ol>
+<details><summary>Ответы</summary>1) <span data-root="10"></span> &nbsp; 2) (0; −1)</details></section>
+<section><h3>№ 305</h3>При каком значении x расстояние между точками C (3; 2) и D (x; −1) равно 5?
+<div id="two" class="pair lab"></div></section>
+<section><h3>№ 306</h3>На оси абсцисс найдите точку, равноудалённую от точек A (−1; −1) и B (2; 4).
+<div id="equal" class="pair lab"></div></section>
+<section><h3>№ 309</h3>Четырёхугольник ABCD – параллелограмм, A (−5; 1), B (−4; 4), C (−1; 5). Найдите координаты вершины D.
+<div id="para" class="pair lab"></div></section>
+<section><h3>Проверьте себя</h3>
+<ol><li>Точка лежит на оси ординат. Какая из её координат равна нулю?</li><li>В параллелограмме ABCD неизвестна вершина B. Середину какого отрезка можно найти сразу?</li></ol>
+<details><summary>Ответы</summary>1) Абсцисса. &nbsp; 2) AC.</details></section>
+<section><details><summary>Доп</summary><h4>№ 312</h4>Докажите, что четырёхугольник ABCD с вершинами в точках A (−3; −2), B (−1; 2), C (1; −2) и D (−1; −6) является ромбом.
+<details><summary>Сверить вычисления</summary>AB² = BC² = CD² = DA² = 20.</details></details></section>
+<section class="home"><h3>Домашнее задание</h3>
+<h4>№ 300</h4>Даны точки A (−2; 4) и B (2; −8). Найдите расстояние от начала координат до середины отрезка AB.
+<h4>№ 307</h4>Найдите координаты точки, принадлежащей оси ординат и равноудалённой от точек D (−2; −3) и E (4; 1).
+<h4>№ 310</h4>Четырёхугольник ABCD – параллелограмм, A (−2; −2), C (4; 1), D (−1; 1). Найдите координаты вершины B.
+<h4>№ 311</h4>Докажите, что четырёхугольник ABCD с вершинами в точках A (−2; 8), B (3; −3), C (6; 2) и D (1; 13) является параллелограммом.</section>
+</article>
+<button id="to-top">Наверх ↑</button></main></body></html>
