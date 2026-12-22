@@ -6,7 +6,7 @@ const subjects = [
     { title: 'Разбор нулевого варианта контрольной работы № 2', url: 'geometry-review.html', art: 'square', icon: 'polygon.svg',
       detail: 'Правильные многоугольники, круг и дуги' },
     { title: 'Декартовы координаты', url: 'coordinates.html', art: 'wave', icon: 'coordinates.svg',
-      detail: 'Открыты все 12 уроков' },
+      detail: '11 занятий с планом и дополнительными задачами, контрольная работа' },
     { title: 'Сложная планиметрия', url: 'book25.html', art: 'crystal',
       detail: '16 занятий и справочник для 8–9 классов' }
   ] },
