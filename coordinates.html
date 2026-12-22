@@ -9,10 +9,10 @@
   <title>Декартовы координаты | Аксиома</title>
   <link rel="stylesheet" href="classwork.css?v=zoom1">
   <script defer src="classwork.js?v=zoom1"></script>
-  <script type="module" src="coordinates.js?v=7"></script>
+  <script type="module" src="coordinates.js?v=8"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="coordinates.css?v=7">
+  <link rel="stylesheet" href="coordinates.css?v=8">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
@@ -28,7 +28,7 @@
   <main>
 <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
 <div class="lesson-heading"><h1>Декартовы координаты</h1></div>
-<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 6–12 закрыты</span></nav>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 7–12 закрыты</span></nav>
 <article id="lesson-1"><h2>Расстояние между двумя точками</h2>
 <a class="work-link" href="#lesson-1-work">Самостоятельная работа</a>
 <section><h3>Разминка</h3>
@@ -240,7 +240,76 @@
 <ol class="equations"><li>A (8; −8);</li><li>B (6; −9);</li><li>C (−3; 7);</li><li>D (−4; 6)?</li></ol>
 <h4>№ 339</h4>Докажите, что отрезок CD является хордой окружности x² + (y − 9)² = 169, если C (5; −3), D (−12; 4).
 <h4>№ 341</h4>Составьте уравнение окружности, центр которой находится на прямой y = −5 и которая касается оси абсцисс в точке S (2; 0).
-</section></article>
+</section>
+<a href="#lesson-6">Урок 6 →</a>
+</article>
+<article id="lesson-6" hidden>
+<h2>Преобразование уравнения окружности</h2>
+<a class="work-link" href="#lesson-6-work">Самостоятельная работа</a>
+<section><h3>Сверка домашнего задания</h3>
+<details><summary>№ 329</summary><ol><li>(x + 1)² + (y − 9)² = 81</li><li>(x + 8)² + (y + 8)² = 9</li></ol></details>
+<details><summary>№ 333</summary>Центр (4; 0), R = 3.</details>
+<details><summary>№ 335</summary>Только D принадлежит окружности. Квадраты расстояний от центра до A, B, C и D равны соответственно 72, 65, 106 и 100.</details>
+<details><summary>№ 339</summary>O (0; 9). OC² = OD² = 169, поэтому CD – хорда.</details>
+<details><summary>№ 341</summary>Центр (2; −5), R = 5. <div class="math">(x − 2)² + (y + 5)² = 25</div></details>
+</section>
+<section><h3>Разминка</h3>
+<p>Раскройте скобки.</p>
+<details><summary>(x − 3)²</summary>x² − 6x + 9</details>
+<details><summary>(y + 5)²</summary>y² + 10y + 25</details>
+<p>Запишите в виде квадрата двучлена.</p>
+<details><summary>x² − 6x + 9</summary>(x − 3)²</details>
+<details><summary>y² + 8y + 16</summary>(y + 4)²</details></section>
+<section id="complete-square"><h3>Где центр окружности?</h3>
+<div class="math">x² + y² − 6x + 4y − 12 = 0</div>
+<div aria-live="polite">
+<div hidden><p><em>В тетрадь</em></p>
+<div class="math"><span class="group-x">(x² − 6x)</span> + <span class="group-y">(y² + 4y)</span> = 12</div>
+<p>Каких слагаемых не хватает до полных квадратов?</p></div>
+<div hidden><p>Половина коэффициента при x равна −3. (−3)² = 9.</p>
+<div class="math">(x² − 6x <b class="group-x">+ 9</b>) + (y² + 4y) = 12 <b class="group-x">+ 9</b></div></div>
+<div hidden><p>Половина коэффициента при y равна 2. 2² = 4.</p>
+<div class="math">(x² − 6x + 9) + (y² + 4y <b class="group-y">+ 4</b>) = 12 + 9 <b class="group-y">+ 4</b></div></div>
+<div hidden><div class="math">(x − 3)² + (y + 2)² = 25</div>Какой знак у второй координаты центра?</div>
+<div hidden>Центр (3; −2), R = 5.</div>
+</div>
+<div class="row"><button class="primary" id="square-next">Сгруппировать</button><button id="square-reset">Сброс</button></div></section>
+<section><h3>№ 345</h3>
+<p>Установите, является ли данное уравнение уравнением окружности:</p>
+<ol class="math">
+<li>x² + 2x + y² − 10y − 23 = 0;
+<details><summary>Сверка</summary>(x + 1)² + (y − 5)² = 49<br>Центр (−1; 5), R = 7.</details></li>
+<li>x² − 12x + y² + 4y + 40 = 0;
+<details><summary>Сверка</summary>(x − 6)² + (y + 2)² = 0<br>Одна точка (6; −2).</details></li>
+<li>x² + y² + 6y + 8x + 34 = 0;
+<details><summary>Сверка</summary>(x + 4)² + (y + 3)² = −9<br>Сумма квадратов не может быть отрицательной. Таких точек нет.</details></li>
+<li>x² + y² − 4x − 14y + 51 = 0.
+<details><summary>Сверка</summary>(x − 2)² + (y − 7)² = 2<br>Центр (2; 7), R = <span data-root="2"></span>.</details></li>
+</ol>
+<p>В случае утвердительного ответа укажите координаты центра и радиус этой окружности.</p></section>
+<section><h3>Как меняется фигура при изменении c?</h3>
+<div class="pair"><div id="square-board"></div><div>
+<div class="math">(x − 1)² + (y + 1)² = <span id="square-c"></span></div>
+<label>Значение c <input id="square-range" type="range" min="-9" max="9" value="4"></label>
+<div class="row"><button id="square-check">Проверить</button><button id="square-start">Сброс</button></div>
+<output id="square-result"></output></div></div>
+<details><summary>Вывод</summary>Для уравнения (x − a)² + (y − b)² = c
+<p>При c &gt; 0 получаем окружность с центром (a; b) и радиусом <span data-root="c"></span>.</p>
+<p>При c = 0 получаем одну точку (a; b).</p>
+<p>При c &lt; 0 таких точек нет.</p></details></section>
+<section><h3>№ 346 (1)</h3>
+Докажите, что данное уравнение является уравнением окружности, и укажите координаты центра и радиус этой окружности:
+<div class="math">1) x² + y² + 16y + 60 = 0;</div>
+<details><summary>Сверка</summary>x² + (y + 8)² = 4. Центр (0; −8), R = 2.
+<p>Раскройте скобки для проверки.</p></details></section>
+<section><details><summary>Доп</summary>
+<h4>№ 347</h4>Докажите, что треугольник с вершинами в точках A (−1; −2), B (−1; 2), C (5; 2) является прямоугольным, и составьте уравнение окружности, описанной около этого треугольника.
+<details><summary>Сверка</summary>AB ⟂ BC. Середина AC – точка (2; 0). <div class="math">(x − 2)² + y² = 13</div></details></details></section>
+<section class="home"><h3>Домашнее задание</h3>
+<h4>№ 346 (2)</h4>Докажите, что данное уравнение является уравнением окружности, и укажите координаты центра и радиус этой окружности:
+<div class="math">2) x² + y² − 8x + 4y + 15 = 0.</div>
+<h4>Задача</h4>Найдите на оси абсцисс точку, равноудалённую от точек A (−2; 3) и B (4; 1).</section>
+</article>
 <div id="work-view" hidden>
   <a id="return-lesson" href="#lesson-1"></a>
   <section id="work-panel" aria-label="Самостоятельная работа"></section>
