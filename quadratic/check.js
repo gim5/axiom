@@ -86,7 +86,7 @@ export function check(problem, text) {
   return result === 'boundary' ? 'wrong' : result;
 }
 
-export function diagnose(problem, text) {
+export function diagnose(problem, text, hints=false) {
   if (!text.trim()) return 'empty';
   const roots = zeros(problem);
   const poles = (problem.poles || []).map(n => fraction(BigInt(n)));
@@ -120,6 +120,21 @@ export function diagnose(problem, text) {
   }
   const errors = samples.filter(x => !agrees(x));
   if (!errors.length) return 'correct';
+  if (hints && problem.roots) {
+    if (poles.some(contains)) return 'pole';
+    const onlyEdges = errors.every(x=>boundaries.some(r=>compare(r,x)===0));
+    if (onlyEdges && errors.some(x=>!contains(x) && roots.filter(r=>compare(r,x)===0).length===2)) {
+      return 'isolated';
+    }
+    if (!onlyEdges && !agrees(fraction(last+ld,ld))) return 'right';
+    // Compare the submitted signs on either side of an even root or pole.
+    for (const point of boundaries) {
+      if (boundaries.filter(r=>compare(r,point)===0).length%2) continue;
+      const left = samples.filter(x=>compare(x,point)<0).sort(compare).at(-1);
+      const right = samples.filter(x=>compare(x,point)>0).sort(compare)[0];
+      if (contains(left)!==contains(right)) return 'parity';
+    }
+  }
   // Only the inclusion of critical points differs from the solution.
   return errors.every(x => boundaries.some(root => compare(root,x) === 0)) ? 'boundary' : 'wrong';
 }

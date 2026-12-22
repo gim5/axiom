@@ -403,3 +403,19 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
   .oge-choice .pair {grid-template-columns:1fr}
   .sign-grid {font-size:clamp(12px,3.55vw,18px)}
 }
+
+.sign-axis {max-width:680px;margin:12px auto;font:clamp(17px,2vw,24px) Cambria,serif}
+.sign-axis button,.reveal-sign {font:600 16px Manrope,sans-serif}
+.track {display:flex;align-items:center;margin:44px 10px 68px;color:var(--ink)}
+.track::after {content:"";border:6px solid transparent;border-left:10px solid #525877}
+.zone {flex:1;position:relative;text-align:center;border-top:2px solid #525877}
+.zone b {position:absolute;inset:auto 0 4px;font-size:1.3em}
+.cut {position:relative;border:2px solid #433d84;background:white;width:14px;height:14px;border-radius:50%}
+.cut span {position:absolute;top:15px;left:50%;transform:translateX(-50%)}
+.sign-axis[data-step="0"] b {visibility:hidden}
+.sign-axis[data-step="2"] .take {box-shadow:0 0 0 2px #00765c;border-color:#00765c}
+.sign-axis[data-step="2"] .solid {background:#433d84}
+.sign-axis:not([data-step="2"]) .cut {border-width:0;background:#525877;width:2px;border-radius:0}
+.sign-axis output {color:#00644b}
+.course .sign-axis .switches {gap:4px}
+.course .sign-axis .switches button {padding:8px}

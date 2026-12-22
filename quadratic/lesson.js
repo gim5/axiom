@@ -1,6 +1,6 @@
-import {buildLessons} from './course.js?v=interval10';
+import {buildLessons} from './course.js?v=interval11';
 import {setupSecondLesson} from './second.js?v=practice3';
-import {diagnose} from './check.js?v=intervals5';
+import {diagnose} from './check.js?v=intervals6';
 
 const $ = selector => document.querySelector(selector);
 const forms = $('#forms');
@@ -56,9 +56,13 @@ function question(problem, i, practice = false) {
     if (practice) {
       message.textContent = messages[result] || '';
       if (problem.roots) {
+        if (result === 'pole') message.textContent = 'Исключите нули исходного знаменателя.';
+        if (result === 'isolated') message.textContent = 'Проверьте, не потеряли ли вы отдельную точку.';
+        if (result === 'right') message.textContent = 'Проверьте знак справа от последней точки.';
+        if (result === 'parity') message.textContent = 'При чётной кратности знак по обе стороны одинаков.';
         if (result === 'boundary') message.textContent = problem.poles
-          ? 'Проверь границы и исключи нули знаменателя.' : 'Проверь, какие нули входят в ответ.';
-        if (result === 'wrong') message.textContent = 'Проверь знак на каждом промежутке пробным числом.';
+          ? 'Проверьте, какие нули числителя входят в ответ.' : 'Проверьте, какие нули входят в ответ.';
+        if (result === 'wrong') message.textContent = 'Проверьте знак на каждом промежутке пробным числом.';
       } else if (!problem.final) {
         const d = problem.b**2 - 4*problem.a*problem.c;
         if (result === 'boundary') {
@@ -112,7 +116,7 @@ function question(problem, i, practice = false) {
   }
   form.onsubmit = event => {
     event.preventDefault();
-    feedback(diagnose(problem,input.value));
+    feedback(diagnose(problem,input.value,true));
   };
   return form;
 }
