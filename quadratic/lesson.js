@@ -1,4 +1,4 @@
-import {buildLessons} from './course.js?v=interval8';
+import {buildLessons} from './course.js?v=interval10';
 import {setupSecondLesson} from './second.js?v=practice3';
 import {diagnose} from './check.js?v=intervals5';
 
@@ -95,7 +95,7 @@ function question(problem, i, practice = false) {
   input.addEventListener('input', () => {
     if (form.dataset.state) feedback('');
   });
-  for (const key of ['(',')','[',']',';','−','/','∞','∪','ℝ','∅']) {
+  for (const key of ['(',')','[',']',';','−','/','∞','∪','ℝ','∅',...(problem.roots ? ['{','}'] : [])]) {
     const button = document.createElement('button');
     button.type = 'button';
     if (key === '/') {
