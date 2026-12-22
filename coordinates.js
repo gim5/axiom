@@ -251,3 +251,173 @@ function quiz(){
   })
 }
 quiz()
+
+// Уроки 2 и 3. Ссылки на уроки работают и после перезагрузки.
+function openLesson(){
+  const target=/^#lesson-[123]$/.test(location.hash)?location.hash:'#lesson-1'
+  document.querySelectorAll('main article').forEach(el=>el.hidden='#'+el.id!==target)
+  document.querySelectorAll('.chapters a').forEach(a=>{
+    if(a.hash===target)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  })
+  document.title=$(target.slice(1)).querySelector('h2').textContent+' | Аксиома'
+  requestAnimationFrame(()=>window.scrollTo(0,0))
+}
+window.addEventListener('hashchange',openLesson)
+$('to-top').onclick=()=>window.scrollTo(0,0)
+openLesson()
+document.querySelectorAll('[data-root]').forEach(el=>el.innerHTML=root(el.dataset.root))
+document.querySelectorAll('.mid-table button').forEach(btn=>{
+  const label=btn.getAttribute('aria-label')
+  btn.onclick=()=>{
+    const reveal=btn.textContent==='?'
+    btn.textContent=reveal?btn.dataset.value:'?'
+    btn.setAttribute('aria-label',reveal?'Скрыть '+btn.dataset.value:label)
+    btn.setAttribute('aria-pressed',reveal)
+  }
+})
+
+const decimal=v=>num(v).replace('.',',')
+const pairText=p=>'('+p.map(decimal).join('; ')+')'
+const middle=(a,b)=>a.map((v,i)=>(v+b[i])/2)
+const fraction=s=>'<span class="frac"><span>'+s+'</span><span>2</span></span>'
+const purple='#5942be'
+function grid(xMin=-6,yMax=5){
+  const X=x=>28+(x-xMin)*36,Y=y=>30+(yMax-y)*36
+  const lines=[],ticks=[],dots=[]
+  function segment(a,b,color='#dce2f1',width=1,dash=''){
+    lines.push(`<path d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}" fill="none" stroke-linecap="round"/>`)
+  }
+  function textAt(x,y,value,color){
+    ticks.push(`<text class="${color?'label':'tick'}" x="${x}" y="${y}" text-anchor="middle" style="--tone:${color||purple}">${value}</text>`)
+  }
+  for(let i=0;i<=12;i++)segment([xMin+i,yMax],[xMin+i,yMax-10])
+  for(let i=0;i<=10;i++)segment([xMin,yMax-i],[xMin+12,yMax-i])
+  segment([xMin-.4,0],[xMin+12.5,0],'#646b8a',2)
+  segment([0,yMax-10.4],[0,yMax+.5],'#646b8a',2)
+  lines.push(`<path d="M468 ${Y(0)-5}l10 5-10 5M${X(0)-5} 22l5-10 5 10" fill="none" stroke="#646b8a" stroke-width="2"/>`)
+  for(let x=xMin;x<=xMin+12;x++)textAt(X(x)-(x?0:12),Y(0)+19,num(x))
+  for(let y=yMax-10;y<=yMax;y++)if(y)textAt(X(0)-16,Y(y)+5,num(y))
+  textAt(476,Y(0)-12,'x',purple);textAt(X(0)+17,21,'y',purple)
+  function point(name,p,color=purple,dx=14,dy=-12,movable=false){
+    dots.push(`<g ${movable?'class="handle" data-drag="'+name+'"':''}><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="8" fill="${color}" stroke="white" stroke-width="2"/><text class="label" x="${X(p[0])+dx}" y="${Y(p[1])+dy}" text-anchor="middle" style="--tone:${color}">${name}</text>${movable?'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="20" fill="transparent"/>':''}</g>`)
+  }
+  return {segment,point,svg:()=>lines.concat(ticks,dots).join(''),read:p=>[xMin+Math.round((p.x-28)/36),yMax-Math.round((p.y-30)/36)]}
+}
+
+function lab(id,title,initial,buttons,paint,range){
+  const host=$(id)
+  host.innerHTML=`<svg class="board" viewBox="0 0 490 420" role="img" aria-label="${title}"></svg>
+    <div><div class="facts math" aria-live="polite"></div>
+    ${range?'<input type="range" min="'+range[0]+'" max="'+range[1]+'" step="1" aria-label="Абсцисса подвижной точки">':''}
+    <div class="row"><button class="primary advance"></button><button class="previous" aria-label="На шаг назад">←</button><button class="reset" aria-label="Сбросить чертёж">↺</button></div></div>`
+  const svg=host.querySelector('svg'),slider=host.querySelector('input')
+  const advance=host.querySelector('.advance'),previous=host.querySelector('.previous')
+  let data=structuredClone(initial),level=0,chart,drag
+  if(id==='mid'){
+    const swap=document.createElement('button')
+    swap.textContent='Другой отрезок'
+    const examples=[{A:[-3,-2],B:[4,3]},{A:[-4,2],B:[4,2]},{A:[2,-3],B:[2,4]},initial]
+    let next=0
+    swap.onclick=()=>{
+      data=structuredClone(examples[next])
+      next=(next+1)%examples.length
+      level=0
+      redraw()
+    }
+    host.querySelector('.row').append(swap)
+  }
+  function redraw(){
+    chart=grid(...(initial.bounds||[]))
+    const facts=paint(chart,data,level)
+    svg.innerHTML=chart.svg()
+    host.querySelector('.facts').innerHTML=facts.filter(Boolean).map(s=>'<div>'+s+'</div>').join('')
+    if(slider)slider.value=data.x
+    previous.disabled=!level
+    advance.textContent=buttons[level]||'Сначала'
+  }
+  advance.onclick=()=>{level=(level+1)%(buttons.length+1);redraw()}
+  previous.onclick=()=>{level=Math.max(0,level-1);redraw()}
+  host.querySelector('.reset').onclick=()=>{data=structuredClone(initial);level=0;redraw()}
+  if(slider)slider.oninput=()=>{data.x=+slider.value;redraw()}
+  svg.onpointerdown=e=>{
+    drag=e.target.closest('[data-drag]')?.dataset.drag
+    if(drag)svg.setPointerCapture(e.pointerId)
+  }
+  svg.onpointermove=e=>{
+    if(!drag||!svg.hasPointerCapture(e.pointerId))return
+    const [x,y]=chart.read(new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()))
+    if(slider)data.x=Math.max(range[0],Math.min(range[1],x))
+    else{
+      if(Math.abs(x)>5||Math.abs(y)>4)return
+      const other=data[drag==='A'?'B':'A']
+      if(x===other[0]&&y===other[1])return
+      data[drag]=[x,y]
+    }
+    redraw()
+  }
+  svg.onlostpointercapture=()=>drag=null
+  redraw()
+}
+
+lab('mid','Середина отрезка и проекции на оси',{A:[-4,4],B:[2,-2]},
+  ['Показать середину','Абсцисса','Ордината','Проверить'],(g,{A,B},k)=>{
+    const M=middle(A,B)
+    for(const P of [A,B,M]){
+      if(k>=2)g.segment(P,[P[0],0],xColor,2,'5 5')
+      if(k>=3)g.segment(P,[0,P[1]],yColor,2,'5 5')
+    }
+    g.segment(A,B,green,4)
+    g.point('A',A,purple,-14,-12,true);g.point('B',B,purple,14,-12,true)
+    if(k)g.point('M',M,green,(A[0]-B[0])*(A[1]-B[1])<0?-18:18,19)
+    return ['A '+pairText(A)+', B '+pairText(B),k?'AM = MB':'M (?; ?)',
+      k>=2&&'<span class="x">x<sub>0</sub> = '+fraction(num(A[0])+' + '+term(B[0]))+' = '+decimal(M[0])+'</span>',
+      k>=3&&'<span class="y">y<sub>0</sub> = '+fraction(num(A[1])+' + '+term(B[1]))+' = '+decimal(M[1])+'</span>',
+      k===4&&'<b class="z">M '+pairText(M)+'</b>']
+  })
+lab('reverse','Восстановление точки B по A и M',{},['Продлить AM','Показать координаты','Обобщить'],(g,_,k)=>{
+  const A=[-4,-3],M=[0,1],B=[4,5]
+  g.segment(A,M,xColor,4)
+  if(k){g.segment(M,B,yColor,4);g.point('B',B,yColor,16,6)}
+  g.point('A',A,xColor);g.point('M',M,green,-17,-10)
+  return ['A (−4; −3), M (0; 1)','AM = MB',k>=2?'B (4; 5)':'B (?; ?)',
+    k===3&&'x<sub>2</sub> = 2x<sub>0</sub> − x<sub>1</sub>',k===3&&'y<sub>2</sub> = 2y<sub>0</sub> − y<sub>1</sub>']
+})
+lab('median','Медиана BM',{bounds:[-2,6]},['Отметить середину AC','Провести медиану','Сверить ответ'],(g,_,k)=>{
+  const A=[3,-2],B=[2,3],C=[7,4],M=middle(A,C)
+  g.segment(A,B,purple,3);g.segment(B,C,purple,3);g.segment(A,C,xColor,4)
+  if(k>=2)g.segment(B,M,green,4)
+  g.point('A',A,purple,0,26);g.point('B',B,purple,-15,-12);g.point('C',C)
+  if(k)g.point('M',M,green,18,4)
+  return [k?'AM = MC':'BM = ?',k>=2&&'M (5; 1)',k===3&&'BM = '+root(13)]
+})
+lab('two','Положения D на прямой y = −1',{bounds:[-3,5],x:2},['Записать уравнение','Показать обе точки'],(g,{x},k)=>{
+  const C=[3,2],D=[x,-1],s=(x-3)**2+9
+  g.segment([-3,-1],[9,-1],xColor,2,'6 5')
+  if(k===2)for(const u of [-1,7]){
+    g.segment(C,[u,-1],green,3,'5 5')
+    if(x!==u)g.point(u===7?'D₂':'D₁',[u,-1],green,0,25)
+  }
+  g.segment(C,D,s===25?green:yColor,4);g.point('C',C);g.point('D',D,s===25?green:yColor,0,26,true)
+  return ['D '+pairText(D),'<span class="'+(s===25?'z':'y')+'">CD² = '+s+'</span>',k&&'(x − 3)² + 9 = 25',k===2&&'x = −1 или x = 7']
+},[-2,8])
+lab('equal','Точка M на оси абсцисс',{x:0},['Записать условие','Составить уравнение','Сверить ответ'],(g,{x},k)=>{
+  const A=[-1,-1],B=[2,4],M=[x,0],a=(x+1)**2+1,b=(x-2)**2+16
+  g.segment(A,M,xColor,4);g.segment(B,M,yColor,4,'8 5')
+  g.point('A',A,xColor,-16,21);g.point('B',B,yColor);g.point('M',M,a===b?green:purple,x<2?-18:18,-12,true)
+  return ['M '+pairText(M),'<span class="x">MA² = '+a+'</span> &nbsp; <span class="y">MB² = '+b+'</span>',
+    a===b&&'<b class="z">MA = MB</b>',k&&'MA² = MB²',k>=2&&'(x + 1)² + 1 = (x − 2)² + 16',k===3&&'Ответ: M (3; 0)']
+},[-5,5])
+lab('para','Диагонали параллелограмма ABCD',{bounds:[-8,7]},['Провести AC','Найти середину','Построить D','Сверить ответ'],(g,_,k)=>{
+  const A=[-5,1],B=[-4,4],C=[-1,5],D=[-2,2],M=middle(A,C)
+  g.segment(A,B,purple,3);g.segment(B,C,purple,3)
+  if(k)g.segment(A,C,xColor,4)
+  if(k>=2)g.segment(B,M,yColor,4,'6 4')
+  if(k>=3){
+    g.segment(M,D,yColor,4,'6 4');g.segment(C,D,purple,3);g.segment(D,A,purple,3)
+    g.point('D',D,purple,14,20)
+  }
+  g.point('A',A,purple,-16,10);g.point('B',B,purple,-12,-12);g.point('C',C)
+  if(k>=2)g.point('M',M,green,-22,8)
+  return [k?'AM = MC':'D (?; ?)',k>=2&&'M (−3; 3)',k>=3&&'BM = MD',k===4&&'<b class="z">D (−2; 2)</b>']
+})
