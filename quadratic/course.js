@@ -41,39 +41,49 @@ function system(first,second) {
     <span>${first},<br>${second}.</span></span>`;
 }
 
-function assessment(n,variants) {
-  const sheets = variants.map((items,i)=>`<article class="sheet">
-    <h3>Самостоятельная работа № ${n} – вариант ${i+1}</h3>
-    <p>Фамилия и имя __________________________________</p>
-    <p>Решите неравенства.</p>
-    <ol>${items.map(item=>`<li>${item}</li>`).join('')}</ol>
-  </article>`);
-  return section(`Самостоятельная работа № ${n} на 15 минут`,panel(
-    switcher(['Вариант 1','Вариант 2'],'work'+n,sheets)+
-    '<button type="button" class="primary print-work">Печать обоих вариантов</button>'));
+// Equal spacing keeps the sign of each interval legible, regardless of root distance.
+function axis(points, signs, op='', result='') {
+  const closed = op==='≥' || op==='≤';
+  const cells = [...signs].map((sign,i)=>{
+    const selected = op && (sign==='+' ? '≥>'.includes(op) : '≤<'.includes(op));
+    const mark = i<points.length ? `<span class="cut ${closed?'solid':''}"><span>${points[i]}</span></span>` : '';
+    return `<span class="zone ${selected?'take':''}"><b>${sign}</b></span>${mark}`;
+  }).join('');
+  return `<div class="sign-axis" data-step="0">
+    <div class="switches">${['Точки','Знаки',...(result?['Ответ']:[])].map((t,i)=>
+      `<button type="button" aria-pressed="${i===0}">${t}</button>`).join('')}</div>
+    <div class="track">${cells}</div>
+    <output hidden>${result}</output></div>`;
 }
 
 // One trial at a time. Leave the interval chart for the class to construct.
 function probe(kind) {
   return `<div class="probe" data-kind="${kind}">
-    <div class="switches" role="group" aria-label="Выбери значение x">
+    <div class="switches" role="group" aria-label="Выберите значение x">
       ${[-4,-3,-2,0,1,2,3,4,5].map(x=>`<button type="button" aria-pressed="false" value="${x}">${String(x).replace('-','−')}</button>`).join('')}
-    </div><output>Выбери значение x</output></div>`;
+    </div><output>Выберите значение x</output><button type="button" class="primary reveal-sign" hidden>Проверить знак</button></div>`;
 }
 
 function bindProbe(box) {
   const sign = n => n > 0 ? '+' : n < 0 ? '−' : '0';
   const kind = box.dataset.kind;
-  for (const button of box.querySelectorAll('button')) {
+  for (const button of box.querySelectorAll('.switches button')) {
     button.onclick = () => {
-      for (const other of box.querySelectorAll('button')) other.setAttribute('aria-pressed',String(other===button));
+      for (const other of box.querySelectorAll('.switches button')) other.setAttribute('aria-pressed',String(other===button));
       const x = Number(button.value);
       const a = x+3, b = x-1, c = x-3;
       const middle = kind === 'square' ? b*b : b;
       const result = kind === 'ratio'
         ? (b === 0 ? 'Дробь не определена' : `Числитель: ${sign(a*c)}, знаменатель: ${sign(b)}, дробь: ${sign(a*c/b)}`)
         : `Множители: ${[a,middle,c].map(sign).join(', ')}. Произведение: ${sign(a*middle*c)}`;
-      box.querySelector('output').textContent = `x = ${button.textContent}. ${result}`;
+      const output=box.querySelector('output');
+      const reveal=box.querySelector('.reveal-sign');
+      output.textContent=`x = ${button.textContent}. Предположите знак или назовите особый случай.`;
+      reveal.hidden=false;
+      reveal.onclick=()=>{
+        output.textContent=`x = ${button.textContent}. ${result}`;
+        reveal.hidden=true;
+      };
     };
   }
 }
@@ -103,6 +113,14 @@ function ogeCard() {
 }
 
 function bindIntervals(lesson) {
+  lesson.querySelectorAll('.sign-axis').forEach(box=>{
+    const buttons = box.querySelectorAll('button');
+    buttons.forEach((button,index)=>button.onclick=()=>{
+      box.dataset.step=index;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      box.querySelector('output').hidden=index!==2;
+    });
+  });
   lesson.querySelectorAll('.sign-grid button').forEach(button=>{
     button.onclick=()=>{
       const show=button.getAttribute('aria-expanded')!=='true';
@@ -197,10 +215,12 @@ export function buildLessons(question,frac,sketch) {
   ];
   const warm = section('Разминка',panel(
     '<p>Назовите нуль и знаки слева и справа от него.</p>'+
-    drill([['x − 3','3 − | +'],['3 − x','3 + | −'],['2x + 5','−2,5 − | +'],['4 − 3x',fraction('4','3')+' + | −']])+
+    drill([['x − 3',axis([3],'−+')],['3 − x',axis([3],'+−')],
+      ['2x + 5',axis(['−2,5'],'−+')],['4 − 3x',axis([fraction('4','3')],'+−')]])+
     '<p>Как изменятся знаки при умножении на −2?</p>'+
-    drill([['(x + 3)(x − 1)','+ − + → − + − при нулях −3 и 1'],
-      ['(x + 3)²','+ + → − − при нуле −3'],['x² + 2x + 3','(x + 1)² + 2 > 0. После умножения всюду минус.']])));
+    drill([['(x + 3)(x − 1)',axis(["−3",1],'+−+')+answer('После умножения',axis(["−3",1],'−+−'))],
+      ['(x + 3)²',axis(["−3"],'++')+answer('После умножения',axis(["−3"],'−−'))],
+      ['x² + 2x + 3','(x + 1)² + 2 > 0. После умножения всюду минус.']])));
   const signs = section('Почему знаки чередуются?',panel(`
     <div class="rule">(x + 3)(x − 1)(x − 3)</div>
     <p>Откройте строки по очереди. Сколько множителей меняют знак в каждой точке?</p>
@@ -221,16 +241,19 @@ export function buildLessons(question,frac,sketch) {
     <p>Первое неравенство удобно решить с помощью параболы. А у второго три разных нуля. Может ли парабола пересечь ось Ox трижды?</p>
     <p>При x = 2 и x = 4 первые два множителя положительны. В обоих ли случаях подходит x?</p>`)) +
   section('Где может измениться знак?',panel(`
-    <p>Сравни x = 4 и x = 5. Придумай ещё одно число из того же промежутка. Придётся ли проверять каждое число?</p>
+    <p>Сравните x = 4 и x = 5. Придумайте ещё одно число из того же промежутка. Придётся ли проверять каждое число?</p>
     ${probe('product')}
     <p>Каждый линейный множитель меняет знак только при переходе через свой нуль. Между соседними нулями знаки всех множителей постоянны. Поэтому достаточно одной пробы на каждом промежутке.</p>`)) +
-  signs +
-  tasks('У доски',[
-    ['1) (x + 3)(x − 1)(x − 3) > 0','(−3; 1) ∪ (3; +∞)'],
-    ['2) (x + 3)(x − 1)(x − 3) ≤ 0','(−∞; −3] ∪ [1; 3]'],
+  signs + section('Какой знак справа?',panel(
+    '<p>Возьмите x = 8. Назовите знак произведения устно.</p>'+drill([
+      ['(x − 2)(x + 5)(x − 7)','+'],['(2 − x)(x + 5)(x − 7)','−'],
+      ['(2 − x)(x + 5)(7 − x)','+'],['−(2 − x)(x + 5)(7 − x)','−']
+    ]))) + tasks('У доски',[
+    ['1) (x + 5)(x − 2)(x − 4) > 0',axis(['−5',2,4],'−+−+','>','(−5; 2) ∪ (4; +∞)')],
+    ['2) (x + 5)(x − 2)(x − 4) ≤ 0',axis(['−5',2,4],'−+−+','≤','(−∞; −5] ∪ [2; 4]')],
     ['3) (4 − x)(x + 2)(x − 1) ≥ 0','(−∞; −2] ∪ [1; 4]'],
     ['4) x(x + 4)(x − 2)(x − 5) < 0','(−4; 0) ∪ (2; 5)']
-  ]) + training() +
+  ]) + training('Самопроверка – два задания на выбор') +
   tasks('Какой способ удобнее?',[
     ['x² − 7x + 8 < 0. Нужно ли раскладывать на множители?','Нет. Удобно использовать параболу.'],
     ['(x² − 9)(x − 2) ≥ 0. Стоит ли раскрывать скобки?','Удобнее сохранить произведение. Ответ: [−3; 2] ∪ [3; +∞)']
@@ -244,29 +267,39 @@ export function buildLessons(question,frac,sketch) {
     <div class="rule">(x + 3)(x − 1)²(x − 3) > 0</div>
     <p>Сравните знаки при x = 0 и x = 2. Проверьте второе произведение.</p>
     ${probe('square')}
-    ${answer('Сравните знаки выражений x − 2, (x − 2)², (x − 2)³, (x − 2)⁴ слева и справа от 2.',
-      '− → + | + → + | − → + | + → +')}
-    <p>Кратность корня равна числу повторений соответствующего линейного множителя. При переходе через корень нечётной кратности знак меняется, чётной – сохраняется.</p>`)) +
-    tasks('Когда в ответе появится отдельная точка?',[
-      ['(x + 2)(x − 1)² ≤ 0','При x = 1 произведение равно нулю, а по обе стороны от 1 положительно.'+line([-2,1],[[null,-2,false,true],[1,1,true,true]],'Левый луч до минус двух включительно и отдельная точка один','#00765c')+'(−∞; −2] ∪ {1}'],
-      ['(x + 2)(x − 1)² > 0','(−2; 1) ∪ (1; +∞)'],
-      ['(x + 2)(x − 1)³ > 0','(−∞; −2) ∪ (1; +∞)']
-    ]) + tasks('Разложите на множители',[
+    <p>Откройте строки. Когда меняется знак?</p>
+    <table class="sign-grid"><thead><tr><th>Множитель</th><th>x &lt; 2</th><th>x = 2</th><th>x &gt; 2</th></tr></thead>
+    <tbody>${['x − 2','(x − 2)²','(x − 2)³','(x − 2)⁴'].map((name,i)=>
+      `<tr><th><button type="button" aria-expanded="false">${name}</button></th>
+      <td><span hidden>${i%2?'+':'−'}</span></td><td><span hidden>0</span></td><td><span hidden>+</span></td></tr>`).join('')}</tbody></table>
+    ${answer('Сравните знаки слева и справа от 2 у (x − 2)⁷, (x − 2)¹² и (2 − x)⁵.','− → + | + → + | + → −')}
+    <p>Кратность корня показывает, сколько раз повторяется его линейный множитель. При нечётной кратности знак меняется, при чётной сохраняется.</p>`)) +
+    section('Когда в ответе появится отдельная точка?',panel(
+      ['<','≤','>','≥'].map((op,i)=>answer('(x + 2)(x − 1)² '+op+' 0',
+        axis(['−2',1],'−++',op,['(−∞; −2)','(−∞; −2] ∪ {1}','(−2; 1) ∪ (1; +∞)','[−2; +∞)'][i]))).join('')
+    )) + tasks('Разложите на множители',[
       ['2x³ − 8x','2x(x − 2)(x + 2)'],
-      ['x³ − 3x² − 4x + 12','(x − 3)(x − 2)(x + 2)'],
-      ['x³ + 2x² + x','x(x + 1)²'],
-      ['x⁴ − 5x² + 4','(x² − 4)(x² − 1) = (x − 2)(x + 2)(x − 1)(x + 1)']
+      ['x³ + 2x² + x','x(x + 1)²']
     ]) + tasks('У доски',[
-      ['x³ − 4x ≤ 0','(−∞; −2] ∪ [0; 2]'],board[0],board[5]
-    ]) + training() + extra('Дополнительно – ОГЭ № 20',drill([1,2,3,4,6].map(i=>board[i]))) +
-    home(list(['(9 − x)(x² − 81) ≥ 0','(3 − x)(x² + 4x − 21) ≥ 0',
-      '(x² − 2x − 8)(x² − 9x + 20) ≥ 0','(x² + x − 2)(x² + x − 20) ≤ 0',
+      ['x³ − 4x ≤ 0','(−∞; −2] ∪ [0; 2]'],
+      ['(x − 2)(x² − 4) ≤ 0','(x − 2)²(x + 2) ≤ 0<br>(−∞; −2] ∪ {2}'],board[0],
+      ['(x² − 4)(x² − 9) ≤ 0','[−3; −2] ∪ [2; 3]']
+    ]) + section('Каков знак общего множителя?',panel(answer(board[9][0],
+      '−x² − 64 < 0 при любом x. При делении знак меняется.<br>x² ≥ 64<br>Ответ: '+board[9][1]))) +
+    training('Самопроверка – № 1, остальные по желанию') +
+    extra('Дополнительно – разложение и ОГЭ № 20',drill([
+      ['x³ − 3x² − 4x + 12','(x − 3)(x − 2)(x + 2)'],
+      ['x⁴ − 5x² + 4','(x² − 4)(x² − 1)'],
+      ...[1,2,3,4,5,6].map(i=>board[i])
+    ])) +
+    home(list(['(9 − x)(x² − 81) ≥ 0','(x² + x − 2)(x² + x − 20) ≤ 0',
       'x²(−x² − 25) ≤ 25(−x² − 25)'])+
+      answer('По желанию',list(['(3 − x)(x² + 4x − 21) ≥ 0','(x² − 2x − 8)(x² − 9x + 20) ≥ 0']))+
       '<p>ОГЭ № 13. Решения запишите в тетради. Выберите один ответ в каждом задании.</p>'+ogeCard());
 
   const seventhLesson = extra('Сверка домашнего задания',list([
-    '(−∞; −9] ∪ {9}','(−∞; −7] ∪ {3}','(−∞; −2] ∪ {4} ∪ [5; +∞)','[−5; −2] ∪ [1; 4]','(−∞; −5] ∪ [5; +∞)'
-  ])) + tasks('Разминка',[
+    '(−∞; −9] ∪ {9}','[−5; −2] ∪ [1; 4]','(−∞; −5] ∪ [5; +∞)'
+  ])+answer('По желанию',list(['(−∞; −7] ∪ {3}','(−∞; −2] ∪ {4} ∪ [5; +∞)']))) + tasks('Разминка',[
     ['Разложите x² + x − 6 и x² − 7x + 10','(x + 3)(x − 2) и (x − 5)(x − 2)'],
     ['При каких x выражение (x − 2)² положительно?','x ≠ 2']
   ]) + section('Что изменится при делении?',panel(`
@@ -275,12 +308,27 @@ export function buildLessons(question,frac,sketch) {
     ${answer('Сравните ответы. Что происходит при x = −2?',
       line([-2,4],[[-2,4,true,true]],'От −2 до 4 включительно','#00765c')+'[−2; 4]'+
       line([-2,4],[[-2,4,false,true]],'От −2 исключительно до 4 включительно','#2654ba')+'(−2; 4]')}
-    <p>Почему знаки дроби и произведения совпадают при x ≠ −2?</p>
-    ${answer('Обоснование','Умножение дроби на положительное число (x + 2)² даёт произведение и сохраняет знак.')}
+    ${answer('Можно ли сразу умножить обе части на x + 2 и получить x − 4 ≤ 0?',
+      'Нет. При x = −3 знаменатель отрицателен. Полученное неравенство верно, но исходная дробь равна 7.')}
+    ${answer('Почему знаки дроби и произведения совпадают при x ≠ −2?',
+      'Умножение на положительное число (x + 2)² сохраняет знак.')}
+    `)) + section('Назовите точки устно',panel(
+      '<p>Какие точки выколоты? Какие закрашены?</p>'+drill([
+        [fraction('x − 3','x + 5')+' ≥ 0','○ −5 ● 3'],
+        [fraction('x + 2','x − 4')+' < 0','○ −2 ○ 4'],
+        [fraction('(x − 1)²','x + 3')+' ≤ 0','○ −3 ● 1'],
+        [fraction('x − 2','(x + 1)²')+' ≥ 0','○ −1 ● 2'],
+        [fraction('(x − 2)(x + 3)','x − 2')+' ≥ 0','● −3 ○ 2']
+      ]))) + tasks('Решите в тетради',[
+        [fraction('x + 3','x − 5')+' > 0','(−∞; −3) ∪ (5; +∞)'],
+        [fraction('2 − x','x + 4')+' ≥ 0','(−4; 2]']
+      ]) + section('Когда меняется знак дроби?',panel(`
     <div class="rule">${fraction('(x + 3)(x − 3)','x − 1')} ≥ 0</div>
     ${probe('ratio')}
-    ${answer('Сверка','[−3; 1) ∪ [3; +∞)')}`)) +
-    section('Метод интервалов для дробей',panel(list([
+    ${answer('Сверка','[−3; 1) ∪ [3; +∞)')}
+    ${answer('Сравните '+fraction('x − 2','x − 2')+' и '+fraction('x − 2','(x − 2)²')+' слева и справа от 2.',
+      'В обеих дробях x ≠ 2. У первой знак сохраняется (1 + 1 = 2), у второй меняется (1 + 2 = 3).')}`)) +
+  section('Метод интервалов для дробей',panel(list([
       'Запишите ограничения исходных знаменателей до сокращения. Перенесите всё влево и приведите к общей дроби.',
       'Разложите числитель и знаменатель на множители. Отметьте нули и запрещённые значения. Запрещённые точки всегда выколоты.',
       'Определите знаки пробными точками или по кратности. Для каждого значения сложите кратности в числителе и знаменателе.',
@@ -288,26 +336,32 @@ export function buildLessons(question,frac,sketch) {
     ]))) + tasks('У доски',[
       [fraction('x − 2','(x + 1)²')+' < 0','(−∞; −1) ∪ (−1; 2)'],
       [fraction('(x + 2)²(x − 5)','x − 1')+' ≤ 0','{−2} ∪ (1; 5]'],
-      [fraction('2','x − 1')+' ≥ 1',fraction('3 − x','x − 1')+' ≥ 0 ⇒ (1; 3]']
     ]) + tasks('Найдите ошибку',[
       [fraction('(x − 2)(x + 1)','x − 2')+' ≥ 0<br>Ответ ученика: [−1; +∞)','При x = 2 исходная дробь не определена. Ответ: [−1; 2) ∪ (2; +∞)'],
-      [fraction('x² + x − 6','x² − 7x + 10')+' ≥ 0','x ≠ 2, x ≠ 5. Ответ: (−∞; −3] ∪ (5; +∞)']
-    ]) + training() + extra('Дополнительно',drill([
+      [fraction('x² + x − 6','x² − 7x + 10')+' ≤ 0<br>Ответ ученика: [−3; 5)','x ≠ 2, x ≠ 5. Ответ: [−3; 2) ∪ (2; 5)']
+    ]) + training('Самопроверка – одно задание на выбор') + extra('Дополнительно',drill([
+      [fraction('2','x − 1')+' ≥ 1',fraction('3 − x','x − 1')+' ≥ 0 ⇒ (1; 3]'],
       [fraction('x² − 9','x² − 4x + 4')+' ≤ 0','[−3; 2) ∪ (2; 3]'],
       [fraction('x⁴ − 1','x² + 1')+' < 0','(−1; 1)']
     ]));
 
   const eighthLesson = tasks('Разминка',[
-    ['Меняется ли знак дроби '+fraction('(x − 2)³','(x − 2)²')+' при переходе через 2?','Да. При x = 2 дробь не определена.'],
-    ['Какие значения принимает −x² − 64?','(−∞; −64]']
-  ]) + tasks('У доски',[board[8],board[9],
-    [fraction('x² − 5x + 6','(x − 2)²')+' ≤ 0','(2; 3]']
-  ]) + assessment(2,[
-    ['(x + 1)(x − 2)(x − 5) > 0','(x − 3)²(x + 2) ≤ 0',`${fraction('x + 4','x − 1')} ≥ 0`,`${fraction('x(x − 3)','x + 2')} < 0`],
-    ['(x + 5)(x + 2)(x − 1) < 0','(x + 3)²(x − 2) ≥ 0',`${fraction('x − 4','x + 1')} ≤ 0`,`${fraction('x(x + 3)','x − 2')} > 0`]
-  ]) + training('Практика после самостоятельной работы') + extra('Дополнительно',drill([board[7],
-    [fraction('(x + 1)²(x − 2)³','(x − 4)²(x + 3)')+' > 0','(−∞; −3) ∪ (2; 4) ∪ (4; +∞)']
-  ])) + home(list([
+    ['(x + 3)(x − 2)² ≤ 0','(−∞; −3] ∪ {2}'],
+    [fraction('x − 5','x + 2')+' ≥ 0','(−∞; −2) ∪ [5; +∞)']
+  ]) + section('Самостоятельная работа № 2',panel('15 минут')) +
+    tasks('У доски',[
+      board[8],
+      [fraction('x² − 5x + 6','(x − 2)²')+' ≤ 0','(2; 3]']
+    ]) + training('Самопроверка – одно задание на выбор') +
+    extra('Дополнительно',drill([board[7],
+      [fraction('(x + 1)²(x − 2)³','(x − 4)²(x + 3)')+' > 0','(−∞; −3) ∪ (2; 4) ∪ (4; +∞)']
+    ])) + tasks('Какой способ выбрать? Объясните устно',[
+      ['x² − 7x + 3 > 0','Парабола'],
+      ['(x − 4)(x + 2)(x − 7) ≤ 0','Метод интервалов'],
+      ['(x − 5)² < 0','Квадрат неотрицателен'],
+      [fraction('x + 3','x − 2')+' ≥ 0','Метод интервалов'],
+      ['(x² + 5)(x − 3) > 0','Первый множитель всегда положителен']
+    ]) + home(list([
     fraction('(x − 2)²(x + 1)','x − 4')+' ≤ 0',
     fraction('x² − 6x + 9','x² − 1')+' ≥ 0',
     fraction('x² + x − 12','(x − 3)²')+' ≤ 0'
@@ -340,12 +394,6 @@ export function buildLessons(question,frac,sketch) {
         }
       };
     }
-    const print = lesson.querySelector('.print-work');
-    if (print) print.onclick = () => {
-      lesson.classList.add('printing');
-      window.print();
-      lesson.classList.remove('printing');
-    };
     return lesson;
   });
 }
