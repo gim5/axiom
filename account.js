@@ -9,14 +9,25 @@
     location.replace("index.html");
   }
   async function rpc(op, credential, version_no = null, payload = null) {
-    const response = await fetch(base, {
-      method:'POST', headers:{apikey,'Content-Type':'application/json'},
-      credentials:'omit', cache:'no-store', redirect:'error', signal:AbortSignal.timeout(12000),
-      body:JSON.stringify({op, credential, version_no, payload})
-    });
-    if (!response.ok) throw Error();
-    const raw = await response.text();
-    return raw ? JSON.parse(raw) : null;
+    const body = JSON.stringify({op, credential, version_no, payload});
+    const options = {method:'POST', credentials:'omit', cache:'no-store', redirect:'error', body};
+    const request = async (url, headers, ms) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const response = await fetch(url, {...options, headers, signal:controller.signal});
+        if (!response.ok) throw Object.assign(Error(), {http:response.status});
+        const raw = await response.text();
+        return raw ? JSON.parse(raw) : null;
+      } finally { clearTimeout(timer); }
+    };
+    try {
+      return await request(base, {apikey,'Content-Type':'application/json'}, 6500);
+    } catch (error) {
+      if (error.http || error instanceof SyntaxError) throw error;
+      // A plain POST avoids a separate browser preflight. Keep credentials in the body.
+      return request(new URL('/functions/v1/axiom-rpc',base), {'Content-Type':'text/plain'}, 12000);
+    }
   }
   function persist() { sessionStorage.setItem(key, JSON.stringify(session)); }
   function notice(message) {
@@ -129,7 +140,12 @@
         }
         sessionStorage.setItem(key,JSON.stringify({...result,until:Date.now()+7190000}));
         location.reload();
-      } catch { status.textContent='Вход временно недоступен. Материалы открыты без входа.'; }
+      } catch (error) {
+        status.textContent = error.name === 'SecurityError' || error.name === 'QuotaExceededError'
+          ? 'Браузер запретил сохранение сеанса. Разреши хранение данных сайта.'
+          : error.http ? 'Ошибка сервера (' + error.http + '). Сообщи учителю.'
+          : 'Не удалось связаться с кабинетом. Попробуй другую сеть или браузер. Уроки открыты без входа.';
+      }
       finally { find('.ax-main').disabled=false; }
     };
   });
