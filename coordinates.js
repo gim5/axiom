@@ -253,10 +253,10 @@ function quiz(){
 quiz()
 
 // Для доски используем тот же загрузчик двух вариантов, что и на уроках Бернулли.
-const workMinutes=[5,8,11,8,10]
+const workMinutes=[5,8,11,8,10,11]
 let stopWork
 function openLesson(){
-  const route=location.hash.match(/^#lesson-([1-5])(-work)?$/)
+  const route=location.hash.match(/^#lesson-([1-6])(-work)?$/)
   const number=Number(route?.[1]||1)
   const work=Boolean(route?.[2])
   const lesson=$('lesson-'+number)
@@ -587,3 +587,38 @@ lab('touch-task','Касание оси ординат',{bounds:[-7,8,2]},['От
   g.point('P',P,purple,-15,-14)
   return [k?'T (0; 7)':'T (?; ?)',k>=2&&'R = PT = |−6| = 6',k===3&&'<b class="z">(x + 6)² + (y − 7)² = 36</b>']
 })
+
+const squareSteps = [...document.querySelectorAll('#complete-square [aria-live] > div')]
+const squareLabels = ['Сгруппировать','Выделить квадрат по x','Выделить квадрат по y','Свернуть квадраты','Показать ответ']
+function showSquares(count){
+  squareSteps.forEach((step,i)=>step.hidden=i>=count)
+  const next=$('square-next')
+  next.hidden=count===squareSteps.length
+  next.textContent=squareLabels[count]||''
+  next.onclick=()=>showSquares(count+1)
+}
+$('square-reset').onclick=()=>showSquares(0)
+showSquares(0)
+
+const squareRange=$('square-range')
+function drawSquareCase(reveal){
+  const c=Number(squareRange.value)
+  const g=grid()
+  $('square-c').textContent=num(c)
+  let result=''
+  if(reveal){
+    if(c>0)g.circle([1,-1],Math.sqrt(c))
+    if(c>=0)g.point('A',[1,-1],green,17,22)
+    result=c>0?'Окружность с центром A (1; −1), R = '+length(c)+'.':
+      c===0?'Одна точка A (1; −1).':'Таких точек нет.'
+  }
+  $('square-board').innerHTML=boardMarkup(g,'Координатная плоскость при c = '+num(c))
+  $('square-result').innerHTML=result
+}
+squareRange.oninput=()=>drawSquareCase(false)
+$('square-check').onclick=()=>drawSquareCase(true)
+$('square-start').onclick=()=>{
+  squareRange.value=4
+  drawSquareCase(false)
+}
+drawSquareCase(false)
