@@ -420,3 +420,12 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .sign-axis output {color:#00644b}
 .course .sign-axis .switches {gap:4px}
 .course .sign-axis .switches button {padding:8px}
+
+.sign-grid .positive {color:#00765c}
+.sign-grid .negative {color:#ac3037}
+.comparison {max-width:680px;margin:0 auto 18px;text-align:center}
+.comparison strong {color:#5439c2;background:#efebff;border-radius:6px}
+.comparison .track {margin:38px 12px 44px;font:clamp(18px,2vw,25px) Cambria,serif}
+.comparison .cut {background:#433d84}
+.comparison:not(.show-signs) .zone b {visibility:hidden}
+.comparison button {min-height:44px;padding:8px 18px}
