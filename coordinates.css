@@ -82,3 +82,14 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
   .chapters a{padding:10px 12px}
   .chapters{gap:7px}
 }
+.equations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));column-gap:18px}
+#circle-editor label{display:grid;grid-template-columns:24px 1fr 40px;align-items:center;gap:12px;font-weight:800}
+#circle-editor .x input{accent-color:#175ab5}
+#circle-editor .y input{accent-color:#a34206}
+#circle-editor .z input{accent-color:#006849}
+#live-equation{margin:0 0 16px}
+#point-tabs button{min-width:44px}
+#point-tabs button.done:not([aria-pressed=true]){background:#def7ee;color:#006849}
+#point-feedback{font-size:1em}
+#plots{margin-top:12px;grid-template-columns:1fr 1fr}
+@media(max-width:680px){#plots{grid-template-columns:1fr}}

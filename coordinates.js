@@ -254,7 +254,7 @@ quiz()
 
 // Уроки 2 и 3. Ссылки на уроки работают и после перезагрузки.
 function openLesson(){
-  const target=/^#lesson-[123]$/.test(location.hash)?location.hash:'#lesson-1'
+  const target=/^#lesson-[12345]$/.test(location.hash)?location.hash:'#lesson-1'
   document.querySelectorAll('main article').forEach(el=>el.hidden='#'+el.id!==target)
   document.querySelectorAll('.chapters a').forEach(a=>{
     if(a.hash===target)a.setAttribute('aria-current','page')
@@ -282,7 +282,7 @@ const pairText=p=>'('+p.map(decimal).join('; ')+')'
 const middle=(a,b)=>a.map((v,i)=>(v+b[i])/2)
 const fraction=s=>'<span class="frac"><span>'+s+'</span><span>2</span></span>'
 const purple='#5942be'
-function grid(xMin=-6,yMax=5){
+function grid(xMin=-6,yMax=5,scale=1){
   const X=x=>28+(x-xMin)*36,Y=y=>30+(yMax-y)*36
   const lines=[],ticks=[],dots=[]
   function segment(a,b,color='#dce2f1',width=1,dash=''){
@@ -296,13 +296,18 @@ function grid(xMin=-6,yMax=5){
   segment([xMin-.4,0],[xMin+12.5,0],'#646b8a',2)
   segment([0,yMax-10.4],[0,yMax+.5],'#646b8a',2)
   lines.push(`<path d="M468 ${Y(0)-5}l10 5-10 5M${X(0)-5} 22l5-10 5 10" fill="none" stroke="#646b8a" stroke-width="2"/>`)
-  for(let x=xMin;x<=xMin+12;x++)textAt(X(x)-(x?0:12),Y(0)+19,num(x))
-  for(let y=yMax-10;y<=yMax;y++)if(y)textAt(X(0)-16,Y(y)+5,num(y))
+  for(let x=xMin;x<=xMin+12;x++)textAt(X(x)-(x?0:12),Y(0)+19,num(x*scale))
+  for(let y=yMax-10;y<=yMax;y++)if(y)textAt(X(0)+(xMin===-7&&scale===2?17:-16),Y(y)+5,num(y*scale))
   textAt(476,Y(0)-12,'x',purple);textAt(X(0)+17,21,'y',purple)
   function point(name,p,color=purple,dx=14,dy=-12,movable=false){
     dots.push(`<g ${movable?'class="handle" data-drag="'+name+'"':''}><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="8" fill="${color}" stroke="white" stroke-width="2"/><text class="label" x="${X(p[0])+dx}" y="${Y(p[1])+dy}" text-anchor="middle" style="--tone:${color}">${name}</text>${movable?'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="20" fill="transparent"/>':''}</g>`)
   }
-  return {segment,point,svg:()=>lines.concat(ticks,dots).join(''),read:p=>[xMin+Math.round((p.x-28)/36),yMax-Math.round((p.y-30)/36)]}
+  function circle([x,y],r){
+    lines.push(`<circle cx="${X(x/scale)}" cy="${Y(y/scale)}" r="${r*36/scale}" stroke="${purple}" stroke-width="3.5" fill="#6048d409"/>`)
+  }
+  const scaled=p=>p.map(v=>v/scale)
+  return {circle,segment:(a,b,...rest)=>segment(scaled(a),scaled(b),...rest),
+    point:(name,p,...rest)=>point(name,scaled(p),...rest),svg:()=>lines.concat(ticks,dots).join(''),read:p=>[Math.round(scale*(xMin+(p.x-28)/36)),Math.round(scale*(yMax-(p.y-30)/36))]}
 }
 
 function lab(id,title,initial,buttons,paint,range){
@@ -420,4 +425,145 @@ lab('para','Диагонали параллелограмма ABCD',{bounds:[-8,
   g.point('A',A,purple,-16,10);g.point('B',B,purple,-12,-12);g.point('C',C)
   if(k>=2)g.point('M',M,green,-22,8)
   return [k?'AM = MC':'D (?; ?)',k>=2&&'M (−3; 3)',k>=3&&'BM = MD',k===4&&'<b class="z">D (−2; 2)</b>']
+})
+
+// § 9. Уравнение окружности
+function boardMarkup(g,title){
+  return `<svg class="board" viewBox="0 0 490 420" role="img" aria-label="${title}">${g.svg()}</svg>`
+}
+lab('locus','Проверка точек для уравнения x² + y² = 25',{},
+  ['Проверить A','Проверить B','Проверить C','Проверить D','Показать фигуру'],(g,_,k)=>{
+    const facts=['x² + y² = 25']
+    if(k===5)g.circle([0,0],5)
+    const candidates=[[3,4],[1,1],[0,-5],[5,1]]
+    candidates.forEach(([x,y],i)=>{
+      const square=x*x+y*y,ok=square===25,name='ABCD'[i]
+      g.point(name,[x,y],i>=k?purple:ok?green:yColor,16,-12)
+      facts.push(name+' '+pairText([x,y])+(i>=k?'':` <b class="${ok?'z':'y'}">${square} ${ok?'=':'≠'} 25</b>`))
+    })
+    if(k===5)facts.push('O (0; 0), R = 5')
+    return facts
+  })
+lab('derive-circle','Радиус AM окружности с центром A',{},
+  ['Провести радиус','Записать расстояние','Возвести в квадрат','Проверить обратное'],(g,_,k)=>{
+    const A=[-2,-1],M=[1.2,1.4]
+    g.circle(A,4)
+    if(k)g.segment(A,M,green,4)
+    g.point('A',A,purple,-17,20);g.point('M',M,green,15,-14)
+    const sum='<span class="x">(x − a)²</span> + <span class="y">(y − b)²</span>'
+    return ['A (a; b), M (x; y)',k&&'AM = R',k>=2&&root(sum)+' = R',k>=3&&sum+' = R²',
+      k===4&&'<div class="final">AM² = R², R &gt; 0<br>⇒ AM = R<br>⇒ M лежит на окружности.</div>']
+  })
+
+const editor=$('circle-editor'),knobs=[...editor.querySelectorAll('input')]
+const disk=editor.querySelector('svg'),axes=grid()
+function squared(variable,offset){
+  return offset?'('+variable+(offset>0?' − ':' + ')+Math.abs(offset)+')²':variable+'²'
+}
+function plotCircle(){
+  const [a,b,r]=knobs.map(input=>+input.value)
+  knobs.forEach(input=>input.nextElementSibling.textContent=num(input.value))
+  const g=grid(),A=[a,b]
+  g.circle(A,r)
+  g.segment(A,[a+r,b],green,4)
+  g.point('A',A,purple,-14,-13,true)
+  disk.innerHTML=g.svg()
+  $('live-equation').innerHTML=`<span class="x">${squared('x',a)}</span> + <span class="y">${squared('y',b)}</span> = <b class="z">${r*r}</b>`
+}
+knobs.forEach(input=>input.oninput=plotCircle)
+function moveCentre(x,y){
+  knobs[0].value=x
+  knobs[1].value=y
+  plotCircle()
+}
+disk.onpointerdown=e=>{
+  if(e.target.closest('[data-drag]'))disk.setPointerCapture(e.pointerId)
+}
+disk.onpointermove=e=>{
+  if(disk.hasPointerCapture(e.pointerId)){
+    moveCentre(...axes.read(new DOMPoint(e.clientX,e.clientY).matrixTransform(disk.getScreenCTM().inverse())))
+  }
+}
+$('origin').onclick=()=>moveCentre(0,0)
+$('circle-reset').onclick=()=>{knobs[2].value=3;moveCentre(-2,1)}
+plotCircle()
+$('plots').innerHTML=[[0,0,2],[-1,2,5]].map(([x,y,r],i)=>{
+  const g=grid(-6,7)
+  g.circle([x,y],r);g.point('O',[x,y])
+  const label=(i+1)+') O '+pairText([x,y])+', R = '+r
+  return '<div>'+boardMarkup(g,label)+label+'</div>'
+}).join('')
+
+// № 334. До ответа показываем только координаты выбранной точки.
+const samples=[[-3,0],[-5,-2],[1,0],[-4,3],[-7,-3],[-9,0]]
+const solved=new Set()
+let activeSample=0
+const tabs=samples.map((_,i)=>{
+  const button=document.createElement('button')
+  button.textContent='ABCDEF'[i]
+  button.onclick=()=>selectSample(i)
+  $('point-tabs').append(button)
+  return button
+})
+function selectSample(i,attempt){
+  activeSample=i
+  const p=samples[i],name=tabs[i].textContent
+  const d=(p[0]+6)**2+(p[1]-1)**2
+  const kind=d===10?0:d<10?1:2
+  const attempted=attempt!==undefined
+  if(attempt===kind)solved.add(i)
+  const ok=solved.has(i)
+  tabs.forEach((tab,j)=>{
+    tab.setAttribute('aria-pressed',j===i)
+    tab.classList.toggle('done',solved.has(j))
+  })
+  $('point-name').textContent=name+' '+pairText(p)
+  const g=grid(-10,6)
+  if(attempted||ok){
+    g.circle([-6,1],Math.sqrt(10))
+    g.segment([-6,1],p,green,3)
+    g.point('O',[-6,1],purple,0,-15)
+  }
+  g.point(name,p,ok?green:purple,14,-14)
+  $('point-plot').innerHTML=boardMarkup(g,'Точка '+name+' '+pairText(p))
+  const feedback=$('point-feedback')
+  feedback.className=ok?'correct':attempted?'wrong':''
+  const comparison='O'+name+'² = '+d+(kind===0?' = R²':(kind===1?' < ':' > ')+'10')
+  feedback.textContent=ok?'Верно! '+comparison:attempted?comparison+'. Выберите ещё раз.':''
+  $('point-vote').querySelectorAll('button').forEach(button=>button.disabled=ok)
+  $('point-next').hidden=!ok||solved.size===samples.length
+  if(solved.size===samples.length)feedback.textContent+=' Все шесть точек проверены.'
+}
+$('point-vote').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>selectSample(activeSample,i))
+$('point-next').onclick=()=>selectSample(samples.findIndex((_,j)=>!solved.has(j)))
+$('point-reset').onclick=()=>{solved.clear();selectSample(0)}
+selectSample(0)
+
+lab('radius-task','Радиус MK',{bounds:[-7,5,2]},['Провести радиус','Найти R²','Сверить ответ'],(g,_,k)=>{
+  const M=[-3,1],K=[-1,5]
+  if(k===3)g.circle(M,Math.sqrt(20))
+  if(k)g.segment(M,K,green,4)
+  g.point('M',M,purple,-16,20);g.point('K',K,green,-15,-10)
+  return [k?'R = MK':'R² = ?',k>=2&&'R² = 2² + 4² = 20',k===3&&'<b class="z">(x + 3)² + (y − 1)² = 20</b>']
+})
+lab('diameter-task','Окружность с диаметром AB',{bounds:[-6,4,2]},['Отметить центр','Найти R²','Сверить ответ'],(g,_,k)=>{
+  const A=[2,-7],B=[-2,3],O=middle(A,B)
+  if(k===3)g.circle(O,Math.sqrt(29))
+  g.segment(A,B,xColor,4)
+  if(k>=2)g.segment(O,A,green,4)
+  g.point('A',A,purple,16,16);g.point('B',B,purple,-15,-10)
+  if(k)g.point('O',O,green,19,3)
+  return [k?'O (0; −2)':'O (?; ?)',k>=2&&'R² = OA² = 29',k===3&&'<b class="z">x² + (y + 2)² = 29</b>']
+})
+lab('touch-task','Касание оси ординат',{bounds:[-7,8,2]},['Отметить точку касания','Найти радиус','Сверить ответ'],(g,_,k)=>{
+  const P=[-6,7],T=[0,7]
+  if(k===3)g.circle(P,6)
+  if(k){
+    g.segment(P,T,green,4)
+    g.segment([-.9,7],[-.9,6.1],xColor,2)
+    g.segment([-.9,6.1],[0,6.1],xColor,2)
+    g.point('T',T,green,25,6)
+  }
+  g.point('P',P,purple,-15,-14)
+  return [k?'T (0; 7)':'T (?; ?)',k>=2&&'R = PT = |−6| = 6',k===3&&'<b class="z">(x + 6)² + (y − 7)² = 36</b>']
 })
