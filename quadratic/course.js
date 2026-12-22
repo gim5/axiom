@@ -42,23 +42,27 @@ function system(first,second) {
 }
 
 // Equal spacing keeps the sign of each interval legible, regardless of root distance.
-function axis(points, signs, op='', result='') {
+function track(points, signs, op='') {
   const closed = op==='≥' || op==='≤';
   const cells = [...signs].map((sign,i)=>{
     const selected = op && (sign==='+' ? '≥>'.includes(op) : '≤<'.includes(op));
     const mark = i<points.length ? `<span class="cut ${closed?'solid':''}"><span>${points[i]}</span></span>` : '';
     return `<span class="zone ${selected?'take':''}"><b>${sign}</b></span>${mark}`;
   }).join('');
+  return `<div class="track">${cells}</div>`;
+}
+
+function axis(points, signs, op='', result='') {
   return `<div class="sign-axis" data-step="0">
     <div class="switches">${['Точки','Знаки',...(result?['Ответ']:[])].map((t,i)=>
       `<button type="button" aria-pressed="${i===0}">${t}</button>`).join('')}</div>
-    <div class="track">${cells}</div>
+    ${track(points, signs, op)}
     <output hidden>${result}</output></div>`;
 }
 
 // One trial at a time. Leave the interval chart for the class to construct.
-function probe(kind) {
-  return `<div class="probe" data-kind="${kind}">
+function ratioProbe() {
+  return `<div class="probe" data-kind="ratio">
     <div class="switches" role="group" aria-label="Выберите значение x">
       ${[-4,-3,-2,0,1,2,3,4,5].map(x=>`<button type="button" aria-pressed="false" value="${x}">${String(x).replace('-','−')}</button>`).join('')}
     </div><output>Выберите значение x</output><button type="button" class="primary reveal-sign" hidden>Проверить знак</button></div>`;
@@ -66,16 +70,14 @@ function probe(kind) {
 
 function bindProbe(box) {
   const sign = n => n > 0 ? '+' : n < 0 ? '−' : '0';
-  const kind = box.dataset.kind;
+
   for (const button of box.querySelectorAll('.switches button')) {
     button.onclick = () => {
       for (const other of box.querySelectorAll('.switches button')) other.setAttribute('aria-pressed',String(other===button));
       const x = Number(button.value);
       const a = x+3, b = x-1, c = x-3;
-      const middle = kind === 'square' ? b*b : b;
-      const result = kind === 'ratio'
-        ? (b === 0 ? 'Дробь не определена' : `Числитель: ${sign(a*c)}, знаменатель: ${sign(b)}, дробь: ${sign(a*c/b)}`)
-        : `Множители: ${[a,middle,c].map(sign).join(', ')}. Произведение: ${sign(a*middle*c)}`;
+      const result = b === 0 ? 'Дробь не определена' :
+        `Числитель: ${sign(a*c)}, знаменатель: ${sign(b)}, дробь: ${sign(a*c/b)}`;
       const output=box.querySelector('output');
       const reveal=box.querySelector('.reveal-sign');
       output.textContent=`x = ${button.textContent}. Предположите знак или назовите особый случай.`;
@@ -120,6 +122,14 @@ function bindIntervals(lesson) {
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
       box.querySelector('output').hidden=index!==2;
     });
+  });
+  lesson.querySelectorAll('.comparison button').forEach(button=>{
+    button.onclick=()=>{
+      const show=button.getAttribute('aria-expanded')!=='true';
+      button.setAttribute('aria-expanded',String(show));
+      button.textContent=show?'Скрыть знаки':'Показать знаки';
+      button.closest('.comparison').classList.toggle('show-signs',show);
+    };
   });
   lesson.querySelectorAll('.sign-grid button').forEach(button=>{
     button.onclick=()=>{
@@ -222,13 +232,15 @@ export function buildLessons(question,frac,sketch) {
       ['(x + 3)²',axis(["−3"],'++')+answer('После умножения',axis(["−3"],'−−'))],
       ['x² + 2x + 3','(x + 1)² + 2 > 0. После умножения всюду минус.']])));
   const signs = section('Почему знаки чередуются?',panel(`
-    <div class="rule">(x + 3)(x − 1)(x − 3)</div>
-    <p>Откройте строки по очереди. Сколько множителей меняют знак в каждой точке?</p>
+    <div class="rule">(x + 3)(x − 1)(x − 3) > 0</div>
+    <p>Найдите нули множителей и отметьте их на числовой прямой.</p>
+    <p>Назовите знаки каждого множителя на промежутках. Для проверки нажмите на множитель.</p>
     <table class="sign-grid"><thead><tr><th>x</th><th>(−∞;−3)</th><th>(−3;1)</th><th>(1;3)</th><th>(3;+∞)</th></tr></thead>
     <tbody>${['x + 3','x − 1','x − 3','Итог'].map((name,i)=>
       '<tr><th><button type="button" aria-expanded="false">'+name+'</button></th>'+
-      [...['−+++','−−++','−−−+','−+−+'][i]].map(s=>'<td><span hidden>'+s+'</span></td>').join('')+'</tr>').join('')}</tbody></table>
-    ${answer('Сверка','Меняется знак одного множителя, поэтому меняется знак произведения. При > 0 получаем (−3; 1) ∪ (3; +∞).')}`)) +
+      [...['−+++','−−++','−−−+','−+−+'][i]].map(s=>'<td><span class="'+(s==='+'?'positive':'negative')+'" hidden>'+s+'</span></td>').join('')+'</tr>').join('')}</tbody></table>
+    <p>Какие промежутки войдут в ответ? Сколько множителей меняют знак при переходе через каждый нуль?</p>
+    ${answer('Сверка','Внутри промежутка знаки множителей постоянны. При переходе через каждый нуль знак меняет один множитель, поэтому меняется знак произведения.'+axis(['−3',1,3],'−+−+','>','(−3; 1) ∪ (3; +∞)'))}`)) +
     section('Алгоритм для различных простых корней',panel(list([
       'Оставьте справа ноль. Разложите левую часть на множители.',
       'Отметьте нули по возрастанию. При > и < точки выколите, при ≥ и ≤ закрасьте.',
@@ -238,12 +250,7 @@ export function buildLessons(question,frac,sketch) {
   const fifthLesson = warm + section('Что изменит третий множитель?',panel(`
     <div class="rule">(x + 3)(x − 1) > 0</div>
     <div class="rule">(x + 3)(x − 1)(x − 3) > 0</div>
-    <p>Первое неравенство удобно решить с помощью параболы. А у второго три разных нуля. Может ли парабола пересечь ось Ox трижды?</p>
-    <p>При x = 2 и x = 4 первые два множителя положительны. В обоих ли случаях подходит x?</p>`)) +
-  section('Где может измениться знак?',panel(`
-    <p>Сравните x = 4 и x = 5. Придумайте ещё одно число из того же промежутка. Придётся ли проверять каждое число?</p>
-    ${probe('product')}
-    <p>Каждый линейный множитель меняет знак только при переходе через свой нуль. Между соседними нулями знаки всех множителей постоянны. Поэтому достаточно одной пробы на каждом промежутке.</p>`)) +
+    <p>Как определить, где второе произведение положительно, если параболу уже использовать нельзя?</p>`)) +
   signs + section('Какой знак справа?',panel(
     '<p>Возьмите x = 8. Назовите знак произведения устно.</p>'+drill([
       ['(x − 2)(x + 5)(x − 7)','+'],['(2 − x)(x + 5)(x − 7)','−'],
@@ -263,10 +270,18 @@ export function buildLessons(question,frac,sketch) {
     ['(3 − x)(x + 1) > 0','(−1; 3)'],
     ['(x − 2)² сравните с нулём при >, ≥, <, ≤','По порядку – ℝ ∖ {2}, ℝ, ∅, {2}']
   ]) + section('Всегда ли знаки чередуются?',panel(`
-    <div class="rule">(x + 3)(x − 1)(x − 3) > 0</div>
-    <div class="rule">(x + 3)(x − 1)²(x − 3) > 0</div>
-    <p>Сравните знаки при x = 0 и x = 2. Проверьте второе произведение.</p>
-    ${probe('square')}
+    <div class="comparison">
+      <div class="rule">(x + 3)<strong>(x − 1)</strong>(x − 3)</div>
+      ${track(['−3',1,3],'−+−+')}
+      <div class="rule">(x + 3)<strong>(x − 1)²</strong>(x − 3)</div>
+      ${track(['−3',1,3],'+−−+')}
+      <button type="button" class="primary" aria-expanded="false">Показать знаки</button>
+    </div>
+    <ol class="steps">
+      <li>Изменились ли нули произведения?</li>
+      <li>Как ведёт себя знак каждого произведения при переходе через 1?</li>
+      <li>Почему во втором случае знак сохраняется?</li>
+    </ol>`)) + section('Кратность корня',panel(`
     <p>Откройте строки. Когда меняется знак?</p>
     <table class="sign-grid"><thead><tr><th>Множитель</th><th>x &lt; 2</th><th>x = 2</th><th>x &gt; 2</th></tr></thead>
     <tbody>${['x − 2','(x − 2)²','(x − 2)³','(x − 2)⁴'].map((name,i)=>
@@ -324,7 +339,7 @@ export function buildLessons(question,frac,sketch) {
         [fraction('2 − x','x + 4')+' ≥ 0','(−4; 2]']
       ]) + section('Когда меняется знак дроби?',panel(`
     <div class="rule">${fraction('(x + 3)(x − 3)','x − 1')} ≥ 0</div>
-    ${probe('ratio')}
+    ${ratioProbe()}
     ${answer('Сверка','[−3; 1) ∪ [3; +∞)')}
     ${answer('Сравните '+fraction('x − 2','x − 2')+' и '+fraction('x − 2','(x − 2)²')+' слева и справа от 2.',
       'В обеих дробях x ≠ 2. У первой знак сохраняется (1 + 1 = 2), у второй меняется (1 + 2 = 3).')}`)) +
