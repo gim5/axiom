@@ -9,10 +9,10 @@
   <title>Декартовы координаты | Аксиома</title>
   <link rel="stylesheet" href="classwork.css?v=zoom1">
   <script defer src="classwork.js?v=optional1"></script>
-  <script type="module" src="coordinates.js?v=13"></script>
+  <script type="module" src="coordinates.js?v=14"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="coordinates.css?v=14">
+  <link rel="stylesheet" href="coordinates.css?v=15">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
@@ -25,9 +25,25 @@
       <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice">Тренажёры</a><a href="lessons.html" aria-current="page">Уроки</a></nav>
     </div>
   </header>
+  <dialog id="descartes" aria-labelledby="descartes-title">
+    <div class="history-card">
+      <form method="dialog"><button aria-label="Закрыть" autofocus><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M4 4L16 16M4 16L16 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form>
+      <div class="history-person">
+        <img src="assets/descartes.webp" width="480" height="480" loading="lazy" alt="Художественный портрет Рене Декарта, созданный с помощью ИИ">
+        <div><h2 id="descartes-title">Рене Декарт</h2><p>1596–1650</p></div>
+      </div>
+      <h3>Почему координаты называют декартовыми?</h3>
+      <p>Их назвали в честь французского математика и философа Рене Декарта. В 1637 году в книге «Геометрия» он показал, как описывать кривые уравнениями и решать геометрические задачи с помощью алгебры.</p>
+      <p class="history-example">Уравнение <strong>x² + y² = 25</strong> задаёт окружность радиуса 5 с центром в начале координат.</p>
+      <p>Декарт родился во Франции, много лет жил в Нидерландах, а в конце жизни по приглашению королевы Кристины переехал в Швецию. Сегодня его родной город называется Декарт.</p>
+    </div>
+  </dialog>
   <main>
 <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
-<div class="lesson-heading"><h1>Декартовы координаты</h1></div>
+<div class="lesson-heading">
+  <h1>Декартовы координаты</h1>
+  <button type="button" id="about-coordinates" aria-label="Почему координаты называют декартовыми?" aria-haspopup="dialog" aria-controls="descartes"><span aria-hidden="true">?</span></button>
+</div>
 <nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><a href="#lesson-7">Урок 7</a><a href="#lesson-8">Урок 8</a><a href="#lesson-9">Урок 9</a><a href="#lesson-10">Урок 10</a><a href="#lesson-11">Урок 11</a><a href="#lesson-12">Урок 12</a></nav>
 <article id="lesson-1"><h2>Расстояние между двумя точками</h2>
 <section><h3>Разминка</h3>
