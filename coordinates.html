@@ -12,7 +12,7 @@
   <script type="module" src="coordinates.js?v=14"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="coordinates.css?v=15">
+  <link rel="stylesheet" href="coordinates.css?v=16">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
@@ -44,7 +44,25 @@
   <h1>Декартовы координаты</h1>
   <button type="button" id="about-coordinates" aria-label="Почему координаты называют декартовыми?" aria-haspopup="dialog" aria-controls="descartes"><span aria-hidden="true">?</span></button>
 </div>
-<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><a href="#lesson-7">Урок 7</a><a href="#lesson-8">Урок 8</a><a href="#lesson-9">Урок 9</a><a href="#lesson-10">Урок 10</a><a href="#lesson-11">Урок 11</a><a href="#lesson-12">Урок 12</a></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lesson-lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="3" y="7" width="10" height="8" rx="2"/>
+    <path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2"/>
+  </symbol>
+</svg>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 2</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 3</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 4</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 5</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 6</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 7</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 8</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 9</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 10</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 11</span>
+  <span aria-disabled="true"><svg aria-hidden="true" width="14" height="14"><use href="#lesson-lock"/></svg>Урок 12</span>
+</nav>
 <article id="lesson-1"><h2>Расстояние между двумя точками</h2>
 <section><h3>Разминка</h3>
 <div class="pair"><div id="warm"></div><div>
@@ -105,7 +123,7 @@
 <h4>№ 304 по желанию</h4>
 <p>Докажите, что точки M (−4; 5), N (−10; 7) и K (8; 1) лежат на одной прямой, и укажите, какая из них лежит между двумя другими.</p>
 </section>
-<a href="#lesson-2">Урок 2 →</a>
+
 </article>
 <article id="lesson-2" hidden>
 <h2>Координаты середины отрезка</h2>
@@ -155,7 +173,7 @@
 <details><summary>Подсказка</summary>Найдите середину AB. Какой отрезок теперь нужно разделить пополам?</details>
 <details><summary>Ответ</summary>(3; −0,5)</details></section>
 </details>
-<a href="#lesson-3">Урок 3 →</a>
+
 </article>
 <article id="lesson-3" hidden>
 <h2>Решение задач методом координат</h2>
@@ -192,7 +210,7 @@
 <h4>№ 307</h4>Найдите координаты точки, принадлежащей оси ординат и равноудалённой от точек D (−2; −3) и E (4; 1).
 <h4>№ 310</h4>Четырёхугольник ABCD – параллелограмм, A (−2; −2), C (4; 1), D (−1; 1). Найдите координаты вершины B.
 <h4>№ 311</h4>Докажите, что четырёхугольник ABCD с вершинами в точках A (−2; 8), B (3; −3), C (6; 2) и D (1; 13) является параллелограммом.</section>
-<a href="#lesson-4">Урок 4 →</a>
+
 </article>
 <article id="lesson-4" hidden>
 <h2>Уравнение фигуры. Уравнение окружности</h2>
@@ -247,7 +265,7 @@
 <ol class="math equations"><li>x² + y² = 4;</li><li>(x + 1)² + (y − 2)² = 25.</li></ol>
 <details><summary>Сверить чертёж</summary><div id="plots" class="pair"></div></details></section>
 </details>
-<a href="#lesson-5">Урок 5 →</a>
+
 </article>
 <article id="lesson-5" hidden>
 <h2>Составление уравнения окружности</h2>
@@ -291,7 +309,7 @@
 <h4>№ 339</h4>Докажите, что отрезок CD является хордой окружности x² + (y − 9)² = 169, если C (5; −3), D (−12; 4).
 <h4>№ 341</h4>Составьте уравнение окружности, центр которой находится на прямой y = −5 и которая касается оси абсцисс в точке S (2; 0).
 </section>
-<a href="#lesson-6">Урок 6 →</a>
+
 </article>
 <article id="lesson-6" hidden>
 <h2>Преобразование уравнения окружности</h2>
@@ -361,7 +379,7 @@
 <h4>№ 347</h4>Докажите, что треугольник с вершинами в точках A (−1; −2), B (−1; 2), C (5; 2) является прямоугольным, и составьте уравнение окружности, описанной около этого треугольника.
 <details><summary>Сверка</summary>AB ⟂ BC. Середина AC – точка (2; 0). <div class="math">(x − 2)² + y² = 13</div></details></section>
 </details>
-<a href="#lesson-7">Урок 7 →</a>
+
 </article>
 <article id="lesson-7" hidden>
 <h2>Уравнение прямой</h2>
@@ -435,7 +453,7 @@
 <ol><li>оси абсцисс;</li><li>оси ординат.</li></ol>
 <h4>№ 363</h4>Составьте уравнение прямой, проходящей через точки:
 <ol><li>A (2; −5) и B (−3; 10);</li><li>C (6; −1) и D (24; 2).</li></ol></section>
-<a href="#lesson-8">Урок 8 →</a>
+
 </article>
 <article class="coord-pair" id="lesson-8" hidden>
 <h2>Решение задач на уравнение прямой</h2>
@@ -485,7 +503,7 @@
 <h4>№ 372</h4>Докажите, что окружность (x − 5)² + (y − 5)² = 9 и прямая x + y = 7 пересекаются, и найдите координаты их точек пересечения.
 <details><summary>Ответ</summary>(2; 5) и (5; 2).</details></section>
 </details>
-<a href="#lesson-9">Урок 9 →</a>
+
 </article>
 <article class="coord-pair" id="lesson-9" hidden>
 <h2>Угловой коэффициент прямой</h2>
@@ -568,7 +586,7 @@
 <div class="math">1) y = 9x − 16;</div>
 <h4>Дополнительная задача</h4>Точки A (2; 5), B (−4; 1) и C (4; −3) – вершины треугольника ABC. Составьте уравнение прямой, содержащей медиану AM.
 </section>
-<a href="#lesson-10">Урок 10 →</a></article>
+</article>
 <article class="coord-pair" id="lesson-10" hidden>
 <h2>Параллельность прямых. Решение задач</h2>
 <a class="work-link" href="#lesson-10-work">Самостоятельная работа</a>
@@ -594,7 +612,7 @@
 <h4>Задача</h4>Составьте уравнение прямой, параллельной прямой y = −2x + 5 и проходящей через центр окружности x² + y² + 8x − 6y + 16 = 0.
 <details><summary>Ответ</summary>O (−4; 3), y = −2x − 5.</details></section>
 </details>
-<a href="#lesson-11">Урок 11 →</a></article>
+</article>
 <article class="coord-pair" id="lesson-11" hidden>
 <h2>Повторение и систематизация</h2>
 <section><h3>Вспомним формулы</h3>Запишите по памяти формулы расстояния, середины отрезка и углового коэффициента. Затем сверьтесь.<div class="pair lab" id="recall"></div></section>
@@ -622,7 +640,7 @@
 <p>5) Найдите координаты точки, принадлежащей оси абсцисс и равноудалённой от точек A (−2; 1) и B (4; 5).</p><details><summary>Подсказка</summary>Какая координата равна нулю? Приравняйте квадраты расстояний.</details><details><summary>Ответ</summary>(3; 0)</details>
 <p>6) Составьте уравнение прямой, которая параллельна прямой y = 3x + 4 и проходит через центр окружности x² + y² − 4x + 6y + 4 = 0.</p><details><summary>Подсказка</summary>Что определяет наклон? Где взять точку искомой прямой?</details><details><summary>Ответ</summary>y = 3x − 9</details>
 <div class="row"><button id="print-practice">Печать / Сохранить PDF</button></div></section>
-<a href="#lesson-12">Урок 12 →</a></article>
+</article>
 <article id="lesson-12" hidden><h2>Контрольная работа № 3</h2>
 <section><h3>Декартовы координаты</h3><p>6 заданий</p>
 <p>Запишите фамилию и номер варианта. Приведите решение каждого задания и запишите ответ.</p>
