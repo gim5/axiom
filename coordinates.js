@@ -1315,3 +1315,10 @@ lab('parallel-proof','Параллелограмм OABC',{},['Четырёхуг
   }
   window.addEventListener('afterprint',()=>document.body.classList.remove('print-training'))
 }
+
+const historyDialog = $('descartes')
+$('about-coordinates').onclick = () => historyDialog.showModal()
+historyDialog.onclick = event => {
+  if (event.target === historyDialog) historyDialog.close()
+}
+window.addEventListener('hashchange', () => historyDialog.close())

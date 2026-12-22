@@ -163,3 +163,28 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
 .reserve{margin:0 0 20px}
 .reserve>summary{padding:15px 20px;border:1px solid #d6d2fb;background:white;border-radius:16px}
 .reserve[open]>summary{margin-bottom:14px}
+
+body main .lesson-heading{justify-content:flex-start;gap:4px}
+#about-coordinates{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;background:transparent;border:0;box-shadow:none}
+#about-coordinates span{display:grid;place-items:center;width:23px;height:23px;border:1px solid #aeb1c8;border-radius:50%;color:#676c88;font:600 15px/1 var(--sans)}
+#about-coordinates:is(:hover,:focus-visible) span{color:var(--blue);border-color:currentColor;background:white}
+#descartes{width:min(570px,94vw);max-width:94vw;max-height:90vh;max-height:90dvh;padding:0;border:0;border-radius:24px;color:#191932;background:white;box-shadow:0 24px 80px #11112a33;overscroll-behavior:contain}
+#descartes::backdrop{background:#12132e88}
+html:has(#descartes[open]){overflow:hidden}
+.history-card{position:relative;padding:clamp(18px,4vw,32px);font:500 clamp(16px,1.3vw,18px)/1.52 var(--sans)}
+.history-card form{position:absolute;top:8px;right:8px}
+.history-card button{display:grid;place-items:center;background:transparent;color:#575c78;width:44px;padding:0;border:0;border-radius:50%}
+.history-card button:focus-visible{outline:2px solid var(--blue)}
+.history-person{display:flex;align-items:center;gap:clamp(12px,3vw,22px);padding-right:26px}
+.history-person img{width:clamp(88px,27vw,154px);height:auto;flex:none;border-radius:16px}
+.history-person h2{margin:0;font-size:clamp(21px,5vw,32px)}
+.history-card p{margin:12px 0 0}
+.history-person p{margin-top:4px;color:#65657d;font-variant-numeric:tabular-nums}
+.history-card h3{margin:20px 0 0;font-size:1.2em}
+.history-example{padding:12px 16px;background:#f3f2ff;border-radius:14px}
+.history-example strong{white-space:nowrap;color:#4834ac}
+@media(max-width:540px){
+  body.algebra main .lesson-heading>h1{font-size:clamp(20px,5.6vw,29px);overflow-wrap:normal}
+}
+@media print{#about-coordinates,#descartes{display:none}}
+@media(max-width:350px){body.algebra main .lesson-heading>h1{width:min-content}}
