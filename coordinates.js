@@ -253,10 +253,10 @@ function quiz(){
 quiz()
 
 // Для доски используем тот же загрузчик двух вариантов, что и на уроках Бернулли.
-const workMinutes={3:11,6:11,8:10}
+const workMinutes={3:11,6:11,8:10,10:11}
 let stopWork
 function openLesson(){
-  const route=location.hash.match(/^#lesson-([1-9])(-work)?$/)
+  const route=location.hash.match(/^#lesson-([1-9]|1[0-2])(-work)?$/)
   const number=Number(route?.[1]||1)
   const work=Boolean(route?.[2] && workMinutes[number])
   const lesson=$('lesson-'+number)
@@ -1096,3 +1096,250 @@ lab('parallel-proof','Параллелограмм OABC',{},['Четырёхуг
     k>=3&&'Обе середины – ('+ratio(1,2)+'; '+fraction('k + b')+').',
     k===4&&'OABC – параллелограмм, поэтому AB ∥ OC.']
 })
+
+// Уроки 10–12. Закрытые варианты остаются у учителя.
+{
+  const fr=ratio,rt=root(3),f=quotient
+  function cards(id,items,draw){
+    let i=0,visible=false
+    panelPlot(id,'Чертёж к вопросу',[],{
+      'Ответ':()=>visible=!visible,
+      'Следующий':()=>{i=(i+1)%items.length;visible=false},
+      'Сначала':()=>{i=0;visible=false}
+    },()=>{
+      const [question,answer]=items[i]
+      return [draw(i),question+(visible?'<div class="result">'+answer+'</div>':'')]
+    })
+  }
+  const warm=[[3,-2],[-2,5],[0,7],[null,-3]]
+  cards('recognise',[
+    ['y = 3x − 2. Какой угол?','Острый'],['y = −2x + 5. Какой угол?','Тупой'],
+    ['y = 7. Чему равен k?','k = 0'],['x = −3. Чему равен k?','k не определён'],
+    ...[45,135,60,120].map(a=>['α = '+a+'°. Чему равен k?',tangentText(a)])
+  ],i=>{
+    if(i>3)return semicircle([45,135,60,120][i-4])
+    const g=grid(-6,5,2),[k,b]=warm[i]
+    plotLine(g,k===null?[1,0,b]:[-k,1,b],[-6,5,2])
+    return g
+  })
+  let pivotStep=0
+  panelPlot('pivot','Прямая через A (2; 6)',[['α',0,179,60,1,a=>a+'°']],{
+    '60°':v=>{v[0]=60;pivotStep=0},'120°':v=>{v[0]=120;pivotStep=0},
+    'Найти k':()=>pivotStep=1,'Уравнение':()=>pivotStep=2,'Обе прямые':()=>pivotStep=3,
+    'Сброс':v=>{v[0]=60;pivotStep=0}
+  },([a])=>{
+    const bounds=[-6,5,2],g=grid(...bounds)
+    function through(t,color){
+      const k=Math.tan(t*Math.PI/180)
+      plotLine(g,t===90?[1,0,2]:[-k,1,6-2*k],bounds,color)
+    }
+    const both=pivotStep===3
+    if(both){through(60,xColor);through(120,yColor)}else through(a,purple)
+    g.segment([2,6],[7,6],xColor,2,'5 4')
+    g.point('A',[2,6],green,-14,22,true)
+    const eq=t=>t===90?'x = 2':t===60?'y = '+rt+'x + 6 − 2'+rt:t===120?'y = −'+rt+'x + 6 + 2'+rt:
+      t===0?'y = 6':'y = tg '+t+'° · (x − 2) + 6'
+    const facts=both?eq(60)+'<br>'+eq(120):'A (2; 6)'+(pivotStep?'<br>'+tangentText(a):'')+(pivotStep>=2?'<br>'+eq(a):'')
+    return [g,facts,both?'':arcMarkup(280,102,38,a)]
+  },(v,_,x,y)=>{
+    if(Math.hypot(x-1,y-3)>.1)v[0]=(Math.round(Math.atan2(y-3,x-1)*180/Math.PI)+180)%180
+    pivotStep=0
+  })
+  const relations=['Пересекаются','Параллельны','Совпадают']
+  const rows=[
+    [[2,-5,9],[-2,5,1],1,'y = '+fr(2,5)+'x − '+fr(9,5),'y = '+fr(2,5)+'x + '+fr(1,5)],
+    [[8,12,15],[4,6,9],1,'y = −'+fr(2,3)+'x + '+fr(5,4),'y = −'+fr(2,3)+'x + '+fr(3,2)],
+    [[7,-2,12],[7,-3,12],0,'y = '+fr(7,2)+'x − 6','y = '+fr(7,3)+'x − 4'],
+    [[3,2,3],[6,4,6],2,'y = −'+fr(3,2)+'x + '+fr(3,2),'y = −'+fr(3,2)+'x + '+fr(3,2)]
+  ]
+  rows.forEach(([a,b,key,u,v],i)=>{
+    const host=$('compare-'+(i+1))
+    host.innerHTML=relations.concat('Сброс').map(t=>'<button>'+t+'</button>').join('')+'<div aria-live="polite"></div>'
+    const out=host.querySelector('div')
+    host.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{
+      if(j===3){out.innerHTML='';return}
+      const g=grid()
+      plotLine(g,a,undefined,xColor);plotLine(g,b,undefined,yColor)
+      out.innerHTML='<div class="pair">'+boardMarkup(g,relations[key])+'<div>'+(j===key?'Верно. ':'Проверьте ответ. ')+relations[key]+
+        '<div class="math xval">'+u+'</div><div class="math yval">'+v+'</div>k<sub>1</sub> = '+fr(-a[0],a[1])+', k<sub>2</sub> = '+fr(-b[0],b[1])+'</div></div>'
+    })
+  })
+  lab('intercept','Прямые в задаче № 400',{bounds:[-6,6,2]},['Первая прямая','Вторая прямая','Точка на Oy','Искомая прямая','Ответ'],(g,{bounds},s)=>{
+    if(s)plotLine(g,[-4,1,2],bounds,xColor)
+    if(s>=2)plotLine(g,[8,1,9],bounds,yColor)
+    if(s>=3)g.point('A',[0,9],green,20,-10)
+    if(s>=4)plotLine(g,[-4,1,9],bounds,green)
+    return [s===2&&'Чему равен x на оси ординат?',s>=3&&'A (0; 9)',s>=4&&'k = 4',s===5&&'y = 4x + 9']
+  })
+  lab('combine','Окружность и параллельные прямые',{bounds:[-6,5,2]},
+    ['Преобразовать уравнение','Выделить квадраты','Окружность','Центр','Данная прямая','Искомая прямая','Ответ','Проверка'],(g,{bounds},s)=>{
+      if(s>=3)g.circle([3,-4],4)
+      if(s>=4)g.point('O',[3,-4],green)
+      if(s>=5)plotLine(g,[-3,1,-7],bounds,xColor)
+      if(s>=6)plotLine(g,[-3,1,-13],bounds,green)
+      return [s===1&&'(x² − 6x) + (y² + 8y) = −9',
+        s===2&&'(x² − 6x + 9) + (y² + 8y + 16) = −9 + 9 + 16',
+        s>=2&&'(x − 3)² + (y + 4)² = 16',s>=4&&'O (3; −4)',s>=5&&'k = 3',
+        s>=6&&'−4 = 3 · 3 + b',s>=7&&'y = 3x − 13',s===8&&'−4 = 9 − 13. Наклон одинаков, −7 ≠ −13.']
+    })
+  panelPlot('bisect','Серединный перпендикуляр',[['y',-4,4,3]],{'Середина':setPlot(0),'Сброс':setPlot(3)},([y])=>{
+    const g=grid(),M=[0,y]
+    g.segment([-3,0],[3,0],purple,4);plotLine(g,[1,0,0])
+    for(const x of [-3,3]){g.segment([x,0],M,green,3);g.point(x<0?'A':'B',[x,0])}
+    g.point('M',M,green,16,-14,true)
+    return [g,'MA² = MB² = '+(9+y*y)]
+  },(v,_,x,y)=>v[0]=clamp(Math.round(y),-4,4))
+  $('fig397').innerHTML=[1,-1].map((sign,i)=>{
+    const g=grid(),b=i?2:3
+    plotLine(g,[-sign/Math.sqrt(3),1,b])
+    return '<div>'+(i?'б) Угол 30° с отрицательным направлением Ox, x = 2'+rt+' при y = 0.':'а) Угол 30°, y = 3 при x = 0.')+boardMarkup(g,'№ 397')+'</div>'
+  }).join('')
+
+  const eqCircle='(x − a)² + (y − b)² = R²'
+  cards('recall',[
+    ['Расстояние между A и B','AB = '+root('(x₂ − x₁)² + (y₂ − y₁)²')],
+    ['Середина AB','x<sub>M</sub> = '+fraction('x₁ + x₂')+'<br>y<sub>M</sub> = '+fraction('y₁ + y₂')],
+    ['Уравнение окружности',eqCircle],['Общее уравнение прямой','ax + by = c. Числа a и b не равны нулю одновременно.'],
+    ['Невертикальная прямая','y = kx + b'],['Угловой коэффициент','k = tg α = '+f('y₂ − y₁','x₂ − x₁')+', x₁ ≠ x₂'],
+    ['Параллельность невертикальных прямых','k<sub>1</sub> = k<sub>2</sub>, b<sub>1</sub> ≠ b<sub>2</sub>'],['Точка на каждой из осей','Ox: M (x; 0)<br>Oy: N (0; y)'],
+    ['Диагонали параллелограмма','Точка пересечения делит каждую диагональ пополам.'],['Равноудалённость','MA = MB, MA² = MB²']
+  ],i=>{
+    const g=grid(),A=[-3,-2],B=[3,2]
+    if(i<2){g.segment(A,B,purple,4);g.point('A',A);g.point('B',B);if(i)g.point('M',[0,0],green)}
+    if(i===2){g.circle([1,1],3);g.point('O',[1,1]);g.segment([1,1],[4,1],green,3)}
+    if(i>=3&&i<=6){plotLine(g,[-1,2,2]);if(i===6)plotLine(g,[-1,2,-4],undefined,green)}
+    if(i===7){g.point('M',[3,0]);g.point('N',[0,3])}
+    if(i===8){
+      const p=[A,[-1,2],B,[1,-2]]
+      p.forEach((a,j)=>g.segment(a,p[(j+1)%4],purple,3))
+      for(let j=0;j<2;j++)g.segment(p[j],p[j+2],green,2,'5 4')
+    }
+    if(i===9){for(const x of [-3,3]){g.point(x<0?'A':'B',[x,0]);g.segment([x,0],[0,3],green,3)}g.point('M',[0,3])}
+    return g
+  })
+  lab('zero-1','Длина и середина AB',{},['Отрезок','Катеты','Длины','Середина','Ответ'],(g,_,s)=>{
+    const A=[-3,4],B=[5,-2],C=[5,4]
+    g.point('A',A);g.point('B',B)
+    if(s)g.segment(A,B,purple,4)
+    if(s>=2){g.segment(A,C,xColor,3);g.segment(B,C,yColor,3)}
+    if(s>=4)g.point('M',[1,1],green)
+    return [s>=3&&'Δx = 8, Δy = −6',s>=4&&'M ('+fraction('−3 + 5')+'; '+fraction('4 − 2')+')',s===5&&'AB = '+root('8² + 6²')+' = 10, M (1; 1)']
+  })
+  lab('zero-2','Окружность с центром A',{bounds:[-6,5,2]},['Точка M','Радиус','Окружность','Ответ','Проверка'],(g,_,s)=>{
+    g.point('A',[-2,3])
+    if(s)g.point('M',[1,-1])
+    if(s>=2)g.segment([-2,3],[1,-1],green,4)
+    if(s>=3)g.circle([-2,3],5)
+    return [s>=2&&'AM² = 3² + (−4)² = 25',s>=4&&'(x + 2)² + (y − 3)² = 25',s===5&&'(1 + 2)² + (−1 − 3)² = 25']
+  })
+  let checked=false,explain=false
+  panelPlot('zero-3','Переместите вершину D',[['x',-6,8,5],['y',-6,6,-3]],{
+    'Проверить':()=>checked=true,'Решение':()=>explain=true,'Сброс':v=>{checked=explain=false;setPlot(5,-3)(v)}
+  },([x,y])=>{
+    const g=grid(-6,5,2),p=[[-3,1],[1,5],[7,3],[x,y]],ok=x===3&&y===-1
+    p.forEach((a,i)=>{g.segment(a,p[(i+1)%4],checked&&ok?green:purple,3);g.point('ABCD'[i],a,purple,14,-14,i===3)})
+    if(checked)for(let i=0;i<2;i++){
+      g.segment(p[i],p[i+2],i?yColor:xColor,2,'6 4')
+      g.point(ok?'':i?'N':'M',middle(p[i],p[i+2]),i?yColor:xColor)
+    }
+    return [g,(checked?(ok?'Верно! Середины совпали.':'Середины AC и BD различны. Проверьте D.'):'')+
+      (explain?'<br>Середина AC – (2; 2).<br>1 + x = 4, 5 + y = 4.<br>D (3; −1)':'')]
+  },(v,_,x,y)=>{v[0]=clamp(Math.round(2*x),-6,8);v[1]=clamp(Math.round(2*y),-6,6)})
+  lab('zero-4','Прямая через A и B',{bounds:[-6,5,2]},['Прямая','Ответ'],(g,{bounds},s)=>{
+    g.point('A',[-2,5]);g.point('B',[4,-4])
+    if(s)plotLine(g,[3,2,4],bounds)
+    return [s===2&&'y = −'+fr(3,2)+'x + 2',s===2&&'3x + 2y = 4']
+  })
+  let distanceStep=0
+  panelPlot('zero-5','Равноудалённая точка на Oy',[['y',-4,5,0]],{
+    'Уравнение':()=>distanceStep=1,'Решение':v=>{distanceStep=2;v[0]=2},
+    'Серединный перпендикуляр':()=>distanceStep=3,'Сброс':v=>{distanceStep=0;v[0]=0}
+  },([y])=>{
+    const g=grid(),M=[0,y]
+    for(const [name,p] of [['A',[-3,1]],['B',[1,5]]]){g.point(name,p);g.segment(p,M,y===2?green:purple,3)}
+    g.point('M',M,green,16,-12,true)
+    if(distanceStep===3){g.segment([-3,1],[1,5],xColor,2);plotLine(g,[1,1,2],undefined,yColor)}
+    return [g,'MA² = '+(9+(y-1)**2)+', MB² = '+(1+(y-5)**2)+
+      (distanceStep?'<br>9 + (y − 1)² = 1 + (y − 5)²':'')+(distanceStep>=2?'<br>8y = 16. Ответ – (0; 2).':'')]
+  },(v,_,x,y)=>v[0]=clamp(Math.round(y),-4,5))
+  const actions=['Выделить полные квадраты','Определить координаты центра','Определить угловой коэффициент','Подставить координаты центра','Найти свободный член','Записать уравнение прямой']
+  const order=[]
+  function renderOrder(){
+    $('ordered').hidden=true
+    $('order-note').textContent=''
+    $('order-choice').innerHTML=''
+    $('order-list').innerHTML=''
+    for(const i of [3,2,0,4,5,1]){
+      const btn=document.createElement('button')
+      btn.textContent=actions[i]
+      btn.disabled=order.includes(i)
+      btn.onclick=()=>{order.push(i);renderOrder()}
+      $('order-choice').append(btn)
+    }
+    order.forEach((i,j)=>{
+      const item=document.createElement('li'),remove=document.createElement('button')
+      item.textContent=actions[i]
+      remove.textContent='Убрать'
+      remove.onclick=()=>{order.splice(j,1);renderOrder()}
+      item.append(remove);$('order-list').append(item)
+    })
+  }
+  $('order-check').onclick=()=>{
+    const missing=[[0,1],[1,3],[2,3],[3,4],[4,5]].find(([a,b])=>order.indexOf(a)>order.indexOf(b))
+    const ok=order.length===6&&!missing
+    $('order-note').textContent=order.length<6?'Выберите все шесть действий.':missing?
+      'Шаг «'+actions[missing[0]]+'» нужен до шага «'+actions[missing[1]]+'».':'Верно! Сверьте вычисления.'
+    $('ordered').hidden=!ok
+  }
+  $('order-reset').onclick=()=>{order.length=0;renderOrder();$('zero-6').querySelector('.reset').click()}
+  renderOrder()
+  lab('zero-6','Прямая через центр окружности',{bounds:[-6,5,2]},['Квадраты','Центр','Наклон','Подстановка','Ответ','Проверка'],(g,{bounds},s)=>{
+    if(s>=2){g.circle([-3,2],3);g.point('O',[-3,2],green)}
+    if(s>=3)plotLine(g,[2,1,1],bounds,xColor)
+    if(s>=5)plotLine(g,[2,1,-4],bounds,green)
+    return [s===1&&'(x² + 6x + 9) + (y² − 4y + 4) = −4 + 9 + 4',s>=1&&'(x + 3)² + (y − 2)² = 9',
+      s>=2&&'O (−3; 2)',s>=3&&'k = −2',s>=4&&'2 = −2 · (−3) + b',s>=5&&'b = −4, y = −2x − 4',s===6&&'2 = 6 − 4. Наклон одинаков, 1 ≠ −4.']
+  })
+  for(const [title,n] of [['Длина отрезка',1],['Середина отрезка',2],['Уравнение окружности',5],['Вершина параллелограмма',3],['Уравнение прямой',7],['Равноудалённая точка',8],['Выделение полных квадратов',6],['Параллельная прямая',10]]){
+    const row=document.createElement('div')
+    row.className='review-choice'
+    row.innerHTML='<strong>'+title+'</strong><button>Умею</button><button>Нужно повторить</button><a hidden href="#lesson-'+n+'">Урок '+n+' →</a>'
+    const buttons=row.querySelectorAll('button')
+    buttons.forEach((btn,i)=>btn.onclick=()=>{
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+      row.querySelector('a').hidden=i===0
+    })
+    $('review-links').append(row)
+  }
+  $('print-practice').onclick=()=>{
+    document.body.classList.add('print-training')
+    window.print()
+  }
+  window.addEventListener('afterprint',()=>document.body.classList.remove('print-training'))
+
+  const clock=$('exam-clock'),play=$('exam-start'),duration=35*60*1000
+  let left=duration,deadline=0,interval
+  function tick(){
+    if(deadline)left=Math.max(0,deadline-Date.now())
+    if(!left){clearInterval(interval);deadline=0}
+    const seconds=Math.ceil(left/1000)
+    clock.textContent=[Math.floor(seconds/60),seconds%60].map(t=>String(t).padStart(2,'0')).join(':')
+    clock.classList.toggle('ending',seconds<=300)
+    play.disabled=!left
+    play.textContent=!left?'Время вышло':deadline?'Пауза':left===duration?'Старт':'Продолжить'
+  }
+  function pauseClock(){
+    tick()
+    clearInterval(interval)
+    deadline=0
+    tick()
+  }
+  play.onclick=()=>{
+    if(deadline)return pauseClock()
+    deadline=Date.now()+left
+    interval=setInterval(tick,250)
+    tick()
+  }
+  $('exam-reset').onclick=()=>{pauseClock();left=duration;tick()}
+  window.addEventListener('hashchange',()=>{if(deadline&&$('lesson-12').hidden)pauseClock()})
+}
