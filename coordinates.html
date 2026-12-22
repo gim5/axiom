@@ -9,10 +9,10 @@
   <title>Декартовы координаты | Аксиома</title>
   <link rel="stylesheet" href="classwork.css?v=zoom1">
   <script defer src="classwork.js?v=zoom1"></script>
-  <script type="module" src="coordinates.js?v=9"></script>
+  <script type="module" src="coordinates.js?v=10"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="coordinates.css?v=8">
+  <link rel="stylesheet" href="coordinates.css?v=9">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
@@ -28,7 +28,7 @@
   <main>
 <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
 <div class="lesson-heading"><h1>Декартовы координаты</h1></div>
-<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 7–12 закрыты</span></nav>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><a href="#lesson-7">Урок 7</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 8–12 закрыты</span></nav>
 <article id="lesson-1"><h2>Расстояние между двумя точками</h2>
 <section><h3>Разминка</h3>
 <div class="pair"><div id="warm"></div><div>
@@ -301,10 +301,73 @@
 <section><details><summary>Доп</summary>
 <h4>№ 347</h4>Докажите, что треугольник с вершинами в точках A (−1; −2), B (−1; 2), C (5; 2) является прямоугольным, и составьте уравнение окружности, описанной около этого треугольника.
 <details><summary>Сверка</summary>AB ⟂ BC. Середина AC – точка (2; 0). <div class="math">(x − 2)² + y² = 13</div></details></details></section>
+<a href="#lesson-7">Урок 7 →</a>
+</article>
+<article id="lesson-7" hidden>
+<h2>Уравнение прямой</h2>
+<section><h3>Разминка</h3>
+<p>Как меняется график функции y = kx + b при изменении k и b?</p>
+<div class="pair lab" id="line-warm"></div>
+<details><summary>Когда прямая проходит через начало координат?</summary>При b = 0.</details>
+<details><summary>Что получится при k = 0?</summary>Горизонтальная прямая y = b.</details></section>
+<section><h3>Любую ли прямую можно задать уравнением y = kx + b?</h3>
+<p>Проведите прямую через A (3; 2) и B (3; −4).</p>
+<div class="pair lab" id="line-vertical"></div>
+<details><summary>Почему не получилось?</summary>Одному значению x = 3 соответствуют разные значения y. У всех точек этой прямой одна и та же абсцисса.<div class="math">x = 3</div></details></section>
+<section><h3>В тетрадь</h3>
+<div class="line-note"><strong>Теорема 10.1</strong><p>Уравнение прямой имеет вид</p>
+<div class="math">ax + by = c,</div>
+<p>где a, b и c – некоторые числа, причём a и b не равны нулю одновременно.</p></div>
+<p>Верно и обратное утверждение. При этом условии любое уравнение вида ax + by = c является уравнением прямой.</p></section>
+<section><h3>Что изменится, если коэффициент равен нулю?</h3>
+<div class="pair lab" id="line-general"></div></section>
+<section><h3>Частные случаи</h3>
+<p><em>В тетрадь</em></p>
+<div class="pair lab" id="line-cases"></div>
+<details><summary>Если b ≠ 0</summary>
+<div class="math">by = −ax + c</div>
+<div class="math">y = −<span class="frac"><span>a</span><span>b</span></span>x + <span class="frac"><span>c</span><span>b</span></span></div></details>
+<details><summary>Если b = 0</summary>
+<div class="math">ax = c, &nbsp; x = <span class="frac"><span>c</span><span>a</span></span></div></details></section>
+<section><h3>№ 356</h3>
+<p>Какие из данных уравнений являются уравнениями прямых:</p>
+<div id="line-quiz" class="pair lab"></div></section>
+<section><h3>№ 359</h3>Составьте уравнение прямой, проходящей через точку A (6; −3) и перпендикулярной оси x. Какие координаты имеет точка пересечения этой прямой с осью x?
+<div class="pair lab" id="line-359"></div></section>
+<section><h3>№ 360</h3>Составьте уравнение прямой, проходящей через точку B (5; −8) и перпендикулярной оси y. Какие координаты имеет точка пересечения этой прямой с осью y?
+<div class="pair lab" id="line-360"></div></section>
+<section><h3>№ 362</h3>Составьте уравнение прямой, проходящей через точки:
+<h4>1) A (1; −3) и B (−2; −9);</h4>
+<div class="pair lab" id="line-362-1"></div>
+<details><summary>Проверка</summary><div class="math">2 · 1 − 5 = −3<br>2 · (−2) − 5 = −9</div></details></section>
+<section><h3>Как составить уравнение прямой по двум различным точкам?</h3>
+<p><em>В тетрадь</em></p>
+<ol><li>Сравните абсциссы точек.</li>
+<li>Если x<sub>1</sub> = x<sub>2</sub>, запишите x = x<sub>1</sub>.</li>
+<li>Если x<sub>1</sub> ≠ x<sub>2</sub>, запишите y = kx + b.</li>
+<li>Подставьте координаты обеих точек и составьте систему уравнений.</li>
+<li>Найдите k и b.</li><li>Запишите уравнение прямой и проверьте его подстановкой координат обеих точек.</li></ol></section>
+<section><h3>№ 362 (2–4)</h3>Составьте уравнение прямой, проходящей через точки:
+<h4>2) C (3; 5) и D (3; −10);</h4><div class="pair lab" id="line-362-2"></div>
+<h4>3) E (−4; −1) и F (9; −1);</h4><div class="pair lab" id="line-362-3"></div>
+<h4>4) M (3; −3) и K (−6; 12).</h4><div class="pair lab" id="line-362-4"></div></section>
+<section><details><summary>Доп</summary>
+<h4>№ 357</h4>Найдите координаты точек пересечения прямой 4x − 5y = 20 с осями координат. Принадлежит ли этой прямой точка:
+<ol><li>A (10; 4);</li><li>B (6; 1);</li><li>C (−1,5; 5,2);</li><li>D (−1; 5)?</li></ol>
+<details><summary>Сверка</summary>С осью абсцисс – (5; 0), с осью ординат – (0; −4). Принадлежит только A.</details></details></section>
+<section><h3>Подведём итоги</h3><ol>
+<li>Любую ли прямую можно задать уравнением y = kx + b?</li>
+<li>Как записать уравнение вертикальной прямой?</li>
+<li>С чего начать составление уравнения прямой по двум точкам?</li></ol></section>
 <section class="home"><h3>Домашнее задание</h3>
+<p>Повторить §§ 9, 10.</p>
 <h4>№ 346 (2)</h4>Докажите, что данное уравнение является уравнением окружности, и укажите координаты центра и радиус этой окружности:
 <div class="math">2) x² + y² − 8x + 4y + 15 = 0.</div>
-<h4>Задача</h4>Найдите на оси абсцисс точку, равноудалённую от точек A (−2; 3) и B (4; 1).</section>
+<h4>№ 358</h4>Найдите координаты точек пересечения прямой 3x + 4y = 12 с осями координат. Какая из точек M (−2; 4) и K (8; −3) принадлежит этой прямой?
+<h4>№ 361</h4>Составьте уравнение прямой, проходящей через точку C (−4; 9) параллельно:
+<ol><li>оси абсцисс;</li><li>оси ординат.</li></ol>
+<h4>№ 363</h4>Составьте уравнение прямой, проходящей через точки:
+<ol><li>A (2; −5) и B (−3; 10);</li><li>C (6; −1) и D (24; 2).</li></ol></section>
 </article>
 <div id="work-view" hidden>
   <a id="return-lesson" href="#lesson-1"></a>
