@@ -253,12 +253,12 @@ function quiz(){
 quiz()
 
 // Для доски используем тот же загрузчик двух вариантов, что и на уроках Бернулли.
-const workMinutes=[5,8,11,8,10,11]
+const workMinutes={3:11,6:11}
 let stopWork
 function openLesson(){
   const route=location.hash.match(/^#lesson-([1-6])(-work)?$/)
   const number=Number(route?.[1]||1)
-  const work=Boolean(route?.[2])
+  const work=Boolean(route?.[2] && workMinutes[number])
   const lesson=$('lesson-'+number)
   const target='#'+lesson.id
   const panel=$('work-panel')
@@ -276,8 +276,8 @@ function openLesson(){
   if(work){
     $('return-lesson').href=target
     $('return-lesson').textContent='← Урок '+number+'. '+lesson.querySelector('h2').textContent
-    if(!stopWork)stopWork=mountClasswork(panel,workMinutes[number-1])
-    panel.querySelector('input[type=number]').value=workMinutes[number-1]
+    if(!stopWork)stopWork=mountClasswork(panel,workMinutes[number])
+    panel.querySelector('input[type=number]').value=workMinutes[number]
     panel.querySelector('[data-reset]').click()
   }
   document.title=(work?'Самостоятельная работа. Урок '+number:lesson.querySelector('h2').textContent)+' | Аксиома'
