@@ -119,3 +119,22 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
 #lesson-7 .line-feedback{min-height:3em;margin-top:12px}
 #lesson-7 .line-feedback.correct{color:#00785b}
 #lesson-7 .line-feedback.retry{color:#993e06}
+.coord-pair .lab input{min-width:0}
+.coord-pair .lab label{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center}
+.coord-pair .lab .row button{min-width:44px}
+.coord-pair .lab svg.board{touch-action:pan-y}
+.coord-pair .lab svg.board.movable{touch-action:none}
+.coord-pair .math{overflow-wrap:anywhere}
+.coord-pair .xval{color:#175ab5}
+.coord-pair .yval{color:#ad4b04}
+.coord-pair .result{color:#00785b}
+.coord-pair .angles{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:10px}
+.coord-pair .angles button{display:grid;place-items:center;gap:8px;min-height:100px}
+.coord-pair .angles .math{margin:0;font-size:20px}
+.coord-pair .angles small{font-size:14px}
+.coord-pair .formula-list button{font:inherit;text-align:left}
+.coord-pair .formula-list{display:grid;gap:8px;margin:12px 0}
+.coord-pair .board .arc{stroke:#00785b;stroke-width:3;fill:#00785b18}
+.coord-pair .board .tick{font-size:14px}
+.coord-pair .math .frac{max-width:100%}
+.coord-pair .board .handle circle:last-of-type{r:21px}
