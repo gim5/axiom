@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070818">
   <title>Декартовы координаты | Аксиома</title>
-  <script type="module" src="coordinates.js?v=5"></script>
+  <script type="module" src="coordinates.js?v=6"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="coordinates.css?v=5">
+  <link rel="stylesheet" href="coordinates.css?v=6">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
@@ -26,7 +26,7 @@
   <main>
 <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
 <div class="lesson-heading"><h1>Декартовы координаты</h1></div>
-<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 4–12 закрыты</span></nav>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 6–12 закрыты</span></nav>
 <article id="lesson-1"><h2>Расстояние между двумя точками</h2>
 <section><h3>Разминка</h3>
 <div class="pair"><div id="warm"></div><div>
@@ -148,5 +148,90 @@
 <h4>№ 307</h4>Найдите координаты точки, принадлежащей оси ординат и равноудалённой от точек D (−2; −3) и E (4; 1).
 <h4>№ 310</h4>Четырёхугольник ABCD – параллелограмм, A (−2; −2), C (4; 1), D (−1; 1). Найдите координаты вершины B.
 <h4>№ 311</h4>Докажите, что четырёхугольник ABCD с вершинами в точках A (−2; 8), B (3; −3), C (6; 2) и D (1; 13) является параллелограммом.</section>
+<a href="#lesson-4">Урок 4 →</a>
 </article>
+<article id="lesson-4" hidden>
+<h2>Уравнение фигуры. Уравнение окружности</h2>
+<section><h3>Домашнее задание</h3>
+<details><summary>Сверить ответы</summary><div class="checks">
+<b>№ 300</b><div>Середина (0; −2). Расстояние 2.</div>
+<b>№ 307</b><div>(0; 0,5)</div>
+<b>№ 310</b><div>B (3; −2)</div>
+<b>№ 311</b><div>Середины AC и BD совпадают в точке (2; 5).</div>
+</div></details></section>
+<section><h3>Разминка</h3>
+<h4>№ 324</h4>Точка A (1; −6) – центр окружности, точка B (10; 6) принадлежит этой окружности. Чему равен радиус окружности?
+<details><summary>Ответ</summary>R = 15</details>
+<h4>№ 326</h4>Какая фигура на координатной плоскости xy является графиком уравнения:
+<ol class="math equations"><li>y = 1;</li><li>y = 3x − 4;</li><li>x = −2;</li><li>(x + 2)² + (y − 3)² = 0;</li><li>xy = 1;</li><li>y = <span data-root="x"></span>?</li></ol>
+<details><summary>Сверить ответы</summary>1)–3) Прямые. 4) Точка (−2; 3). 5) Гипербола. 6) Верхняя половина параболы x = y², включая начало координат.</details></section>
+<section><h3>Какие точки подходят?</h3>
+<div id="locus" class="pair lab"></div>
+<details><summary>В тетрадь</summary>
+<p><b>Уравнением фигуры</b> F, заданной на плоскости xy, называют уравнение с двумя переменными x и y, имеющее такие свойства:</p>
+<ol><li>если точка принадлежит фигуре F, то её координаты являются решением данного уравнения;</li><li>любое решение (x; y) данного уравнения является координатами точки, принадлежащей фигуре F.</li></ol>
+</details></section>
+<section><h3>Как записать уравнение окружности?</h3>
+<div id="derive-circle" class="pair lab"></div>
+<details><summary>В тетрадь</summary>
+<h4>Теорема 9.1</h4><p>Уравнение окружности радиуса R с центром в точке A (a; b) имеет вид</p>
+<div class="math final"><span class="x">(x − a)²</span> + <span class="y">(y − b)²</span> = R²</div>
+<div class="math">A (0; 0) &nbsp; ⇒ &nbsp; x² + y² = R²</div>
+</details></section>
+<section><h3>Что изменится в уравнении?</h3>
+<div id="circle-editor" class="pair lab">
+<svg class="board" viewBox="0 0 490 420" role="img" aria-label="Окружность с подвижным центром A"></svg>
+<div><div class="math" id="live-equation" aria-live="polite"></div>
+<label class="x">a <input type="range" min="-3" max="3" value="-2"><b></b></label>
+<label class="y">b <input type="range" min="-2" max="2" value="1"><b></b></label>
+<label class="z">R <input type="range" min="1" max="3" value="3"><b></b></label>
+<div class="row"><button id="origin">Центр в начале координат</button><button id="circle-reset" aria-label="Сбросить параметры">↺</button></div>
+</div></div></section>
+<section><h3>№ 327</h3>Определите по уравнению окружности координаты её центра и радиус:
+<ol class="math equations"><li>(x − 8)² + (y − 3)² = 25;</li><li>(x + 5)² + y² = 9;</li><li>x² + y² = 7;</li><li>x² + (y + 1)² = 3.</li></ol>
+<details><summary>Ответы</summary><ol class="equations"><li>(8; 3), R = 5</li><li>(−5; 0), R = 3</li><li>(0; 0), R = <span data-root="7"></span></li><li>(0; −1), R = <span data-root="3"></span></li></ol></details></section>
+<section><h3>№ 328</h3>Составьте уравнение окружности, если известны координаты её центра A и радиус R:
+<ol class="math equations"><li>A (3; 4), R = 4;</li><li>A (−2; 0), R = 1;</li><li>A (7; −6), R = <span data-root="2"></span>;</li><li>A (0; 5), R = <span data-root="7"></span>.</li></ol>
+<details><summary>Ответы</summary><ol class="equations math"><li>(x − 3)² + (y − 4)² = 16</li><li>(x + 2)² + y² = 1</li><li>(x − 7)² + (y + 6)² = 2</li><li>x² + (y − 5)² = 7</li></ol></details></section>
+<section><h3>№ 332</h3>Постройте на координатной плоскости окружность, уравнение которой имеет вид:
+<ol class="math equations"><li>x² + y² = 4;</li><li>(x + 1)² + (y − 2)² = 25.</li></ol>
+<details><summary>Сверить чертёж</summary><div id="plots" class="pair"></div></details></section>
+<a href="#lesson-5">Урок 5 →</a>
+</article>
+<article id="lesson-5" hidden>
+<h2>Составление уравнения окружности</h2>
+<section><h3>Разминка</h3>
+<h4>№ 325</h4>Отрезок CD – диаметр окружности. Найдите координаты центра окружности и её радиус, если C (6; −4), D (−2; 10).
+<details><summary>Ответ</summary>Центр (2; 3), R = <span data-root="65"></span>.</details></section>
+<section><h3>№ 334</h3>
+<p>Окружность задана уравнением (x + 6)² + (y − 1)² = 10. Выясните, какие из точек A (−3; 0), B (−5; −2), C (1; 0), D (−4; 3), E (−7; −3), F (−9; 0) лежат: 1) на окружности; 2) внутри окружности; 3) вне окружности.</p>
+<div class="pair lab" id="classify">
+<div id="point-plot"></div>
+<div><div class="row" id="point-tabs"></div>
+<div class="math" id="point-name"></div>
+<div class="row" id="point-vote"><button>На окружности</button><button>Внутри</button><button>Вне</button></div>
+<output id="point-feedback"></output>
+<div class="row"><button id="point-next" hidden>Дальше</button><button id="point-reset" aria-label="Сбросить ответы">↺</button></div></div></div></section>
+<section><h3>№ 336</h3>Составьте уравнение окружности с центром в точке M (−3; 1), проходящей через точку K (−1; 5).
+<div id="radius-task" class="pair lab"></div></section>
+<section><h3>№ 337</h3>Составьте уравнение окружности, диаметром которой является отрезок AB, если A (2; −7), B (−2; 3).
+<div id="diameter-task" class="pair lab"></div></section>
+<section><h3>№ 340</h3>Составьте уравнение окружности, центром которой является точка P (−6; 7) и которая касается оси ординат.
+<div id="touch-task" class="pair lab"></div></section>
+<section><h3>№ 338</h3>Докажите, что отрезок AB является диаметром окружности (x − 5)² + (y + 4)² = 17, если A (1; −5), B (9; −3).
+<details><summary>Сверить вычисления</summary>Середина AB совпадает с центром O (5; −4). OA² = OB² = 17.</details></section>
+<section><details><summary>Доп</summary>
+<h4>№ 342</h4>Сколько существует окружностей, проходящих через точку (3; 5), радиусы которых равны 3<span data-root="5"></span> и центры которых принадлежат оси ординат? Запишите уравнение каждой такой окружности.
+<details><summary>Ответ</summary>Две окружности.<div class="math">x² + (y + 1)² = 45<br>x² + (y − 11)² = 45</div></details>
+<h4>№ 343</h4>Составьте уравнение окружности, центр которой принадлежит оси абсцисс и которая проходит через точки A (−4; 1) и B (8; 5).
+<details><summary>Ответ</summary><div class="math">(x − 3)² + y² = 50</div></details></details></section>
+<section class="home"><h3>Домашнее задание</h3>
+<h4>№ 329</h4>Составьте уравнение окружности, если известны координаты её центра B и радиус R:
+<ol><li>B (−1; 9), R = 9;</li><li>B (−8; −8), R = 3.</li></ol>
+<h4>№ 333</h4>Постройте на координатной плоскости окружность, уравнение которой имеет вид: (x − 4)² + y² = 9.
+<h4>№ 335</h4>Принадлежит ли окружности (x − 2)² + (y + 2)² = 100 точка:
+<ol class="equations"><li>A (8; −8);</li><li>B (6; −9);</li><li>C (−3; 7);</li><li>D (−4; 6)?</li></ol>
+<h4>№ 339</h4>Докажите, что отрезок CD является хордой окружности x² + (y − 9)² = 169, если C (5; −3), D (−12; 4).
+<h4>№ 341</h4>Составьте уравнение окружности, центр которой находится на прямой y = −5 и которая касается оси абсцисс в точке S (2; 0).
+</section></article>
 <button id="to-top">Наверх ↑</button></main></body></html>
