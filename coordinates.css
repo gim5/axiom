@@ -104,3 +104,7 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
 #work-panel:fullscreen .papers article{margin:0;padding:14px}
 #work-panel:fullscreen .paper-tools{margin-top:0}
 #work-panel .papers h2{margin:0;font-size:1.2em}
+#complete-square .group-x{color:#175ab5}
+#complete-square .group-y{color:#ad4b04}
+#square-range{width:100%;margin:16px 0}
+#lesson-6 li details{font:1rem/1.6 var(--sans);margin-bottom:20px}
