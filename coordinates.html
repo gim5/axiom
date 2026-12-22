@@ -9,10 +9,10 @@
   <title>Декартовы координаты | Аксиома</title>
   <link rel="stylesheet" href="classwork.css?v=zoom1">
   <script defer src="classwork.js?v=zoom1"></script>
-  <script type="module" src="coordinates.js?v=11"></script>
+  <script type="module" src="coordinates.js?v=12"></script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="coordinates.css?v=10">
+  <link rel="stylesheet" href="coordinates.css?v=11">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
@@ -28,7 +28,7 @@
   <main>
 <a class="back" href="lessons.html#geometry">← Уроки геометрии</a>
 <div class="lesson-heading"><h1>Декартовы координаты</h1></div>
-<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><a href="#lesson-7">Урок 7</a><a href="#lesson-8">Урок 8</a><a href="#lesson-9">Урок 9</a><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>Уроки 10–12 закрыты</span></nav>
+<nav class="chapters" aria-label="Уроки темы"><a href="#lesson-1" aria-current="page">Урок 1</a><a href="#lesson-2">Урок 2</a><a href="#lesson-3">Урок 3</a><a href="#lesson-4">Урок 4</a><a href="#lesson-5">Урок 5</a><a href="#lesson-6">Урок 6</a><a href="#lesson-7">Урок 7</a><a href="#lesson-8">Урок 8</a><a href="#lesson-9">Урок 9</a><a href="#lesson-10">Урок 10</a><a href="#lesson-11">Урок 11</a><a href="#lesson-12">Урок 12</a></nav>
 <article id="lesson-1"><h2>Расстояние между двумя точками</h2>
 <section><h3>Разминка</h3>
 <div class="pair"><div id="warm"></div><div>
@@ -488,6 +488,51 @@
 <div class="math">1) y = 9x − 16;</div>
 <h4>Дополнительная задача</h4>Точки A (2; 5), B (−4; 1) и C (4; −3) – вершины треугольника ABC. Составьте уравнение прямой, содержащей медиану AM.
 </section>
+<a href="#lesson-10">Урок 10 →</a></article>
+<article class="coord-pair" id="lesson-10" hidden>
+<h2>Параллельность прямых. Решение задач</h2>
+<a class="work-link" href="#lesson-10-work">Самостоятельная работа</a>
+<section><h3>Сверка домашнего задания</h3><details><summary>№ 365</summary><ol><li>(2; −7)</li><li>(4; −1)</li></ol></details><details><summary>№ 389</summary><ol><li>8</li><li>−4</li></ol></details><details><summary>№ 392</summary>y = −0,5x − 4</details><details><summary>№ 394 (1)</summary>y = 9x + 13</details><details><summary>Дополнительная задача</summary>M (0; −1), y = 3x − 1</details></section>
+<section><h3>Разминка</h3><div class="pair lab" id="recognise"></div></section>
+<section><h3>№ 395</h3>Составьте уравнение прямой, которая проходит через точку A (2; 6) и образует с положительным направлением оси абсцисс угол:<ol><li>60°;</li><li>120°.</li></ol><div class="pair lab" id="pivot"></div><details><summary>В тетрадь</summary><ol><li>Найдите k = tg α.</li><li>Запишите y = kx + b.</li><li>Подставьте координаты точки.</li><li>Найдите b.</li><li>Запишите уравнение прямой.</li></ol>При α = 90° прямая через A (x<sub>0</sub>; y<sub>0</sub>) имеет уравнение x = x<sub>0</sub>.</details></section>
+<section><h3>№ 398</h3>Определите, параллельны ли прямые:<h4>1) 2x − 5y = 9 и 5y − 2x = 1;</h4><div id="compare-1" class="choice-set"></div><h4>2) 8x + 12y = 15 и 4x + 6y = 9;</h4><div id="compare-2" class="choice-set"></div><h4>3) 7x − 2y = 12 и 7x − 3y = 12;</h4><div id="compare-3" class="choice-set"></div><h4>4) 3x + 2y = 3 и 6x + 4y = 6.</h4><div id="compare-4" class="choice-set"></div></section>
+<section><h3>№ 400</h3>Составьте уравнение прямой, которая параллельна прямой y = 4x + 2 и пересекает прямую y = −8x + 9 в точке, принадлежащей оси ординат.<div class="pair lab" id="intercept"></div></section>
+<section><h3>Задача</h3>Составьте уравнение прямой, параллельной прямой y = 3x − 7 и проходящей через центр окружности x² + y² − 6x + 8y + 9 = 0.<details><summary>С чего начать?</summary>Что определяет наклон? Как получить точку искомой прямой? Нужно ли вычислять радиус?</details><div class="pair lab" id="combine"></div><details><summary>В тетрадь</summary><ol><li>Выделите полные квадраты.</li><li>Найдите центр окружности.</li><li>Определите угловой коэффициент данной прямой.</li><li>Запишите y = kx + b.</li><li>Подставьте координаты центра и найдите b.</li><li>Запишите уравнение. Проверьте принадлежность центра и параллельность.</li></ol></details></section>
+<section><h3>Найдите ошибку</h3><details><summary>1) Прямые y = 3x + 5 и y = −3x + 5 параллельны, ведь свободные члены равны.</summary>Угловые коэффициенты различны. Прямые пересекаются в точке (0; 5).</details><details><summary>2) M лежит на оси ординат, поэтому M (x; 0).</summary>На оси ординат x = 0, поэтому M (0; y).</details><details><summary>3) Если MA = MB, то M обязательно является серединой AB.</summary>Любая точка серединного перпендикуляра равноудалена от концов отрезка.<div class="pair lab" id="bisect"></div></details></section>
+<section><details><summary>Доп</summary><h4>№ 397</h4>Составьте уравнение прямой, изображённой на рисунке.<div class="pair" id="fig397"></div><details><summary>Ответ</summary>а) y = <span class="frac"><span>x</span><span><span data-root="3"></span></span></span> + 3<br>б) y = −<span class="frac"><span>x</span><span><span data-root="3"></span></span></span> + 2</details><h4>№ 399</h4>Докажите, что прямые 7x − 6y = 3 и 6y − 7x = 6 параллельны.
+<details><summary>Сверка</summary>Умножьте второе уравнение на −1. Левые части одинаковы, правые различны.</details>
+<h4>№ 401</h4>Составьте уравнение прямой, которая параллельна прямой y = 3x + 4 и пересекает прямую y = −4x + 16 в точке, принадлежащей оси абсцисс.
+<details><summary>Ответ</summary>(4; 0), y = 3x − 12.</details>
+<h4>№ 402</h4><ol><li>Составьте уравнение прямой, которая перпендикулярна прямой y = −x + 3 и проходит через точку A (1; 5).</li><li>Докажите, что прямые y = k<sub>1</sub>x + b<sub>1</sub> и y = k<sub>2</sub>x + b<sub>2</sub> перпендикулярны тогда и только тогда, когда k<sub>1</sub>k<sub>2</sub> = −1.</li></ol>
+<details><summary>Подсказка</summary>В первом пункте сравните углы 135° и 45°. Во втором возьмите на прямых от общей точки по шагу вправо на единицу и примените теорему Пифагора и обратную ей.</details>
+<details><summary>Ответ к пункту 1</summary>y = x + 4</details>
+<h4>Задача</h4>Составьте уравнение прямой, параллельной прямой y = −2x + 5 и проходящей через центр окружности x² + y² + 8x − 6y + 16 = 0.
+<details><summary>Ответ</summary>O (−4; 3), y = −2x − 5.</details></details></section>
+<a href="#lesson-11">Урок 11 →</a></article>
+<article class="coord-pair" id="lesson-11" hidden>
+<h2>Повторение и систематизация</h2>
+<section><h3>Вспомним формулы</h3><div class="pair lab" id="recall"></div></section>
+<h3>Нулевой вариант контрольной работы № 3</h3>
+<section><h3>Задание 1</h3>Найдите длину отрезка AB и координаты его середины, если A (−3; 4) и B (5; −2).<details><summary>Подсказка</summary>Для длины нужны разности координат, для середины – полусуммы.</details><div class="pair lab" id="zero-1"></div>Может ли длина быть отрицательной? А координаты середины?</section>
+<section><h3>Задание 2</h3>Составьте уравнение окружности, центр которой находится в точке A (−2; 3) и которая проходит через точку M (1; −1).<details><summary>Подсказка</summary>Какой отрезок является радиусом?</details><div class="pair lab" id="zero-2"></div><details><summary>Найдите ошибки</summary><ol><li>(x − 2)² + (y + 3)² = 25</li><li>(x + 2)² + (y − 3)² = 5</li><li>(x − 1)² + (y + 1)² = 25</li></ol><details><summary>Сверка</summary>1) Перепутаны знаки. 2) Нужен квадрат радиуса. 3) Вместо центра взята точка окружности.</details></details></section>
+<section><h3>Задание 3</h3>Найдите координаты вершины D параллелограмма ABCD, если A (−3; 1), B (1; 5), C (7; 3).<details><summary>Подсказка</summary>Какие вершины противоположны? Сравните середины диагоналей.</details><div class="pair lab" id="zero-3"></div><details><summary>Назовите известную диагональ</summary>В ABCD неизвестна B, затем C. В MNKF неизвестна M. В EFPK неизвестна K.<details><summary>Сверка</summary>AC, BD, NF, EP соответственно.</details></details></section>
+<section><h3>Задание 4</h3>Составьте уравнение прямой, проходящей через точки A (−2; 5) и B (4; −4).<details><summary>Подсказка</summary>Сначала сравните абсциссы.</details><div class="pair lab" id="zero-4"></div><details><summary>Через систему</summary>5 = −2k + b<br>−4 = 4k + b<br>−9 = 6k, k = −<span class="frac"><span>3</span><span>2</span></span>, b = 2.</details><details><summary>Через угловой коэффициент</summary>k = <span class="frac"><span>−4 − 5</span><span>4 − (−2)</span></span> = −<span class="frac"><span>3</span><span>2</span></span>. Подставляем A и получаем 5 = 3 + b.</details><details><summary>Проверка</summary>3 · (−2) + 2 · 5 = 4<br>3 · 4 + 2 · (−4) = 4</details></section>
+<section><h3>Задание 5</h3>Найдите координаты точки, принадлежащей оси ординат и равноудалённой от точек A (−3; 1) и B (1; 5).<details><summary>Подсказка</summary>Какая координата равна нулю? Приравняйте квадраты расстояний.</details><div class="pair lab" id="zero-5"></div><details><summary>В тетрадь</summary><ol><li>Запишите вид точки на оси.</li><li>Приравняйте квадраты расстояний.</li><li>Подставьте координаты.</li><li>Решите уравнение.</li><li>Запишите обе координаты.</li></ol></details></section>
+<section><h3>Задание 6</h3>Составьте уравнение прямой, которая параллельна прямой y = −2x + 1 и проходит через центр окружности x² + y² + 6x − 4y + 4 = 0.<details><summary>Подсказка</summary>Что определяет наклон? Где взять точку искомой прямой?</details><h4>Соберите решение</h4><div id="order-choice" class="choice-set"></div><ol id="order-list"></ol><div class="row"><button id="order-check">Проверить</button><button id="order-reset">Сброс</button></div><output id="order-note"></output><div hidden id="ordered"><div class="pair lab" id="zero-6"></div></div></section>
+<section><h3>Готов ли я к контрольной?</h3><div id="review-links"></div></section>
+<section class="home" id="training"><h3>Домашнее задание. Тренировочный вариант</h3>
+<p>1) Найдите длину отрезка AB и координаты его середины, если A (−4; −3) и B (2; 5).</p><details><summary>Подсказка</summary>Для длины нужны разности координат, для середины – полусуммы.</details><details><summary>Ответ</summary>AB = 10, середина (−1; 1).</details>
+<p>2) Составьте уравнение окружности, центр которой находится в точке O (3; −1) и которая проходит через точку K (−1; 1).</p><details><summary>Подсказка</summary>Какой отрезок является радиусом?</details><details><summary>Ответ</summary>(x − 3)² + (y + 1)² = 20</details>
+<p>3) Найдите координаты вершины N параллелограмма MNKP, если M (−2; 1), K (6; 5), P (1; −2).</p><details><summary>Подсказка</summary>Какие вершины противоположны? Сравните середины диагоналей.</details><details><summary>Ответ</summary>N (3; 8)</details>
+<p>4) Составьте уравнение прямой, проходящей через точки A (−1; −3) и B (5; 1).</p><details><summary>Подсказка</summary>Сначала сравните абсциссы.</details><details><summary>Ответ</summary>y = <span class="frac"><span>2</span><span>3</span></span>x − <span class="frac"><span>7</span><span>3</span></span></details>
+<p>5) Найдите координаты точки, принадлежащей оси абсцисс и равноудалённой от точек A (−2; 1) и B (4; 5).</p><details><summary>Подсказка</summary>Какая координата равна нулю? Приравняйте квадраты расстояний.</details><details><summary>Ответ</summary>(3; 0)</details>
+<p>6) Составьте уравнение прямой, которая параллельна прямой y = 3x + 4 и проходит через центр окружности x² + y² − 4x + 6y + 4 = 0.</p><details><summary>Подсказка</summary>Что определяет наклон? Где взять точку искомой прямой?</details><details><summary>Ответ</summary>y = 3x − 9</details>
+<div class="row"><button id="print-practice">Печать / Сохранить PDF</button></div></section>
+<a href="#lesson-12">Урок 12 →</a></article>
+<article id="lesson-12" hidden><h2>Контрольная работа № 3</h2>
+<section><h3>Декартовы координаты</h3><p>6 заданий на 35 минут</p>
+<p>Запишите фамилию и номер варианта. Приведите решение каждого задания и запишите ответ.</p>
+<time id="exam-clock" role="timer">35:00</time><div class="row" id="exam-tools"><button class="primary" id="exam-start">Старт</button><button id="exam-reset">Сброс</button></div></section>
 </article>
 <div id="work-view" hidden>
   <a id="return-lesson" href="#lesson-1"></a>
