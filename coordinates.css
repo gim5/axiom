@@ -99,8 +99,6 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
 .work-link:hover,#return-lesson:hover{background:#eeeaff}
 #work-panel{margin:0;padding:clamp(8px,1.3vw,18px)}
 #work-panel input[type=file]{display:block;width:min(100%,360px);margin-top:10px;cursor:pointer}
-#work-panel input[type=number]{width:5em}
-#work-panel .paper-tools label{white-space:nowrap}
 #work-panel .paper-select{overflow-wrap:anywhere}
 #work-panel:fullscreen{width:100%;height:100%;overflow:auto;border:0;border-radius:0}
 #work-panel:fullscreen .papers article{margin:0;padding:14px}
@@ -142,9 +140,6 @@ main sub{font-size:.64em;line-height:0;vertical-align:-.28em}
 .coord-pair .board .handle circle:last-of-type{r:21px}
 #lesson-11 .review-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
 .review-choice strong{flex:1 1 270px}
-#exam-clock{display:block;font:800 clamp(64px,18vw,220px)/1.2 var(--sans);font-variant-numeric:tabular-nums;text-align:center;color:#342888}
-#exam-clock.ending{color:#ae480a}
-#exam-tools{justify-content:center}
 #lesson-12{text-align:center}
 #lesson-12 section{max-width:100%}
 #home-print{display:none}

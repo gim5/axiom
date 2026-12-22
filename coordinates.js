@@ -253,12 +253,12 @@ function quiz(){
 quiz()
 
 // Для доски используем тот же загрузчик двух вариантов, что и на уроках Бернулли.
-const workMinutes={3:11,6:11,8:10,10:11}
+const workLessons=new Set([3,6,8,10])
 let stopWork
 function openLesson(){
   const route=location.hash.match(/^#lesson-([1-9]|1[0-2])(-work)?$/)
   const number=Number(route?.[1]||1)
-  const work=Boolean(route?.[2] && workMinutes[number])
+  const work=Boolean(route?.[2] && workLessons.has(number))
   const lesson=$('lesson-'+number)
   const target='#'+lesson.id
   const panel=$('work-panel')
@@ -276,9 +276,7 @@ function openLesson(){
   if(work){
     $('return-lesson').href=target
     $('return-lesson').textContent='← Урок '+number+'. '+lesson.querySelector('h2').textContent
-    if(!stopWork)stopWork=mountClasswork(panel,workMinutes[number])
-    panel.querySelector('input[type=number]').value=workMinutes[number]
-    panel.querySelector('[data-reset]').click()
+    if(!stopWork)stopWork=mountClasswork(panel)
   }
   document.title=(work?'Самостоятельная работа. Урок '+number:lesson.querySelector('h2').textContent)+' | Аксиома'
   requestAnimationFrame(()=>window.scrollTo(0,0))
@@ -1316,30 +1314,4 @@ lab('parallel-proof','Параллелограмм OABC',{},['Четырёхуг
     window.print()
   }
   window.addEventListener('afterprint',()=>document.body.classList.remove('print-training'))
-
-  const clock=$('exam-clock'),play=$('exam-start'),duration=35*60*1000
-  let left=duration,deadline=0,interval
-  function tick(){
-    if(deadline)left=Math.max(0,deadline-Date.now())
-    if(!left){clearInterval(interval);deadline=0}
-    const seconds=Math.ceil(left/1000)
-    clock.textContent=[Math.floor(seconds/60),seconds%60].map(t=>String(t).padStart(2,'0')).join(':')
-    clock.classList.toggle('ending',seconds<=300)
-    play.disabled=!left
-    play.textContent=!left?'Время вышло':deadline?'Пауза':left===duration?'Старт':'Продолжить'
-  }
-  function pauseClock(){
-    tick()
-    clearInterval(interval)
-    deadline=0
-    tick()
-  }
-  play.onclick=()=>{
-    if(deadline)return pauseClock()
-    deadline=Date.now()+left
-    interval=setInterval(tick,250)
-    tick()
-  }
-  $('exam-reset').onclick=()=>{pauseClock();left=duration;tick()}
-  window.addEventListener('hashchange',()=>{if(deadline&&$('lesson-12').hidden)pauseClock()})
 }
