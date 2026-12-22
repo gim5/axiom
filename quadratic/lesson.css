@@ -410,12 +410,13 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .track::after {content:"";border:6px solid transparent;border-left:10px solid #525877}
 .zone {flex:1;position:relative;text-align:center;border-top:2px solid #525877}
 .zone b {position:absolute;inset:auto 0 4px;font-size:1.3em}
-.cut {position:relative;border:2px solid #433d84;background:white;width:14px;height:14px;border-radius:50%}
+.cut {position:relative;z-index:1;border:2px solid #433d84;background:white;width:14px;height:14px;border-radius:50%}
 .cut span {position:absolute;top:15px;left:50%;transform:translateX(-50%)}
 .sign-axis[data-step="0"] b {visibility:hidden}
 .sign-axis[data-step="2"] .take {box-shadow:0 0 0 2px #00765c;border-color:#00765c}
-.sign-axis[data-step="2"] .solid {background:#433d84}
-.sign-axis:not([data-step="2"]) .cut {border-width:0;background:#525877;width:2px;border-radius:0}
+/* В разминке отмечаем нули функции без условия неравенства. */
+.sign-axis:not(:has(.switches button:nth-child(3))) .cut {background:#525877;border-color:#525877}
+.sign-axis .solid {background:#433d84}
 .sign-axis output {color:#00644b}
 .course .sign-axis .switches {gap:4px}
 .course .sign-axis .switches button {padding:8px}
