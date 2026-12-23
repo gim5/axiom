@@ -188,4 +188,14 @@ html:has(#descartes[open]){overflow:hidden}
   body.algebra main .lesson-heading>h1{font-size:clamp(20px,5.6vw,29px);overflow-wrap:normal}
 }
 @media print{#about-coordinates,#descartes{display:none}}
-@media(max-width:350px){body.algebra main .lesson-heading>h1{width:min-content}}
+
+main .row button {min-width:44px;min-height:44px}
+@media(max-width:620px){
+  .chapters {gap:6px}
+  .chapters span {font-size:13px;padding:6px;flex:1 0 21%}
+}
+:root:fullscreen #lesson-1 > section:first-of-type {padding:clamp(12px,2vh,22px)}
+:root:fullscreen #warm .board {
+  max-height:calc((100dvh - 230px) / var(--lesson-scale,1));
+  min-height:280px;width:auto;max-width:100%;margin-inline:auto;
+}

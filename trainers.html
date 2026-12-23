@@ -20,6 +20,7 @@ window.GEOMETRY_API = "";
 .angleControl{padding:10px 12px;border:1px solid #c6cfd1;background:#fffefa;text-align:center}.angleControl input{accent-color:var(--blue);min-height:36px;padding:0;width:min(280px,100%)}.angleControl output{display:block;color:var(--blue);font:600 16px var(--mono)}.angleControl .diagr{margin:0 auto 6px;max-height:120px}.feedback{animation:appear .18s ease-out}@keyframes appear{from{transform:translateY(4px);opacity:.5}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.feedback{animation:none}}
 
 .awardIcon{width:26px;height:26px;flex:none}.awardNotices{display:grid;gap:6px}.awardNotice{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #c7b37b;color:#654912;background:#faf2d9;border-radius:4px}.awardNotice.champion{border:2px solid #b49340;background:#f8eab9}.awardNotice.champion .awardIcon{width:40px;height:40px}.awardNotice.streak{border-color:#a6bad2;background:#edf3fa;color:#294c7a}.awardNotices .awardIcon{animation:stamp .34s ease-out}.awards .split{margin:12px 0}.medals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;padding:0;margin:0}.medal{display:grid;justify-items:center;gap:4px;padding:10px 4px;color:#596671;border:1px dashed #b6c0c6;font-size:.88rem}.medal.won{border:1px solid #d5bd79;color:#654912;background:#faf2d9}.medal small{font-size:.76rem}.topicCup{color:#76551b;display:inline-flex;align-items:center;gap:6px}.topicCup .awardIcon{height:20px;width:20px}.gameStreak{color:#465a76;font:600 .85rem/1.5 var(--mono)}@keyframes stamp{from{transform:scale(.75) rotate(-8deg)}to{transform:none}}@media(max-width:420px){.medals{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:reduce){.awardNotices .awardIcon{animation:none}}
+.score-warning{display:inline-block;padding:8px 12px;border-radius:12px;background:#ffeed9;color:#863600;font-weight:800}
 </style>
 <header><div class="bar">
 <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
@@ -59,7 +60,7 @@ const hasPoint = (r,id) => r.stats[id]?.[3] === true && !r.unscored?.[id];
 const mastery = r => Object.keys(r.stats).filter(id=>hasPoint(r,id)).length;
 function errorStatus(r){
   const count=r.errorsSinceReset??0;
-  return count===5?"5 ошибок. Следующая ошибка обнулит общий счёт!":"Ошибок: "+count+" из 6";
+  return count===5?'<span class="score-warning" role="status">5 ошибок. Следующая ошибка обнулит общий счёт!</span>':"Ошибок: "+count+" из 6";
 }
 function updatePoints(r,id,hit){
   // Keep the original answer statistics intact for retries and teacher reports.

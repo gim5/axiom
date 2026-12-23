@@ -84,7 +84,8 @@ input[type=range]{width:100%;min-width:0;height:44px;accent-color:var(--blue);ma
 .credit-choices{display:grid;gap:10px}
 .credit-option{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:white;border:1px solid var(--line);border-radius:4px;padding:12px;cursor:pointer}
 .credit-option input{width:18px;height:18px;margin:0;accent-color:var(--blue)}
-.credit-option:has(input:checked){border-color:var(--blue);background:#edf2fa}
+.credit-option:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:#edeaff}
+.credit-option:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
 .credit-graphs,.credit-sketches,.credit-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .credit-graphs .credit-option{grid-template-columns:auto 1fr}
 .credit-graphs svg{grid-column:1/-1}

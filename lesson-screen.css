@@ -27,3 +27,12 @@ body main .lesson-heading .screen-tools button.screen-size[aria-pressed=true]{ba
  :root:fullscreen .lesson-heading{flex-wrap:wrap}
 }
 @media print{.lesson-heading .screen-tools{display:none}}
+
+body main nav:is(.chapters,.toolbar,.lesson-nav) :is(a,button) {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  border-radius:12px;box-sizing:border-box;
+}
+:root:fullscreen body main {margin-top:8px}
+:root:fullscreen body main .lesson-heading {margin:0 0 8px}
+:root:fullscreen body main .lesson-heading h1 {font-size:clamp(23px,4vh,36px)}
+:root:fullscreen body main article > h2:first-child {margin-block:0.4em}

@@ -191,5 +191,5 @@ body.night .welcome h1 {margin:0;text-wrap:balance;font-size:clamp(30px,3.8vw,52
 @media(max-width:620px) {
   .welcome {width:100%;padding:22px 0 0}
   .welcome .shortcuts a {padding:12px;gap:10px;font-size:clamp(16px,4.7vw,21px)}
-  .delta {width:min(59vw,270px)}
+  .delta {width:min(50vw,240px)}
 }
