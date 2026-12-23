@@ -392,7 +392,7 @@ function selectLesson() {
   lessons.forEach((lesson,i) => {
     lesson.hidden = i !== index;
     if (i === index) links[i].setAttribute('aria-current','page');
-    else links[i].removeAttribute('aria-current');
+    else links[i]?.removeAttribute('aria-current');
   });
   document.title = 'Решение квадратных неравенств – Урок ' + (index+1) + ' – Аксиома';
   $('footer a:last-child').href = links[index].hash;
