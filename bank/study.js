@@ -52,6 +52,10 @@ export function evaluate(number, part, raw, strict = false) {
   const value = raw.trim().replace('−', '-').replace(',', '.');
   if (!value) return { error: 'Сначала введи ответ' };
   if (number === 19) {
+    if (part.answer.length === 1 && !/^[123]$/.test(value))
+      return { error: 'Запиши номер одного верного утверждения от 1 до 3' };
+    if (part.answer.length > 1 && /^[123]$/.test(value))
+      return { error: 'Запиши номера всех верных утверждений подряд' };
     if (!/^[123]{1,3}$/.test(value) || new Set(value).size !== value.length)
       return { error: 'Запиши номера от 1 до 3 без повторов, пробелов и запятых' };
     return { correct: [...value].sort().join('') === part.answer };

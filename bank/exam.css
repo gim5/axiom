@@ -125,7 +125,7 @@ output:not(:empty) { display: block; margin-top: 8px; }
   .exercise-step { width: 38px; }
   .exam-pager a { font-size: .85rem; }
   .exam-graphs a { flex-basis: 100%; }
-  .entry > label, button { width: 100%; }
+  .entry > label, .entry > button { width: 100%; }
 }
 
 /* Practical problems share a single context across five answers. */
@@ -415,3 +415,6 @@ body.bank > header:has(.site-nav) {background:transparent}
 .bank .tools .primary {white-space:normal}
 .bank .sheet button.primary {white-space:normal;height:auto;min-height:44px}
 .bank .rows > div {cursor:default}
+
+.bank .entry input[aria-invalid=true] {border-color:#ff939e;box-shadow:0 0 0 1px #ff939e}
+.bank .entry button.primary {min-height:46px;font-weight:800}

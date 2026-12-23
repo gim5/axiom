@@ -84,7 +84,7 @@
     dialog = document.createElement('dialog');
     dialog.className = 'ax-profile';
     dialog.setAttribute('aria-labelledby','ax-heading');
-    dialog.innerHTML = '<button class="ax-close" aria-label="Закрыть">×</button><small>АКСИОМА / 9Б</small>' +
+    dialog.innerHTML = '<button class="ax-close" aria-label="Закрыть">×</button><small>ЛИЧНЫЙ КАБИНЕТ</small>' +
       (session ? `<h2 id="ax-heading">Личный кабинет</h2>
       <div class="ax-content"></div>
       <p role="status"></p><button class="ax-retry">Сохранить</button><button class="ax-out">Выйти</button>` :
@@ -135,7 +135,7 @@
         const result = await rpc('login',Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join(''));
         if (!dialog.open) return;
         if (!result?.token) {
-          status.textContent=result?.limited ? 'Повтори через минуту.' : 'Проверь логин 9Б или обратись к учителю.';
+          status.textContent=result?.limited ? 'Повтори через минуту.' : 'Проверь логин или обратись к учителю.';
           return;
         }
         sessionStorage.setItem(key,JSON.stringify({...result,until:Date.now()+7190000}));

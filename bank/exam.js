@@ -146,11 +146,11 @@ function answerForm(number, part) {
   const choice = number === 13 || part.options;
   const label = number === 19 ? 'Ответ' : number === 11 ? 'Номера подряд' : choice ? 'Номер ответа' : part.label ? 'Ответ (' + escapeHtml(part.label) + ')' : 'Ответ';
   // A decimal keyboard on some phones has no minus sign.
-  const mode = number === 11 || choice ? 'numeric' : 'text';
+  const mode = number === 11 || number === 19 || choice ? 'numeric' : 'text';
   const hintId = 'format-' + (++fieldIndex);
   const numeric = !choice && ![11,19].includes(number) && part.label !== 'а:б';
   const field = `<label>${label}<input type="text" name="answer" inputmode="${mode}" ${numeric ? `aria-describedby="${hintId}"` : ''} autocomplete="off" maxlength="32" required></label>`;
-  return `<form>
+  return `<form novalidate>
     <div class="entry">${field}<button class="primary" type="submit">Проверить</button></div>
     ${numeric ? `<small id="${hintId}" class="format">` + (session?.mock ? 'Целое число или десятичная дробь' : 'Число или дробь через /') + '</small>' : ''}
     <output aria-live="polite"></output>
@@ -248,6 +248,7 @@ function exercise(section, position, similar) {
     const feedback = form.querySelector('output');
     form.addEventListener('input', () => {
       feedback.textContent = '';
+      form.elements.answer.removeAttribute('aria-invalid');
       delete form.dataset.ok;
       main.querySelector('#advance').hidden = !session;
     });
@@ -260,7 +261,11 @@ function exercise(section, position, similar) {
       feedback.textContent = result.error || (result.correct
         ? result.fraction ? 'Верно! На ОГЭ запиши ответ десятичной дробью.' : 'Верно!'
         : 'Пока неверно. Проверь решение и попробуй ещё раз.');
-      if (result.error) return;
+      form.elements.answer.setAttribute('aria-invalid', String(Boolean(result.error)));
+      if (result.error) {
+        form.elements.answer.focus();
+        return;
+      }
       if (result.correct) form.dataset.ok = 'yes';
       else delete form.dataset.ok;
       const complete = !main.querySelector('form:not([data-ok])');
