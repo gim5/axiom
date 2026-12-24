@@ -83,7 +83,6 @@
 #course #unit-3 .third-next{display:inline-block;margin:12px 0;padding:10px 16px;border:1px solid var(--blue);border-radius:12px}
 #course #unit-3 #binary line[data-word]{cursor:pointer;pointer-events:stroke}
 #course #unit-3 #third-additional>summary{padding:7px 0}
-#course #unit-3 [data-builtin]{margin-bottom:10px}
 @media(max-width:600px){
  #course #unit-3 .third-compare{grid-template-columns:1fr}
  #course #unit-3 .third-list form{grid-template-columns:minmax(0,1fr) auto}

@@ -73,11 +73,6 @@ const textBlock=s=>'<p>'+markTask(s)+'</p>'
 const explain=(q,answer,art="")=>'<article>'+textBlock(q)+art+fold('Разбор',answer)+'</article>'
 const check=(label,answer,solution,hint='')=>({label,answer:String(answer),solution,hint})
 const stops=[]
-// Two equivalent paper variants; no answers are embedded in the control sheet.
-const thirdPaper=[
- 'Вариант 1\n\n1. Выпишите все элементарные события серии из трёх испытаний. Сколько элементарных событий в серии из шести испытаний?\n\n2. Монету бросают четыре раза. Найдите вероятность того, что орёл выпадет только при первом и третьем бросках.\n\n3. Вероятность успеха в каждом из четырёх независимых испытаний равна 0,3. Найдите вероятность того, что первое и третье испытания успешны, а остальные закончились любым результатом. Сравните с событием «успешны только первое и третье».',
- 'Вариант 2\n\n1. Выпишите все элементарные события серии из трёх испытаний. Сколько элементарных событий в серии из семи испытаний?\n\n2. Монету бросают четыре раза. Найдите вероятность того, что решка выпадет только при втором и четвёртом бросках.\n\n3. Вероятность успеха в каждом из четырёх независимых испытаний равна 0,4. Найдите вероятность того, что второе и четвёртое испытания успешны, а остальные закончились любым результатом. Сравните с событием «успешны только второе и четвёртое».'
-].join('\n\n')
 function unit(n,title){
  const prefix='lesson-'+n
  const tabs=['Повторение','Теория','Примеры','Практика','Самостоятельная работа']
@@ -88,7 +83,7 @@ function unit(n,title){
  box.hidden=true
  box.innerHTML='<h2>'+title+'</h2><nav class="parts" aria-label="Разделы урока '+n+'">'+ids.map((id,i)=>'<a href="#'+id+'">'+tabs[i]+'</a>').join('')+'</nav>'+ids.map(id=>'<section hidden id="'+id+'"></section>').join('')
  $('course').append(box)
- stops.push(mountClasswork($(ids[4]),n===4?12:8,n===3?thirdPaper:null))
+ stops.push(mountClasswork($(ids[4]),n===4?12:8))
  return ids.map($)
 }
 const [review,series,examples,practice]=unit(3,'Серия независимых испытаний Бернулли')
