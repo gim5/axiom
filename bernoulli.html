@@ -142,7 +142,7 @@
 </style>  <link rel="stylesheet" href="lesson-screen.css?v=2">
   <script defer src="lesson-screen.js?v=2"></script>
 <link rel="stylesheet" href="classwork.css?v=zoom1">
-<link rel="stylesheet" href="bernoulli-series.css?v=6">
+<link rel="stylesheet" href="bernoulli-series.css?v=7">
 <link rel="stylesheet" href="bernoulli-art.css?v=1">
 </head>
 <body class="algebra" id="top">
@@ -619,13 +619,13 @@ groups.forEach(([title,description,p,items],i)=>{
  })
 })
 </script>
-<script src="classwork.js?v=zoom1"></script>
-<script src="bernoulli-series.js?v=7"></script>
+<script src="classwork.js?v=zoom2"></script>
+<script src="bernoulli-series.js?v=8"></script>
 <script src="bernoulli-art.js?v=2"></script>
 <script>
 function attachHint(details,i){
  const form=details.parentElement.querySelector('form')
- const field=form.querySelector('input')
+ const field=form.querySelector('input,textarea,select')
  const label=field.closest('label')
  const entry=document.createElement('span')
  entry.className='answer-entry'

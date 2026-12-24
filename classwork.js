@@ -1,9 +1,9 @@
 // Load teacher-selected plain text in memory only. No storage or network requests.
-function mountClasswork(root,minutes){
+function mountClasswork(root,minutes,builtIn=null){
  root.classList.add('classwork')
  const timerTools=minutes ? '<time role="timer"></time><label><input type="number" min="1" max="90" value="'+minutes+'"> мин</label><button data-clock>Старт</button><button data-reset>Сброс</button>' : ''
  root.innerHTML='<div class="paper-tools"><strong>Самостоятельная работа</strong>'+timerTools+'<button data-expand>Развернуть</button><div class="paper-zoom" hidden><button data-less aria-label="Уменьшить текст">А−</button><button data-fit title="Автоматический размер текста">Авто</button><button data-more aria-label="Увеличить текст">А+</button></div></div>'+
- '<div class="paper-select"><label>Выбрать файл с вариантами <input type="file" accept=".txt,text/plain"></label><p>Файл открывается только на этом устройстве. После обновления страницы выбери его снова.</p><output role="status"></output></div>'+
+ '<div class="paper-select">'+(builtIn?'<p>Три задания: перечисление исходов, вероятность заданной последовательности, различие условий со словом «только» и без него. Решайте в тетрадях.</p><button type="button" class="go" data-builtin>Открыть готовые варианты</button>':'')+'<label>Выбрать файл с вариантами <input type="file" accept=".txt,text/plain"></label><p>Файл открывается только на этом устройстве. После обновления страницы выбери его снова.</p><output role="status"></output></div>'+
  '<div class="paper-views" hidden><button>Оба варианта</button><button>Вариант 1</button><button>Вариант 2</button><button>Скрыть</button><button>Закрыть работу</button></div><div class="papers" hidden><article></article><article></article></div>'
  const find=s=>root.querySelector(s)
  const file=find('[type=file]'),duration=find('[type=number]'),clock=find('time'),play=find('[data-clock]'),expand=find('[data-expand]')
@@ -111,28 +111,36 @@ function mountClasswork(root,minutes){
   reset()
  }
  ;[...views.children].forEach((b,i)=>b.onclick=()=>i===4?close():view(i))
+ function loadPaper(source,name){
+  const parts=source.trim().split(/^Вариант [12][ \t]*\r?$/m)
+  if(parts.length!==3||parts[0]||!parts[1].trim()||!parts[2].trim())throw Error()
+  ;[...sheets.children].forEach((a,i)=>{
+   const h=document.createElement('h2')
+   h.textContent='Вариант '+(i+1)
+   a.append(h)
+   for(const text of parts[i+1].trim().split(/\r?\n\s*\r?\n/)){
+    const p=document.createElement('p')
+    p.textContent=text
+    a.append(p)
+   }
+  })
+  loaded=true
+  views.hidden=false
+  find('output').textContent=name+' загружены. Выбери вариант для показа.'
+  draw()
+ }
+ if(builtIn)find('[data-builtin]').onclick=()=>{
+  close()
+  loadPaper(builtIn,'Готовые варианты')
+  view(0)
+ }
  file.onchange=async()=>{
   const f=file.files[0]
   if(!f)return
   close()
   try{
    if(f.size>100000)throw Error()
-   const parts=(await f.text()).trim().split(/^Вариант [12][ \t]*\r?$/m)
-   if(parts.length!==3||parts[0]||!parts[1].trim()||!parts[2].trim())throw Error()
-   ;[...sheets.children].forEach((a,i)=>{
-    const h=document.createElement('h2')
-    h.textContent='Вариант '+(i+1)
-    a.append(h)
-    for(const text of parts[i+1].trim().split(/\r?\n\s*\r?\n/)){
-     const p=document.createElement('p')
-     p.textContent=text
-     a.append(p)
-    }
-   })
-   loaded=true
-   views.hidden=false
-   find('output').textContent=f.name+' загружен. Выбери вариант для показа.'
-   draw()
+   loadPaper(await f.text(),'Варианты из файла «'+f.name+'»')
   }catch{find('output').textContent='Выбери текстовый файл с заголовками «Вариант 1» и «Вариант 2» на отдельных строках.'}
  }
  function sync(){expand.textContent=document.fullscreenElement===root?'Свернуть':'Развернуть';resetZoom()}

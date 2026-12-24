@@ -73,6 +73,11 @@ const textBlock=s=>'<p>'+markTask(s)+'</p>'
 const explain=(q,answer,art="")=>'<article>'+textBlock(q)+art+fold('Разбор',answer)+'</article>'
 const check=(label,answer,solution,hint='')=>({label,answer:String(answer),solution,hint})
 const stops=[]
+// Two equivalent paper variants; no answers are embedded in the control sheet.
+const thirdPaper=[
+ 'Вариант 1\n\n1. Выпишите все элементарные события серии из трёх испытаний. Сколько элементарных событий в серии из шести испытаний?\n\n2. Монету бросают четыре раза. Найдите вероятность того, что орёл выпадет только при первом и третьем бросках.\n\n3. Вероятность успеха в каждом из четырёх независимых испытаний равна 0,3. Найдите вероятность того, что первое и третье испытания успешны, а остальные закончились любым результатом. Сравните с событием «успешны только первое и третье».',
+ 'Вариант 2\n\n1. Выпишите все элементарные события серии из трёх испытаний. Сколько элементарных событий в серии из семи испытаний?\n\n2. Монету бросают четыре раза. Найдите вероятность того, что решка выпадет только при втором и четвёртом бросках.\n\n3. Вероятность успеха в каждом из четырёх независимых испытаний равна 0,4. Найдите вероятность того, что второе и четвёртое испытания успешны, а остальные закончились любым результатом. Сравните с событием «успешны только второе и четвёртое».'
+].join('\n\n')
 function unit(n,title){
  const prefix='lesson-'+n
  const tabs=['Повторение','Теория','Примеры','Практика','Самостоятельная работа']
@@ -83,62 +88,130 @@ function unit(n,title){
  box.hidden=true
  box.innerHTML='<h2>'+title+'</h2><nav class="parts" aria-label="Разделы урока '+n+'">'+ids.map((id,i)=>'<a href="#'+id+'">'+tabs[i]+'</a>').join('')+'</nav>'+ids.map(id=>'<section hidden id="'+id+'"></section>').join('')
  $('course').append(box)
- stops.push(mountClasswork($(ids[4]),n===4?12:8))
+ stops.push(mountClasswork($(ids[4]),n===4?12:8,n===3?thirdPaper:null))
  return ids.map($)
 }
 const [review,series,examples,practice]=unit(3,'Серия независимых испытаний Бернулли')
 const [recap,counting,samples,training]=unit(4,'Число успехов в серии испытаний Бернулли')
-function task(parent,statement,items,art=""){
+function task(parent,statement,items,art="",options={}){
  const card=document.createElement('article')
  card.innerHTML=textBlock(statement)+art
  parent.append(card)
- for(const {label,answer,solution,hint} of items){
+ for(const {label,answer,solution,hint,choices,key} of items){
   const block=document.createElement('div')
   block.className='subtask'
-  block.innerHTML='<form class="row"><label>'+label+' <input placeholder="Ответ" autocomplete="off" maxlength="160"></label><button>Проверить</button></form><output aria-live="polite"></output>'+(hint?fold('Подсказка',hint):'')+'<div hidden>'+fold('Решение',solution)+'</div>'
+  const isList=/^[УН]/.test(answer)&&answer.includes(' ')
+  const control=options.third&&choices?'<select aria-label="'+label+'"><option value="">Выбери ответ</option>'+choices.map(([value,caption])=>'<option value="'+value+'">'+caption+'</option>').join('')+'</select>':
+   options.third&&isList?'<textarea rows="3" placeholder="Например: УУН УНУ…" autocomplete="off" maxlength="160" spellcheck="false"></textarea>':
+   '<input placeholder="Ответ" autocomplete="off" maxlength="160">'
+  block.innerHTML='<form class="row"><label>'+label+' '+control+'</label><button>Проверить</button></form><output aria-live="polite"></output>'+(hint?fold('Подсказка',hint):'')+
+   (options.third?'<button type="button" class="third-reveal" hidden>Разобрать решение</button>':'')+'<div hidden>'+fold('Решение',solution)+'</div>'
+  if(options.third)block.classList.add('third-task')
+  if(options.third&&isList)block.classList.add('third-list')
   card.append(block)
-  const field=block.querySelector('input'),out=block.querySelector('output')
+  const field=block.querySelector('input,textarea,select'),out=block.querySelector('output')
+  const solutionBox=block.lastElementChild,details=solutionBox.querySelector('details')
+  let mistakes=0,assisted=false
+  const reveal=block.querySelector('.third-reveal')
+  if(reveal)reveal.onclick=()=>{
+   assisted=true
+   solutionBox.hidden=false
+   details.open=true
+   reveal.hidden=true
+  }
   field.oninput=()=>{out.textContent=''}
+  if(options.third&&key&&thirdProgress[key]?.status){
+   const saved=thirdProgress[key]
+   field.value=saved.raw
+   assisted=saved.status==='assisted'
+   out.className='ok';out.textContent=assisted?'Верно, после разбора.':'Верно!'
+   solutionBox.hidden=false
+  }
   block.querySelector('form').onsubmit=e=>{
    e.preventDefault()
    const raw=field.value.trim()
    out.className='bad'
    if(!raw){out.textContent='Сначала введи ответ.';return}
-   const ok=matches(raw,answer)
-   block.lastElementChild.hidden=false
+   const ok=choices?raw===answer:matches(raw,answer)
+   if(options.third){
+    options.onAttempt?.()
+    if(ok){
+     solutionBox.hidden=false
+     reveal.hidden=true
+     if(key)saveThird(key,raw,assisted?'assisted':'independent')
+    }else{
+     mistakes++
+     if(mistakes>=2&&solutionBox.hidden)reveal.hidden=false
+     if(key&&thirdProgress[key])clearThird(key)
+    }
+   }else solutionBox.hidden=false
    out.className=ok?'ok':'bad'
-   out.textContent=ok?'Верно!':'Проверь ответ. '+hint
+   out.textContent=ok?(assisted?'Верно, после разбора.':'Верно!'):'Проверь ответ. '+hint
   }
  }
 }
 function matches(raw,answer){
  if(answer===choose(100,67)&&/^[CcСс]\s*\(\s*100\s*[,;]\s*(67|33)\s*\)$/.test(raw))return true
  if(/^[УН]/.test(answer)){
-  const list=raw.toUpperCase().split(/[ ,;]+/)
+  const list=raw.trim().toUpperCase().split(/[\s,;]+/)
   return list.sort().join(' ')===answer.split(' ').sort().join(' ')
  }
- if(answer.includes(' '))return raw.split(/[ ,;]+/).join(' ')===answer
+ if(answer.includes(' '))return raw.trim().split(/[\s,;]+/).join(' ')===answer
  if(/^\d+$/.test(answer))return raw===answer
  const s=raw.replace(',','.').replace(/\s*\/\s*/g,'/')
  if(!/^(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+)?$/.test(s))return false
  const [x,y=1]=s.split('/').map(Number),[u,v=1]=answer.split('/').map(Number)
  return y>0&&Math.abs(x/y-u/v)<1e-12
 }
-review.innerHTML=note('До первого успеха',memo)+
- '<details><summary>Дополнительно. Подбор числа попыток</summary>'+textBlock(extra[0])+
- '<label>Патронов <b id="shots-count"></b> <input type="range" id="shots" min="1" max="10" value="1"></label><output id="shots-result"></output>'+fold('Разбор','При четырёх выстрелах вероятность равна 0,8704, при пяти — 0,92224. Минимум 5 патронов.')+'</details>'
-$('shots').oninput=()=>{
- const n=+$('shots').value,value=1-0.6**n
- $('shots-count').textContent=n
- $('shots-result').innerHTML=formula('1 − '+power('0,6',n)+' = '+String(+value.toFixed(10)).replace('.',',')+(value>=0.9?' ≥ ':' &lt; ')+'0,9')
+// Lesson 3 tracks only the required practice, on this device.
+const thirdStorage='axiom-bernoulli-lesson3-practice-v1'
+const thirdKeys=['words','total','fixed','only','any']
+let thirdProgress={}
+try{thirdProgress=JSON.parse(localStorage.getItem(thirdStorage)||'{}')||{}}catch{}
+function updateThird(){
+ const records=thirdKeys.map(key=>thirdProgress[key]).filter(x=>x?.status)
+ const independent=records.filter(x=>x.status==='independent').length
+ const out=$('third-progress')
+ if(out)out.textContent='Выполнено '+records.length+' из '+thirdKeys.length+' · без разбора '+independent
+ const bar=$('third-meter')
+ if(bar)bar.value=records.length
 }
-$('shots').oninput()
-series.innerHTML=note('Серия испытаний',writeDown('Определение и две формулы',textBlock(t[0].replace('Серия испытаний Бернулли','<strong>Серия испытаний Бернулли</strong>'))+textBlock(t[2].slice(t[2].indexOf('В серии из')).replace('2<sup>n</sup>','<strong>2<sup>n</sup></strong>'))+textBlock(t[3])+formula('p<sup>k</sup>q<sup>n−k</sup>'))+fold('Почему это работает?',textBlock(t[2].split(' В серии из')[0])+textBlock(t[1])))+
- note('Что меняется после успеха?', 'При стрельбе до первого попадания путь ННУ завершает опыт. Если назначено пять выстрелов, остаются ещё два. Например, ННУУН.<div id="art-compare"></div>')+
- '<article class="lab"><h2>Дерево независимых испытаний</h2><p>Выбери исход в нижнем ряду или нажми на ветвь. После каждого результата дерево снова разветвляется.</p>'+
+function persistThird(){try{localStorage.setItem(thirdStorage,JSON.stringify(thirdProgress))}catch{}updateThird()}
+function saveThird(key,raw,status){thirdProgress[key]={raw,status};persistThird()}
+function clearThird(key){delete thirdProgress[key];persistThird()}
+const three=(parent,statement,items,art='',onAttempt)=>task(parent,statement,items,art,{third:true,onAttempt})
+const pick=(label,answer,choices,solution,hint='')=>({...check(label,answer,solution,hint),choices})
+const track=(key,item)=>({...item,key})
+const list=(n,k)=>words(n,k).join(' ')
+function onward(parent,hash,label){parent.insertAdjacentHTML('beforeend','<a class="third-next" href="#'+hash+'">'+label+' →</a>')}
+review.innerHTML='<h2>Вспомни без конспекта</h2><p>Запиши ответы в тетрадь или введи их, чтобы проверить себя.</p>'
+three(review,'1. Вероятность успеха в испытании равна 0,35. Чему равна вероятность неудачи?',[check('q','0.65',formula('q = 1 − p = 0,65'),'Вероятности противоположных событий в сумме дают 1.')])
+three(review,'2. Телефон отправляет сообщение до первого успеха. Вероятность отправки при каждой независимой попытке равна 0,4. Найди вероятность отправки ровно с третьей попытки.',[check('Вероятность','0.144',paint('ННУ')+formula('0,6² · 0,4 = 0,144'),'Первые две попытки — неудачи, третья — успех.')])
+three(review,'3. Монету бросают до первого орла. Какова вероятность, что понадобится больше двух бросков?',[check('Вероятность','1/4',formula('q² = 0,5² = 0,25'),'Как должны закончиться первые два броска?')])
+review.insertAdjacentHTML('beforeend','<details><summary>Вспомнить формулы прошлого урока</summary>'+memo+'</details>')
+onward(review,'lesson-3-theory','К новой теме')
+
+series.innerHTML='<h2>Что изменилось?</h2>'
+three(series,'Стрелок впервые попал с третьего выстрела. Опыт А: стрелять до первого попадания. Опыт Б: сделать пять независимых выстрелов. Сколько выстрелов ещё предстоит в каждом опыте?',[
+ pick('Опыт А / опыт Б','a',[['a','0 / 2'],['b','0 / 0'],['c','2 / 2']],'<p>В первом опыте успех останавливает испытания. Во втором заранее задано число испытаний, поэтому после третьего выстрела остаются ещё два выстрела.</p><div id="art-compare"></div>','В каком опыте количество выстрелов задано заранее?')
+])
+series.insertAdjacentHTML('beforeend',note('Серия испытаний',writeDown('Определение и две формулы',
+ '<p><strong>Серия испытаний Бернулли</strong> — последовательность независимых испытаний, в каждом из которых возможны два противоположных исхода: успех и неудача. Вероятность успеха p постоянна, вероятность неудачи q = 1 − p.</p>'+
+ '<p>В серии из n испытаний всего '+ '2<sup>n</sup>'+' элементарных событий.</p>'+
+ '<p>Вероятность одной конкретной последовательности, в которой k успехов и n − k неудач, равна:</p>'+formula('p<sup>k</sup> · q<sup>n−k</sup>')+
+ '<p>Последовательность полностью задаёт порядок успехов и неудач.</p>')+
+ fold('Почему это работает?','<p>На каждом шаге возможны два исхода, поэтому число путей удваивается. Независимость позволяет перемножать вероятности вдоль одного пути.</p>')))
+three(series,'Прогноз для дерева. Сколько полных путей будет у дерева из трёх испытаний?',[check('Число путей',8,'На каждом шаге два исхода: '+formula('2³ = 8'),'В каждом испытании два исхода.')],'',()=>{$('third-tree').hidden=false})
+series.insertAdjacentHTML('beforeend','<article class="lab" id="third-tree" hidden><h2>Дерево независимых испытаний</h2><p>Проверь прогноз. Выбери узел или измени букву в ряду. При p = 0,5 сравни вероятность УУН и УНУ, затем измени p.</p>'+
  '<div class="row"><label>Испытаний <b id="levels"></b> <input id="levels-range" type="range" min="1" max="5" value="3"></label><label>p = <b id="p-val"></b> <input id="series-p" type="range" min="1" max="19" value="10"></label><b id="q-val"></b></div>'+
- '<div class="scroll-tree"><div id="binary"></div></div><div class="row" id="path-choices"></div><output id="path-product"></output></article>'+
- note('Конструктор последовательностей','<p>Нажимай на карточки, чтобы менять результат. Знак «?» допускает оба исхода. Сравни «только первый и третий» с «первый и третий, остальные любые».</p><div id="preset" class="row"></div><div id="slots" class="row"></div><output id="slot-result"></output>')
+ '<div class="scroll-tree"><div id="binary"></div></div><div class="row" id="path-choices"></div><output id="path-product"></output></article>')
+series.insertAdjacentHTML('beforeend',note('Одна последовательность или несколько?',
+ '<div class="third-compare"><div><h3>Только первые два — успех</h3><div class="row">'+paint('УУН')+'</div>'+formula('P = p² · q')+'<p>Один путь.</p></div>'+
+ '<div><h3>Ровно два успеха</h3>'+['УУН','УНУ','НУУ'].map(w=>'<div class="row">'+paint(w)+'</div>').join('')+formula('P = 3 · p² · q')+'<p>Три несовместных пути. Складываем их вероятности.</p></div></div>'+
+ '<p>Не путай одно элементарное событие с событием, которому благоприятствует несколько исходов. Общий способ считать число подходящих путей изучим на следующем уроке.</p>'))
+three(series,'Прогноз для конструктора. В серии из пяти испытаний первое и третье успешны, остальные могут быть любыми. Сколько последовательностей подходит?',[check('Число путей',8,'Три незаданных исхода могут быть любыми: '+formula('2³ = 8'),'Сколько позиций не зафиксировано?')],'',()=>{$('third-slots').hidden=false})
+series.insertAdjacentHTML('beforeend','<article class="lab" id="third-slots" hidden><h2>Конструктор последовательностей</h2><p>Знак «?» допускает оба исхода. Сначала выбери «Первый и третий», затем «Только первый и третий». Что изменилось в вероятности?</p><div id="preset" class="row"></div><div id="slots" class="row"></div><output id="slot-result"></output></article>')
+onward(series,'lesson-3-examples','К примерам')
 let selected='УУН'
 function drawBinary(){
  const n=+$('levels-range').value,p=+$('series-p').value/20
@@ -149,7 +222,7 @@ function drawBinary(){
  for(let i=1;i<=n;i++)words(i).forEach((word,j)=>{
   const x=w*(j+.5)/2**i,y=i*72+22,from=w*(Math.floor(j/2)+.5)/2**(i-1)
   const active=selected.startsWith(word),c=word.slice(-1),tone=c==='У'?'#087443':'#b32638'
-  lines+='<line x1="'+from+'" y1="'+(y-72)+'" x2="'+x+'" y2="'+y+'" stroke="'+tone+'" stroke-width="'+(active?5:2)+'" opacity="'+(active?1:.32)+'"/>'
+  lines+='<line data-word="'+word+'" x1="'+from+'" y1="'+(y-72)+'" x2="'+x+'" y2="'+y+'" stroke="'+tone+'" stroke-width="'+(active?5:2)+'" opacity="'+(active?1:.32)+'"/>'
   nodes+='<g data-word="'+word+'" transform="translate('+x+' '+y+')"><circle r="18" fill="'+(active?tone:'white')+'" stroke="'+tone+'" stroke-width="2"/><text y="6" text-anchor="middle" fill="'+(active?'white':tone)+'">'+c+'</text></g>'
  })
  $('binary').innerHTML='<svg aria-hidden="true" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+lines+nodes+'</svg>'
@@ -164,7 +237,7 @@ $('binary').onclick=e=>{
 }
 $('levels-range').oninput=$('series-p').oninput=drawBinary
 drawBinary()
-let pattern='УНУУН'
+let pattern='У?У??'
 function slots(){
  $('slots').replaceChildren()
  ;[...pattern].forEach((c,i)=>{
@@ -180,32 +253,62 @@ function slots(){
 }
 ;[['Только первый и третий','УНУНН'],['Первый и третий','У?У??'],['Сброс','?????']].forEach(([name,s])=>button('preset',name,()=>{pattern=s;slots()}))
 slots()
-examples.innerHTML=explain(a[1],words(3).join(', ')+'. Всего 2³ = 8 путей.')+
- explain(a[2],paint('УУН')+formula('P(А) = p · p · q = p²q'))+
- explain(a[3],'<table><thead><tr><th>'+a[4]+'</th><th>'+a[5]+'</th></tr></thead><tbody>'+words(3).map(w=>'<tr><td>'+paint(w)+'</td><td>'+prob(w)+'</td></tr>').join('')+'</tbody></table>')+
- explain(a[6],'После возврата карандаша состав коробки тот же. '+paint('УНУУ')+formula('('+frac(3,8)+')³ · '+frac(5,8)+' = '+frac(135,4096)),'<div id="art-pencils"></div>')+
- explain(a[7],'Считаем выстрелы независимыми, p = 0,8. '+paint('УНУУН')+formula('0,8³ · 0,2² = 0,02048'),'<div id="art-biathlon"></div>')
-practice.innerHTML='<h2>Последовательности и вероятности</h2><p>В задачах 1 и 3 вводи последовательности буквами У и Н через пробел в любом порядке. Для дробей используй знак /.</p>'
+examples.innerHTML='<h2>От образца к самостоятельному решению</h2>'+note('1. Разбираем вместе с учителем',
+ '<p>В коробке 3 красных и 5 синих карандашей. Каждый раз карандаш возвращают. Какова вероятность вытянуть красные только в первый, третий и четвёртый раз из четырёх?</p><div id="art-pencils"></div>'+
+ '<p>Перед демонстрацией назови вероятность вытянуть красный карандаш. Изменится ли она после возврата?</p><p>Успех — красный карандаш. После возврата состав не меняется.</p>'+formula('p = '+frac(3,8)+', q = '+frac(5,8))+
+ '<div class="row">'+paint('УНУУ')+'</div>'+formula('p³ · q = ('+frac(3,8)+')³ · '+frac(5,8)+' = '+frac(135,4096)))
+three(examples,'2. Решаем вместе. Биатлонист делает пять независимых выстрелов, вероятность попадания в каждом равна 0,8. Какова вероятность попасть только в первую, третью и четвёртую мишени?',[
+ pick('Последовательность','a',[['a','УНУУН'],['b','УУУНН'],['c','НУНУУ']],'<div class="row">'+paint('УНУУН')+'</div>','Прочитай условие слева направо.'),
+ check('Вероятность','0.02048',formula('0,8³ · 0,2² = 0,02048'),'Три попадания, два промаха. Умножь вероятности.')
+],'<div id="art-biathlon" hidden></div>',()=>{$('art-biathlon').hidden=false})
+three(examples,'3. Попробуй сам. Игральную кость бросают четыре раза. Какова вероятность, что шестёрка выпадет только при первом и третьем бросках?',[
+ check('Вероятность','25/1296',paint('УНУН')+formula('p² · q² = ('+frac(1,6)+')² · ('+frac(5,6)+')² = '+frac(25,1296)),'Для шестёрки p равно одной шестой; в других бросках — неудача.')
+])
+examples.insertAdjacentHTML('beforeend','<details><summary>Дополнительно: таблица восьми исходов</summary><p>Вероятности всех последовательностей из трёх испытаний.</p><table><thead><tr><th>Элементарное событие</th><th>Вероятность</th></tr></thead><tbody>'+words(3).map(w=>'<tr><td>'+paint(w)+'</td><td>'+prob(w)+'</td></tr>').join('')+'</tbody></table></details>')
+onward(examples,'lesson-3-practice','К практике')
+
+practice.innerHTML='<h2>Обязательный минимум</h2><div class="third-progress"><output id="third-progress" aria-live="polite"></output><progress id="third-meter" max="5" value="0" aria-label="Выполнение обязательного минимума"></progress></div><p>Записывай решения в тетради. Последовательности вводи буквами У и Н через пробел, запятую или с новой строки. Для дробей используй знак /.</p>'
+three(practice,'1. Выпиши все элементарные события серии из трёх испытаний.',[
+ track('words',check('Последовательности',list(3),'Получаем '+words(3).join(', ')+'. Всего восемь.','Перебирай результаты по порядку, без повторений.'))
+])
+three(practice,'2. Сколько существует элементарных событий в серии из пяти испытаний?',[
+ track('total',check('Число исходов',32,formula('2⁵ = 32'),'Каждое испытание удваивает число путей.'))
+])
+three(practice,'3. Вероятность попадания Миши в баскетбольное кольцо равна '+frac(1,3)+'. Миша делает пять независимых бросков. Какова вероятность попасть только при втором и четвёртом бросках?',[
+ track('fixed',check('Вероятность','8/243',paint('НУНУН')+formula('p² · q³ = '+frac(8,243)),'Промахи обязательны на трёх оставшихся бросках.'))
+])
+three(practice,'4. Вероятность успеха в каждом из пяти независимых испытаний равна 0,5. Сравни два события: а) успешны только первое и третье испытания; б) первое и третье успешны, исходы остальных испытаний любые.',[
+ track('only',check('а)','1/32',paint('УНУНН')+formula('0,5⁵ = '+frac(1,32)),'Слово «только» фиксирует все пять исходов.')),
+ track('any',check('б)','1/4',paint('У?У??')+formula('0,5² = '+frac(1,4)),'Нужно учесть лишь два заданных результата.'))
+])
+updateThird()
+practice.insertAdjacentHTML('beforeend','<div class="row third-reset"><button type="button" id="third-reset">Начать практику заново</button></div><details id="third-additional"><summary>Дополнительные задания</summary><div id="third-extra-tasks"></div></details>')
+$('third-reset').onclick=()=>{
+ if(!confirm('Сбросить результаты обязательного минимума?'))return
+ thirdProgress={};persistThird()
+ location.reload()
+}
+const extraTasks=$('third-extra-tasks')
 function listTask(n,start){
  return [0,1,2].map(i=>{
   const k=start+i,all=words(n,k)
   return check('абв'[i]+')',all.join(' '),'Перебираем позиции успехов. '+all.join(', ')+'. Всего '+all.length+'.','В каждой записи должно быть '+n+' букв, из них У — '+k+'.')
  })
 }
-task(practice,a[8],listTask(4,1))
-task(practice,a[9]+'<table><tr><th>Успехов</th>'+[0,1,2,3,4].map(i=>'<td>'+i+'</td>').join('')+'</tr><tr><th>Исходов</th>'+'<td>?</td>'.repeat(5)+'</tr></table>',[
+three(extraTasks,a[8],listTask(4,1))
+three(extraTasks,a[9]+'<table><tr><th>Успехов</th>'+[0,1,2,3,4].map(i=>'<td>'+i+'</td>').join('')+'</tr><tr><th>Исходов</th>'+'<td>?</td>'.repeat(5)+'</tr></table>',[
  check('Пять чисел через пробел','1 4 6 4 1','Добавляем НННН и УУУУ. Получаем 1, 4, 6, 4, 1. Сумма равна 16.')])
-task(practice,a[11],listTask(5,0))
-task(practice,a[12],['УНУН','НУНН','УУНУ'].map((w,i)=>{
+three(extraTasks,a[11],listTask(5,0))
+three(extraTasks,a[12],['УНУН','НУНН','УУНУ'].map((w,i)=>{
  const k=[2,1,3][i],top=5**(4-k)
  return check('абв'[i]+')',top+'/1296',paint(w)+formula(prob(w)+' = '+frac(top,1296)),'Для шестёрки p равно одной шестой. Учти слово «только» и заданные позиции.')
 }))
-task(practice,a[13].replace('1/3',frac(1,3)),[check('Вероятность','8/243',paint('НУНУН')+formula('p² · q³ = '+frac(8,243)),'Промахи обязательны на трёх оставшихся бросках.')])
+three(extraTasks,extra[0],[check('Патронов',5,'При четырёх выстрелах вероятность равна 0,8704, при пяти — 0,92224. Минимум 5 патронов.','Подбирай n, пока 1 − 0,6ⁿ не станет не меньше 0,9.')])
+three(extraTasks,extra[1],[check('Патронов',5,'При четырёх выстрелах 1 − 0,8⁴ = 0,5904. При пяти 1 − 0,8⁵ = 0,67232. Впервые порог достигнут при пяти выстрелах.','Подбирай n, пока 1 − 0,8ⁿ не станет не меньше 0,6.')])
 practice.insertAdjacentHTML('beforeend','<h2>Домашнее задание</h2>')
-task(practice,a[14].replace('{p}',frac(1,4)).replace('{q}',frac(3,4)),['1/4','1/16','19683/1048576','6561/1048576'].map((v,i)=>check('абвг'[i]+')',v,
+three(practice,a[14].replace('{p}',frac(1,4)).replace('{q}',frac(3,4)),['1/4','1/16','19683/1048576','6561/1048576'].map((v,i)=>check('абвг'[i]+')',v,
  (i<2?'Остальные ответы любые.':'Все остальные ответы ошибочны.')+formula(['p','p²','p · q⁹','p² · q⁸'][i]+' = '+frac(...v.split('/'))),'Сравни условия со словом «только» и без него.')))
-practice.insertAdjacentHTML('beforeend','<h2>Дополнительное задание</h2>')
-task(practice,extra[1],[check('Патронов',5,'При четырёх выстрелах 1 − 0,8⁴ = 0,5904. При пяти 1 − 0,8⁵ = 0,67232. Впервые порог достигнут при пяти выстрелах.','Подбирай n, пока 1 − 0,8ⁿ не станет не меньше 0,6.')])
+onward(practice,'lesson-3-work','К самостоятельной работе')
 recap.innerHTML='<h2>Отдельные испытания и серии</h2><p>Обыкновенные дроби вводи через /.</p>'
 task(recap,b[2],[check('а)','2/3','Для неудачи подходят четыре из шести граней.'+formula(frac(4,6)+' = '+frac(2,3))),check('б)','8/27',formula('q³ = ('+frac(2,3)+')³ = '+frac(8,27)))])
 recap.insertAdjacentHTML('beforeend',explain(b.slice(3,7).join('<br>'),'а) Все четыре результата заданы. P = p⁴.<br>б) НУУН. P = p²q².<br>в) Н??Н. P = q², поскольку средние броски могут быть любыми.','<div id="art-basket"></div>'))

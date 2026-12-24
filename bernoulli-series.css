@@ -62,3 +62,30 @@
 #course .series-unit article>details>summary:hover{color:var(--blue);text-decoration:underline}
 #course .series-unit article>details>summary::marker{font-size:.75em}
 @media(pointer:coarse){#course .series-unit article>details>summary{padding-block:11px}}
+
+/* Lesson 3: required practice and longer responses without horizontal scrolling. */
+#course #unit-3 .third-progress{display:grid;gap:6px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:white}
+#course #unit-3 .third-progress progress{width:100%;height:12px;accent-color:var(--blue)}
+#course #unit-3 .third-reset{justify-content:flex-end}
+#course #unit-3 .third-reset button{font-size:15px}
+#course #unit-3 .third-task .answer-entry{flex:1 1 200px;max-width:100%}
+#course #unit-3 .third-task :is(textarea,select){font:inherit;border:1px solid #cbd1e5;border-radius:12px;background:white;color:var(--ink);padding:10px;max-width:100%;min-height:44px}
+#course #unit-3 .third-task select{width:min(100%,300px)}
+#course #unit-3 .third-list form{display:grid;grid-template-columns:1fr auto;align-items:end}
+#course #unit-3 .third-list :is(label,.answer-entry){grid-column:1/-1;width:100%}
+#course #unit-3 .third-list textarea{width:100%;min-width:0;resize:vertical;min-height:90px}
+#course #unit-3 .third-list form>button{grid-column:2}
+#course #unit-3 .third-reveal{font-size:15px;margin-top:8px}
+#course #unit-3 .third-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#course #unit-3 .third-compare>div{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+#course #unit-3 .third-compare h3{margin:0;font-size:clamp(17px,1.6vw,22px)}
+#course #unit-3 .third-compare .math{font-size:clamp(22px,2.4vw,30px)}
+#course #unit-3 .third-next{display:inline-block;margin:12px 0;padding:10px 16px;border:1px solid var(--blue);border-radius:12px}
+#course #unit-3 #binary line[data-word]{cursor:pointer;pointer-events:stroke}
+#course #unit-3 #third-additional>summary{padding:7px 0}
+#course #unit-3 [data-builtin]{margin-bottom:10px}
+@media(max-width:600px){
+ #course #unit-3 .third-compare{grid-template-columns:1fr}
+ #course #unit-3 .third-list form{grid-template-columns:minmax(0,1fr) auto}
+}
+#course #unit-3 [data-letter="?"]{background:#eef0f6;color:#505773;border-color:#cbd1e5}
