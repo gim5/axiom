@@ -25,7 +25,18 @@
  const box = '<svg aria-hidden="true" viewBox="0 0 100 90"><path fill="#9562f2" d="M12 32H88V84H12Z"/><path fill="#593ca9" d="M68 32H88V84H68Z"/><path fill="#caa4ff" d="M6 22H94V39H6Z"/><path fill="#ffcf67" d="M42 22H58V84H42Z"/><path d="M50 22Q14 19 29 6Q40 0 50 22Q60 0 71 6Q86 19 50 22" fill="none" stroke="#ffcf67" stroke-width="6"/></svg>'
  // The stamp belongs to the outcome, not the position on the conveyor.
  const gift = outcome => box.replace('</svg>',outcome==='У' ? '<g class="stamp"><circle cx="72" cy="61" r="17" fill="#075e4e" stroke="#c5ffcf" stroke-width="2.5"/><path d="M64 61l5 5 10-12" stroke="#e8fff3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>' : '</svg>')
- const revealGift='<svg aria-hidden="true" viewBox="0 0 100 102"><path fill="#9562f2" d="M12 43H88V96H12Z"/><path fill="#593ca9" d="M68 43H88V96H68Z"/><path fill="#ffcf67" d="M42 43H58V96H42Z"/><g class="gift-lid"><path fill="#caa4ff" d="M6 34H94V51H6Z"/><path fill="#ffcf67" d="M42 34H58V51H42Z"/><path d="M50 34Q14 31 29 18Q40 12 50 34Q60 12 71 18Q86 31 50 34" fill="none" stroke="#ffcf67" stroke-width="6"/></g></svg>'
+ const revealGift=i=>{
+ const [light,mid,dark]=[['#fc8890','#b52648','#570d31'],['#7de6d2','#108579','#07364c'],['#a6aeff','#5044ac','#241b65']][i]
+ return `<svg aria-hidden="true" viewBox="0 0 140 144"><defs>
+ <linearGradient id="wrap${i}" x2="1" y2=".6"><stop stop-color="${light}"/><stop offset=".42" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+ <linearGradient id="gold${i}"><stop stop-color="#b4651d"/><stop offset=".28" stop-color="#ffe9a7"/><stop offset=".5" stop-color="#fffad4"/><stop offset=".8" stop-color="#eba142"/><stop offset="1" stop-color="#a35116"/></linearGradient>
+ <pattern id="stars${i}" width="27" height="27" patternUnits="userSpaceOnUse"><path fill="#fff1ba" d="M8 3l1 5 5 1-5 1-1 5-1-5-5-1 5-1Z"/><circle cx="21" cy="21" r="1.5" fill="#fff"/></pattern></defs>
+ <ellipse cx="70" cy="133" rx="63" ry="7" fill="#0005"/>
+ <g stroke="#ffe0a2" stroke-width="1.3" fill="url(#wrap${i})"><rect x="17" y="58" width="106" height="73" rx="6"/><rect x="17" y="58" width="106" height="73" rx="6" fill="url(#stars${i})" opacity=".8"/>
+ <path fill="url(#gold${i})" d="M58 60h24v71H58z"/><path stroke="none" fill="#220c3855" d="M17 66h106v12H17z"/>
+ <g class="gift-lid"><path fill="url(#gold${i})" fill-rule="evenodd" d="M70 46C-20 50 24 -34 70 35C116 -34 160 50 70 46M60 36Q32 5 30 27Q32 37 60 36M80 36Q108 5 110 27Q108 37 80 36"/>
+ <rect x="10" y="43" width="120" height="25" rx="5"/><path fill="url(#gold${i})" d="M56 43h28v25H56z"/><circle cx="70" cy="39" r="11" fill="url(#gold${i})"/></g></g></svg>`
+ }
  const giftLegend='<div class="gift-legend"><span>'+gift('У')+'<b class="good">У</b> – с печатью</span><span>'+gift('Н')+'<b class="bad">Н</b> – без печати</span></div>'
  const form = (title,answer,hint)=>'<form data-answer="'+answer+'"><label>'+title+' <input autocomplete="off" placeholder="Ответ" maxlength="32"></label><button>Проверить</button><output aria-live="polite" data-hint="'+hint+'"></output></form>'
  root.innerHTML = `<style>
@@ -181,9 +192,22 @@
  .finale-scene{position:absolute;inset:0;z-index:-3;background:url("assets/winter27.webp") 70% center/cover no-repeat;transform:scale(1.02)}
  .finale.launch .finale-scene{background-image:url("assets/winter27-finale.webp");background-position:center}
  .finale:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(0deg,#080e2df5 0%,#10173cc4 24%,transparent 65%),linear-gradient(90deg,#090f2c99,transparent 65%)}
- .finale.launch .finale-scene{animation:cinematic 3.6s ease-out both}@keyframes cinematic{from{transform:scale(1.18) translate(-2%,3%)}to{transform:scale(1.02)}}
+ .finale.launch .finale-scene{animation:cinematic 1.35s ease-out both}
  .finale h2{color:#ffebc5;font-size:clamp(30px,4vw,58px);letter-spacing:-.04em;line-height:1.1;margin:0 0 8px;text-shadow:0 3px 16px #050b29}.finale p{font-size:clamp(16px,1.5vw,25px);max-width:34ch;margin:0 0 12px}.finale button{background:#ffdf91;color:#241843}
- .wish-choices{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.wish-choices button{width:clamp(72px,10vw,112px);min-height:74px;padding:8px;background:#222d60;border:1px solid #ffdc94;color:#ffedc5;box-shadow:0 8px 18px #0006;transition:transform .2s,background .2s}.wish-choices button:hover,.wish-choices button[aria-pressed=true]{background:#ffdf91;color:#241843;transform:translateY(-3px)}.wish-choices button svg{display:block;width:100%;max-height:76px}.wish-choices .gift-lid{transform-origin:50px 40px;transition:transform .32s ease-out}.wish-choices button[aria-pressed=true] .gift-lid{transform:translate(5px,-12px) rotate(12deg)}.wish-choices button:nth-child(2) svg{filter:hue-rotate(60deg)}.wish-choices button:nth-child(3) svg{filter:hue-rotate(280deg)}
+ #finale{align-items:center;text-align:center;justify-content:center}
+ #finale:not(.launch):before{background:radial-gradient(ellipse,#091537eb,#09153755)}
+ #finale.launch{justify-content:flex-end;padding-top:clamp(170px,24vw,350px)}
+ #finale.launch:before{background:linear-gradient(transparent 30%,#06102bdd 69%,#060d23)}
+ #finale p{max-width:48ch;margin:6px auto;line-height:1.35}
+ .wish-choices{display:flex;justify-content:center;width:100%;gap:4%;margin:24px auto}
+ #wish-choices button{width:min(30%,170px);min-width:0;padding:0;background:none;border:none;box-shadow:none;filter:drop-shadow(0 6px 12px #040722aa);transition:transform .25s}
+ .wish-choices svg{display:block;width:100%;overflow:visible}
+ .wish-choices .gift-lid{transition:transform .3s;transform-origin:center}
+ #wish-choices button:is(:hover,:focus-visible){transform:translateY(-7px);filter:drop-shadow(0 0 14px #ffe29199)}
+ #wish-choices button[aria-pressed=true] .gift-lid{transform:translateY(-26px) rotate(-12deg)}
+ #finale #prize{border-radius:16px;background:linear-gradient(115deg,#ffd789,#fff1bc,#ffc569);color:#39210f;font-weight:800;padding:10px 18px;margin:10px auto}
+ #finale [hidden]{display:none}
+ @keyframes cinematic{from{transform:translate(75%,-8%) scale(.72);opacity:0}to{transform:scale(1.02);opacity:1}}
  #wish-text{min-height:1.5em;color:#ffebc5;font-weight:750}.finale .fireworks{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}.spark{position:absolute;width:5px;height:5px; border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);opacity:0;animation:burst 1.55s cubic-bezier(.08,.58,.29,.98) var(--delay) both}@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.5)}12%{opacity:1}72%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
  .finale-actions{display:flex;gap:10px;flex-wrap:wrap}.finale-actions .soft{background:#192456;color:#ffdc91}
  @media(max-width:680px){.mission{grid-template-columns:1fr;padding:20px;gap:12px}.mission-art{gap:4px}.mission-art .gift-legend{max-width:230px;gap:8px}.mission-art .gift-legend svg{max-width:62px}.rule-grid,.lottery-game{grid-template-columns:1fr;gap:8px}.rule-card{min-height:52px;padding:10px}.finale{min-height:480px;padding:18px}.finale-scene{background-position:62% center}.finale.launch .finale-scene{background-size:100% auto;background-position:center top;background-color:#080e2d}.finale:before{background:linear-gradient(0deg,#080e2dfc 0%,#10173ccf 34%,transparent 77%)}.finale.launch:before{background:linear-gradient(0deg,#080e2d 0%,#080e2d 55%,transparent 87%)}.lottery-game .row{justify-content:center}.lottery-game #result{text-align:center}}
@@ -261,7 +285,7 @@
  <div class="math">P = q²p = 0,4² · 0,6 = 0,096</div>
  На следующем уроке узнаем, как посчитать варианты для восьми горящих лампочек из двадцати без полного перебора.</article>
  <article class="final-call"><div><h2>Всё готово к отправлению!</h2><p>В санях остались три подарка с пожеланиями для вас.</p></div><button id="send">Открыть новогодний финал →</button></article>
- <div id="end" hidden><div class="finale" id="finale"><div class="finale-scene" aria-hidden="true"></div><div class="fireworks" id="fireworks" aria-hidden="true"></div><h2 id="final-title">Подарок на удачу</h2><p id="final-copy">Выберите коробку и откройте своё пожелание на 2027 год.</p><div id="wish-choices" class="wish-choices">${[1,2,3].map(i=>`<button data-wish="${i-1}" aria-label="Открыть подарок ${i}" aria-pressed="false">${revealGift}</button>`).join('')}</div><p id="wish-text" aria-live="polite"></p><div class="finale-actions"><button id="launch" hidden>Отправить сани</button><button id="replay" hidden class="soft">Ещё раз</button></div></div></div>`)}
+ <div id="end" hidden><div class="finale" id="finale"><div class="finale-scene" aria-hidden="true"></div><div class="fireworks" id="fireworks" aria-hidden="true"></div><h2 id="final-title">Подарок на удачу</h2><p id="final-copy">Выберите коробку и откройте своё пожелание на 2027 год.</p><div id="wish-choices" class="wish-choices">${[1,2,3].map(i=>`<button data-wish="${i-1}" aria-label="Открыть подарок ${i}" aria-pressed="false">${revealGift(i-1)}</button>`).join('')}</div><p id="wish-text" aria-live="polite"></p><p id="prize" hidden>Приз для всего класса! На каникулах домашнего задания нет.</p><div class="finale-actions"><button id="replay" hidden class="soft">Новый розыгрыш</button></div></div></div>`)}
  ${panel(6,`<article><h2>Домашнее задание на каникулы</h2>Выполните в тетради к первому уроку после каникул. Запишите решения. Во второй задаче выпишите все подходящие последовательности.
  <details><summary>Конспект урока</summary><div id="memo"></div></details></article>
  <article><h2>1. Новогодняя почта</h2>Сортировщик независимо читает адрес на каждой из шести открыток с вероятностью 0,8.
@@ -388,7 +412,12 @@
  $('draw').onclick=()=>{if(draws.length<3&&root.querySelector('[name=rule]:checked')){draws+=Math.random()<.25?'У':'Н';lottery()}}
  $('reset').onclick=()=>{draws='';root.querySelectorAll('[name=rule]').forEach(x=>x.checked=false);lottery()}
  lottery()
- const wishes=['Пусть сложные задачи превращаются в любимые, а каждое усилие приближает к успеху!','Пусть в новом году будет больше открытий, верных друзей и поводов собой гордиться!','Пусть 2027 год принесёт уверенность, вдохновение и невероятные победы!']
+ const wishes=[
+  'Пусть в 2027 году вероятность успеха будет равна 1, а единственной неудачей окажется попытка сосчитать все ваши победы!',
+  'Пусть в 2027 году вероятность успеха будет равна 1. Тогда сколько бы испытаний ни выпало, в вашей серии будут одни «У»!',
+  'Пусть в 2027 году вероятность успеха будет равна 1, а вероятность услышать «Достаём двойные листочки» — нулю!'
+ ]
+ let prizeIndex,opening
  function fireworks(){
   const colors=['#ffda80','#fda1b7','#90f4ff','#c6a9ff','#fff3bd']
   const centers=[[72,18],[36,25],[85,42],[13,33],[58,9]]
@@ -404,20 +433,30 @@
   })
  }
  function resetFinale(){
-  $('finale').classList.remove('launch');$('fireworks').replaceChildren();$('final-title').textContent='Подарок на удачу';$('final-copy').textContent='Выберите коробку и откройте своё пожелание на 2027 год.'
-  $('wish-text').textContent='';$('wish-choices').hidden=false;Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed','false'));$('launch').hidden=true;$('replay').hidden=true
+  clearTimeout(opening)
+  prizeIndex=Math.floor(Math.random()*3)
+  $('prize').hidden=true
+  $('finale').classList.remove('launch');$('fireworks').replaceChildren();$('final-title').textContent='Подарок на удачу';$('final-copy').textContent='Выберите один подарок на весь класс. В одном из трёх — каникулы без домашнего задания!'
+  $('wish-text').textContent='';$('wish-choices').hidden=false;Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed','false'));$('replay').hidden=true
  }
+ resetFinale()
  $('send').onclick=()=>{
-  $('end').hidden=false;const preview=new Image();preview.src='assets/winter27-finale.webp';resetFinale();$('end').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});$('wish-choices').firstElementChild.focus({preventScroll:true})
+  $('end').hidden=false;const preview=new Image();preview.src='assets/winter27-finale.webp';$('send').hidden=true;$('end').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});$('wish-choices').firstElementChild.focus({preventScroll:true})
  }
  $('wish-choices').onclick=e=>{
-  const button=e.target.closest('[data-wish]');if(!button)return
+  const button=e.target.closest('[data-wish]');if(!button||$('wish-choices').querySelector('[aria-pressed=true]'))return
   Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
-  $('wish-text').textContent=wishes[+button.dataset.wish];$('launch').hidden=false
- }
- $('launch').onclick=()=>{
-  $('finale').classList.add('launch');$('final-title').textContent='С Новым 2027 годом!';$('final-copy').textContent='Миссия выполнена! Подарки отправлены. Пусть в новом году будет как можно больше успехов!'
-  $('wish-choices').hidden=true;$('launch').hidden=true;$('replay').hidden=false;fireworks();$('replay').focus({preventScroll:true})
+  const index=Number(button.dataset.wish)
+  opening=setTimeout(()=>{
+   $('finale').classList.add('launch')
+   $('final-title').textContent='С Новым 2027 годом!'
+   $('final-copy').textContent=''
+   $('wish-text').textContent=wishes[index]
+   $('prize').hidden=index!==prizeIndex
+   $('wish-choices').hidden=true;$('replay').hidden=false;fireworks()
+   $('replay').focus({preventScroll:true})
+   $('end').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'})
+  },motion.matches?0:340)
  }
  $('replay').onclick=()=>{resetFinale();$('wish-choices').firstElementChild.focus({preventScroll:true})}
  function sync(){
@@ -511,7 +550,7 @@
   $('depth').value=2;chosen='УНУ';tree()
   five=true;$('size').click()
   root.querySelectorAll('[name=rule]').forEach(x=>x.checked=false)
-  $('reset').click();resetFinale();$('end').hidden=true
+  $('reset').click();resetFinale();$('send').hidden=false;$('end').hidden=true
   location.hash='lesson-3'
   window.scrollTo(0,0)
  }
