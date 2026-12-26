@@ -23,7 +23,10 @@
  const num = x=>String(+x.toFixed(9)).replace('.',',')
  const fold = (label,html)=>'<details><summary>'+label+'</summary>'+html+'</details>'
  const box = '<svg aria-hidden="true" viewBox="0 0 100 90"><path fill="#9562f2" d="M12 32H88V84H12Z"/><path fill="#593ca9" d="M68 32H88V84H68Z"/><path fill="#caa4ff" d="M6 22H94V39H6Z"/><path fill="#ffcf67" d="M42 22H58V84H42Z"/><path d="M50 22Q14 19 29 6Q40 0 50 22Q60 0 71 6Q86 19 50 22" fill="none" stroke="#ffcf67" stroke-width="6"/></svg>'
- const hero = (title,copy,extra='')=>'<div class="hero"><div><h1>'+title+'</h1><p>'+copy+'</p>'+extra+'</div></div>'
+ // The stamp belongs to the outcome, not the position on the conveyor.
+ const gift = outcome => box.replace('</svg>',outcome==='У' ? '<g class="stamp"><circle cx="72" cy="61" r="17" fill="#075e4e" stroke="#c5ffcf" stroke-width="2.5"/><path d="M64 61l5 5 10-12" stroke="#e8fff3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>' : '</svg>')
+ const revealGift='<svg aria-hidden="true" viewBox="0 0 100 102"><path fill="#9562f2" d="M12 43H88V96H12Z"/><path fill="#593ca9" d="M68 43H88V96H68Z"/><path fill="#ffcf67" d="M42 43H58V96H42Z"/><g class="gift-lid"><path fill="#caa4ff" d="M6 34H94V51H6Z"/><path fill="#ffcf67" d="M42 34H58V51H42Z"/><path d="M50 34Q14 31 29 18Q40 12 50 34Q60 12 71 18Q86 31 50 34" fill="none" stroke="#ffcf67" stroke-width="6"/></g></svg>'
+ const giftLegend='<div class="gift-legend"><span>'+gift('У')+'<b class="good">У</b> – с печатью</span><span>'+gift('Н')+'<b class="bad">Н</b> – без печати</span></div>'
  const form = (title,answer,hint)=>'<form data-answer="'+answer+'"><label>'+title+' <input autocomplete="off" placeholder="Ответ" maxlength="32"></label><button>Проверить</button><output aria-live="polite" data-hint="'+hint+'"></output></form>'
  root.innerHTML = `<style>
  :host{display:block;color:#242345;font:500 clamp(17px,1.4vw,22px)/1.5 Manrope,Arial,sans-serif}
@@ -48,6 +51,7 @@
  h1{font-size:clamp(30px,3.8vw,60px);line-height:1.08;letter-spacing:-.04em;margin:.35em 0}
  small{color:#ffdc93;font-size:14px;font-weight:800;letter-spacing:.1em}
  .hero button,.night button{background:#ffcf77;color:#241843}
+ .night h2{color:#ffdc94;font-size:1.28em;margin:0 0 8px}
  .night{background:radial-gradient(ellipse at bottom,#364289,#14163d);text-align:center}
  .row{justify-content:center}
  summary{color:#5138ab;padding:10px 0}
@@ -62,7 +66,8 @@
  .belt{display:flex;justify-content:space-evenly;border-bottom:9px double #989de3;margin:20px auto;max-width:700px}
  .belt div{width:17%;padding-bottom:8px;font-weight:bold}
  .belt svg{display:block;width:100%}
- .belt div:nth-child(even) svg{filter:hue-rotate(70deg)}
+ .belt .good svg,.gift-legend .good svg{filter:drop-shadow(0 3px 7px #65e8c733)}
+ .belt .bad svg{opacity:.82}
  .bad{color:#ffadb9}.good{color:#80ffd3}
  .wire{display:flex;justify-content:space-around;max-width:640px;margin:36px auto 28px;border-top:4px solid #aeb8db;border-radius:40%}
  .wire button{position:relative;margin-top:20px;border-radius:50%;width:clamp(42px,11vw,76px);height:auto;aspect-ratio:1;padding:0;font-size:1.3em;background:radial-gradient(circle at 35% 25%,#fff,#ffda62 40%,#ec981d);box-shadow:0 0 27px #ffcd56aa}
@@ -72,9 +77,8 @@
  .balls{display:flex;gap:14px;justify-content:center;margin:24px 0}
  .balls b{display:grid;place-items:center;width:52px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 20%,white,#c8dcff 60%,#7587c8);color:#262447}
  .balls .win{background:radial-gradient(circle at 30% 20%,#fff,#ffc445 60%,#cc7315)}
- #flight{position:absolute;width:130px;right:5%;top:12%;animation:fly 5s ease-out}
- @keyframes fly{from{transform:translate(-90vw,150px)}}
- @media(max-width:680px){.hero{background-image:linear-gradient(0deg,#101139 4%,#101139de 56%,transparent 95%),url("assets/winter27.webp");background-position:76% top;align-items:end;padding-top:145px}.hero>div{max-width:100%}nav a{font-size:15px;padding:9px}#flight{top:3%}}
+
+ @media(max-width:680px){.hero{background-image:linear-gradient(0deg,#101139 4%,#101139de 56%,transparent 95%),url("assets/winter27.webp");background-position:76% top;align-items:end;padding-top:145px}.hero>div{max-width:100%}nav a{font-size:15px;padding:9px}}
  @media(prefers-reduced-motion:reduce){*,:before{animation:none!important}}
  :host{color:#f5f7ff}
  nav a,.soft{color:#eef2ff;background:#152253e8;border:1px solid #aebfe668}
@@ -91,7 +95,6 @@
  input:not([type=radio],[type=range]){background:#f3f6ff;color:#141539}
  input{accent-color:#ffc55b}
  :focus-visible{outline:3px solid #ffdb82;outline-offset:3px}
- #end .hero{background:linear-gradient(90deg,#0e1539f5,#10133455);padding:24px}
  @media(max-width:680px){
  .hero{min-height:56svh;align-items:end;padding:0 0 12px}
  .hero>div{max-width:100%;padding:16px;background:linear-gradient(100deg,#101338ef,#101338b8);border-radius:20px}
@@ -154,13 +157,44 @@
  article,.night{padding:12px 16px;margin:6px 0}
  :host{line-height:1.36}
  }
+ .mission{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,1fr);align-items:center;gap:18px;padding:clamp(20px,2.1vw,30px);background:linear-gradient(100deg,#10173eed 5%,#181e4bdd 54%,#12183e80),url("assets/winter27.webp") 75% 55%/cover;border-color:#e8c984a0}
+ .mission h1{font-size:clamp(30px,4vw,55px);color:#fff3ce;margin:0 0 10px;letter-spacing:-.03em}
+ .mission p{max-width:44ch;margin:0 0 10px;font-size:1.04em}
+ .mission strong{color:#ffdc94}.mission-art{display:grid;justify-items:center;gap:12px;min-width:0}
+ .mission-art .deadline{font-size:clamp(18px,2.4vw,28px);font-weight:800;text-align:center;color:#ffdf91;text-shadow:0 2px 12px #02061b}
+ .gift-legend{display:flex;justify-content:center;align-items:center;gap:clamp(10px,2vw,24px);flex-wrap:wrap;font-size:.84em}
+ .gift-legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+ .chance-control{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%}.chance-control input{min-width:60px;width:clamp(75px,32vw,12em);flex:0 1 12em}.chance-control b{white-space:nowrap}
+ .gift-legend svg{width:37px;flex-shrink:0}.mission-art .gift-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:320px;width:100%;text-align:center}
+ .mission-art .gift-legend span{display:block;white-space:normal;font-size:.92em;line-height:1.25}.mission-art .gift-legend svg{width:100%;max-width:100px;display:block;margin:0 auto 5px;filter:drop-shadow(0 7px 10px #02042680)}
+ .mission-art .gift-legend b{display:inline}.stage-lead{color:#ffdc94;font-weight:750;margin:0 0 4px}.bridge{margin-top:14px;padding-top:12px;border-top:1px solid #dbe4ff40}
+ .rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+ .rule-card{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 14px;border:1px solid #b0bde866;border-radius:14px;background:#111b43;cursor:pointer;text-align:left;line-height:1.35}
+ .rule-card:has(input:checked){border-color:#ffda8b;background:#29365f;box-shadow:inset 0 0 0 1px #ffda8b;color:#ffebbb}
+ .rule-card:has(input:disabled){cursor:default}.rule-card input{width:21px;height:21px;flex-shrink:0;margin:0}.rule-card span{min-width:0}
+ .lottery-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;text-align:left}
+ .lottery-game .balls{margin:8px 0;gap:clamp(10px,2vw,24px)}.balls b{width:clamp(50px,8vw,95px);font-size:1.4em;box-shadow:0 6px 16px #02051b77,inset 0 0 7px #fff5}
+ .balls b.pending{background:#1b244d;color:#b8c5ed;box-shadow:none;border:2px dashed #8290c5}.lottery-game #result{margin:0 0 10px;min-height:2.8em}.lottery-game .row{justify-content:flex-start}
+ .final-call{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.final-call p{margin:0}.final-call button{background:linear-gradient(120deg,#ffeac1,#ffc566);color:#201939;box-shadow:0 3px 22px #ffc96135}
+ #end{margin-top:16px}.finale{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(400px,45vw,680px);border:1px solid #e8c984a0;border-radius:24px;padding:clamp(18px,3vw,46px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;background:#0b1536;text-align:left}
+ .finale-scene{position:absolute;inset:0;z-index:-3;background:url("assets/winter27.webp") 70% center/cover no-repeat;transform:scale(1.02)}
+ .finale.launch .finale-scene{background-image:url("assets/winter27-finale.webp");background-position:center}
+ .finale:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(0deg,#080e2df5 0%,#10173cc4 24%,transparent 65%),linear-gradient(90deg,#090f2c99,transparent 65%)}
+ .finale.launch .finale-scene{animation:cinematic 3.6s ease-out both}@keyframes cinematic{from{transform:scale(1.18) translate(-2%,3%)}to{transform:scale(1.02)}}
+ .finale h2{color:#ffebc5;font-size:clamp(30px,4vw,58px);letter-spacing:-.04em;line-height:1.1;margin:0 0 8px;text-shadow:0 3px 16px #050b29}.finale p{font-size:clamp(16px,1.5vw,25px);max-width:34ch;margin:0 0 12px}.finale button{background:#ffdf91;color:#241843}
+ .wish-choices{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.wish-choices button{width:clamp(72px,10vw,112px);min-height:74px;padding:8px;background:#222d60;border:1px solid #ffdc94;color:#ffedc5;box-shadow:0 8px 18px #0006;transition:transform .2s,background .2s}.wish-choices button:hover,.wish-choices button[aria-pressed=true]{background:#ffdf91;color:#241843;transform:translateY(-3px)}.wish-choices button svg{display:block;width:100%;max-height:76px}.wish-choices .gift-lid{transform-origin:50px 40px;transition:transform .32s ease-out}.wish-choices button[aria-pressed=true] .gift-lid{transform:translate(5px,-12px) rotate(12deg)}.wish-choices button:nth-child(2) svg{filter:hue-rotate(60deg)}.wish-choices button:nth-child(3) svg{filter:hue-rotate(280deg)}
+ #wish-text{min-height:1.5em;color:#ffebc5;font-weight:750}.finale .fireworks{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}.spark{position:absolute;width:5px;height:5px; border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);opacity:0;animation:burst 1.55s cubic-bezier(.08,.58,.29,.98) var(--delay) both}@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.5)}12%{opacity:1}72%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+ .finale-actions{display:flex;gap:10px;flex-wrap:wrap}.finale-actions .soft{background:#192456;color:#ffdc91}
+ @media(max-width:680px){.mission{grid-template-columns:1fr;padding:20px;gap:12px}.mission-art{gap:4px}.mission-art .gift-legend{max-width:230px;gap:8px}.mission-art .gift-legend svg{max-width:62px}.rule-grid,.lottery-game{grid-template-columns:1fr;gap:8px}.rule-card{min-height:52px;padding:10px}.finale{min-height:480px;padding:18px}.finale-scene{background-position:62% center}.finale.launch .finale-scene{background-size:100% auto;background-position:center top;background-color:#080e2d}.finale:before{background:linear-gradient(0deg,#080e2dfc 0%,#10173ccf 34%,transparent 77%)}.finale.launch:before{background:linear-gradient(0deg,#080e2d 0%,#080e2d 55%,transparent 87%)}.lottery-game .row{justify-content:center}.lottery-game #result{text-align:center}}
+ @media(prefers-reduced-motion:reduce){.finale.launch .finale-scene,.spark{animation:none!important}.wish-choices button,.wish-choices .gift-lid{transition:none!important}}
  </style><nav aria-label="Новогодняя серия">${ids.map((_,i)=>nav(i)).join('')}</nav>
- ${panel(0,'<article><h2>Операция «Новый год»</h2>До отправки подарков 40 минут. Начнём с проверки упаковки.<p><b>Разминка.</b> Автомат ставит печать на коробку с вероятностью 0,6. Попытки независимы. Автомат работает до первой удачи.</p>'+
- form('1) Какова вероятность неудачи?',.4,'Вычти вероятность успеха из единицы.')+
- form('2) Какова вероятность поставить печать с третьей попытки?',.096,'Сначала две неудачи, затем успех.')+
- form('3) Какова вероятность, что потребуется больше двух попыток?',.16,'Достаточно знать результаты первых двух попыток.')+
- '<p>Если автомат останавливается после первой удачи, то успех с третьей попытки записываем так – ННУ.</p><p>Теперь автомат проверяет все пять коробок. Если первая печать стоит на третьей, получаем ННУ??. Каждая из двух последних коробок может остаться без печати или получить её.</p></article>')}
- ${panel(1,`<article><h2>Ёлка испытаний</h2>Теперь автомат проверяет всю партию. Каждый раз возможны два исхода. У – печать есть, Н – печати нет. Один путь от звезды до нижнего яруса задаёт результаты всей партии.</article>
+ ${panel(0,`<article class="mission"><div><h1>Операция «Новый год»</h1><p>Фабрика Деда Мороза готовит подарки. Впереди проверка упаковки, гирлянды и лотерея.</p><p><strong>Ваша миссия:</strong> рассчитать вероятности для серии испытаний, выбрать лучшее условие выигрыша и отправить сани.</p></div><div class="mission-art"><div class="deadline">40 минут до отправления</div>${giftLegend}</div></article>
+ <article><h2>Разминка. Первый успех</h2>Автомат ставит печать на коробку с вероятностью 0,6. Попытки независимы. Автомат работает до первой удачи.
+ ${form('1) Какова вероятность неудачи?',.4,'Вычти вероятность успеха из единицы.')}
+ ${form('2) Какова вероятность поставить печать с третьей попытки?',.096,'Сначала две неудачи, затем успех.')}
+ ${form('3) Какова вероятность, что потребуется больше двух попыток?',.16,'Достаточно знать результаты первых двух попыток.')}
+ <div class="bridge"><b>Теперь проверяем всю партию из пяти коробок, не останавливая автомат.</b> Первая печать на третьей: ${seq('ННУ??')}. На следующем этапе составим карту всех возможных последовательностей.</div></article>`)}
+ ${panel(1,`<article><h2>Ёлка испытаний</h2>Составим карту возможных результатов проверки. Один путь от звезды до нижнего яруса – одна последовательность исходов.</article>
  <div class="night"><label>Коробок <input id="depth" type="range" min="1" max="3" value="2"> <b id="n"></b></label><div id="tree"></div><div class="row" id="paths"></div><p id="count"></p></div>
  <article class="notes"><h2>В тетрадь. Серия испытаний Бернулли</h2>
  <p>Проводят заранее заданное число <i>n</i> независимых испытаний. У каждого испытания два исхода – успех (У) и неудача (Н). Вероятность успеха <i>p</i> одинакова во всех испытаниях. Вероятность неудачи <b>q = 1 − p</b>.</p>
@@ -169,8 +203,7 @@
  <article><h2>Устно</h2>Сколько путей для четырёх коробок? Для семи? Сколько коробок проверили, если путей 32?
  ${fold('Сверка','16, 128 и 5 соответственно.')}</article>`)}
  
- ${panel(2,`<article><h2>Проверка упаковки</h2>Пять независимых проверок. Каждой печати соответствует множитель p, каждой коробке без печати – q. Для одного пути перемножаем вероятности. При перестановке коробок произведение сохраняется.</article>
- <div class="night"><label>p <input id="chance" type="range" min="1" max="9" value="8"> <b id="pq"></b></label><div class="belt" id="boxes"></div>
+ ${panel(2,`<div class="night"><h2>Проверка упаковки</h2><label class="chance-control">p <input id="chance" type="range" min="1" max="9" value="8"> <b id="pq"></b></label><div class="belt" id="boxes"></div>${giftLegend}
  <div id="math" class="math" aria-live="polite"></div><div class="row"><button id="run">Новая партия</button><button id="swap">Изменить порядок</button></div></div>
  <article class="notes"><h2>В тетрадь. Вероятность одной последовательности</h2>
  Вероятность заданной последовательности равна произведению вероятностей её исходов, так как испытания независимы. Если в заданной последовательности <i>k</i> успехов и <i>n − k</i> неудач, то
@@ -181,7 +214,7 @@
  <article><h2>В тетради</h2>Запишите вероятность каждой последовательности через p и q.
  <div class="tasks">${['УУН','НУНН','УНУНУ','ННННН','УУУУ','НУУННУ'].map((w,i)=>'<span>'+(i+1)+') '+seq(w)+'</span>').join('')}</div>
  ${fold('Сверка','1) p²q　 2) pq³　 3) p³q²　 4) q⁵　 5) p⁴　 6) p³q³')}</article>`)}
- ${panel(3,`<article><h2>Зажги гирлянду</h2>Лампочки загораются независимо, каждая с вероятностью 0,8. Сравним три условия для трёх лампочек.</article>
+ ${panel(3,`<article><h2>Проверка гирлянды</h2>Упаковка проверена. Лампочки загораются независимо, каждая с вероятностью 0,8. Сравним три условия для трёх лампочек.</article>
  <article class="notes"><h2>В тетрадь. Вероятность события</h2>
  <p>Различные полные последовательности несовместны. Вероятность события равна сумме вероятностей всех подходящих последовательностей.</p><p><b>Пример.</b> В гирлянде три лампочки. У – лампочка горит, Н – не горит.</p>
  <p>Горят <b>только первые две</b> – ${seq('УУН')}. Один путь, P = p²q.</p>
@@ -208,15 +241,17 @@
  <p>1) Сколько всего последовательностей?</p><p>2) Найдите вероятность ${seq('НУУН')}.</p><p>3) Найдите вероятность того, что печать есть на первых двух коробках, а остальные исходы любые.</p>
  ${fold('Сверка','1) 16　 2) p²q² = 0,0576　 3) p² = 0,36')}</article>
  <article>${fold('Дополнительно','Автомат независимо упаковывает четыре подарка с вероятностью успеха 0,9 для каждого. Найдите вероятности трёх событий – все упакованы успешно, ни один не упакован успешно, ошибка только в последнем подарке.'+fold('Сверка','0,6561　 0,0001　 0,0729')+'<p>На складе три золотые и две синие ленты. Достают две подряд без возвращения. Можно ли применить формулу для серии испытаний Бернулли? Объясните ответ.</p>'+fold('Сверка','Нет. Состав лент меняется. Вероятность достать золотую ленту второй зависит от цвета первой.'))}</article>`)}
- ${panel(5,`<article><h2>Подарок для класса</h2>В мешке один золотой шар и три серебряных. Достаём шар наугад три раза, каждый раз возвращаем и перемешиваем. Золотой шар – успех. p = ${fraction(1,4)}, q = ${fraction(3,4)}. Вычислите вероятность выигрыша по каждому правилу. Сравните результаты и выберите самое выгодное правило.
+ ${panel(5,`<article><h2>Лотерея перед отправлением</h2>Подарки готовы! Разыграем виртуальный приз для класса. В мешке один золотой и три серебряных шара. Трижды достаём шар наугад с возвращением и перемешиванием. Золотой шар – успех. p = ${fraction(1,4)}, q = ${fraction(3,4)}.
+ <p class="bridge">Выигрыш – выполнение выбранного условия за три извлечения. Приз одинаковый для всех условий. <b>Рассчитайте четыре вероятности и выберите условие с наибольшей вероятностью выигрыша.</b> Выбор нужно сделать до извлечения первого шара.</p>
  <div id="rules"></div>${fold('Сверить вероятности','1) УНН　 pq² = '+fraction(9,64)+'<br>2) У??　 p = '+fraction(16,64)+'<br>3) УНН, НУН, ННУ　 3pq² = '+fraction(27,64)+'<br>4) Все пути, кроме ННН　 1 − q³ = '+fraction(37,64)+'<p>Четвёртое правило выгоднее. Даже при таком выборе можно проиграть.</p>')}</article>
- <div class="night"><div id="draws" class="balls"></div><p id="result" aria-live="polite"></p><div class="row"><button id="draw">Достать шар</button><button id="reset">Сначала</button></div></div>
+ <div class="night lottery-game"><div><div id="draws" class="balls" aria-label="Результаты трёх извлечений"></div><div style="text-align:center;font-size:.85em">У – золотой, Н – серебряный</div></div><div><p id="result" aria-live="polite"></p><div class="row"><button id="draw">Достать шар</button><button id="reset" class="soft">Новый розыгрыш</button></div></div></div>
  <article class="notes"><h2>В тетрадь. Хотя бы один успех</h2>Противоположное событие – все <i>n</i> испытаний закончились неудачей. Его вероятность равна q<sup>n</sup>.
  <div class="math">P(хотя бы один успех) = 1 − q<sup>n</sup></div></article>
  <article><h2>Последняя партия</h2>Вернёмся на фабрику. Первая печать на третьей коробке – ${seq('ННУ??')}. У двух свободных позиций четыре продолжения. Их суммарный вклад даёт множитель (p + q)² = 1.
  <div class="math">P = q²p = 0,4² · 0,6 = 0,096</div>
  На следующем уроке узнаем, как посчитать варианты для восьми горящих лампочек из двадцати без полного перебора.</article>
- <footer><button id="send">Отправить подарки →</button></footer><div id="end" hidden></div>`)}
+ <article class="final-call"><div><h2>Всё готово к отправлению!</h2><p>В санях остались три подарка с пожеланиями для вас.</p></div><button id="send">Открыть новогодний финал →</button></article>
+ <div id="end" hidden><div class="finale" id="finale"><div class="finale-scene" aria-hidden="true"></div><div class="fireworks" id="fireworks" aria-hidden="true"></div><h2 id="final-title">Подарок на удачу</h2><p id="final-copy">Выберите коробку и откройте своё пожелание на 2027 год.</p><div id="wish-choices" class="wish-choices">${[1,2,3].map(i=>`<button data-wish="${i-1}" aria-label="Открыть подарок ${i}" aria-pressed="false">${revealGift}</button>`).join('')}</div><p id="wish-text" aria-live="polite"></p><div class="finale-actions"><button id="launch" hidden>Отправить сани</button><button id="replay" hidden class="soft">Ещё раз</button></div></div></div>`)}
  ${panel(6,`<article><h2>Домашнее задание на каникулы</h2>Выполните в тетради к первому уроку после каникул. Запишите решения. Во второй задаче выпишите все подходящие последовательности.
  <details><summary>Конспект урока</summary><div id="memo"></div></details></article>
  <article><h2>1. Новогодняя почта</h2>Сортировщик независимо читает адрес на каждой из шести открыток с вероятностью 0,8.
@@ -268,7 +303,7 @@
  function conveyor(animate=false){
   const p=$('chance').value/10
   $('pq').textContent='= '+num(p)+'　q = '+num(1-p)
-  $('boxes').innerHTML=[...batch].map(c=>'<div class="'+(c==='У'?'good':'bad')+'">'+box+c+'<br>'+(c==='У'?'p':'q')+'</div>').join('')
+  $('boxes').innerHTML=[...batch].map(c=>'<div class="'+(c==='У'?'good':'bad')+'">'+gift(c)+c+'<br>'+(c==='У'?'p':'q')+'</div>').join('')
   if(animate&&!motion.matches) Array.from($('boxes').children).forEach((el,i)=>el.animate([{transform:'translateX(-140%)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:i*100,fill:'backwards'}))
   $('math').innerHTML=[...batch].map(c=>c==='У'?'p':'q').join(' · ')+' = '+prob(batch)+'<br>n = 5, k = '+k(batch)+', n − k = '+(5-k(batch))+'<br>'+[...batch].map(c=>num(c==='У'?p:1-p)).join(' · ')+' = '+num(mass(batch,p))
   $('swap').disabled=[0,5].includes(k(batch))
@@ -323,27 +358,58 @@
    out.textContent=!raw?'Введи ответ.':!valid?'Проверьте запись числа или дроби.':ok?'Верно!':hint
   }
  })
- const rules=['Золотой только в первый раз','Золотой в первый раз, остальные любые','Ровно один золотой','Хотя бы один золотой']
- $('rules').innerHTML=rules.map((s,i)=>'<label style="display:block"><input style="width:auto" type="radio" name="rule" value="'+i+'"> '+s+'</label>').join('')
+ const rules=['Золотой только при первом извлечении','Золотой при первом извлечении, остальные любые','Ровно один золотой за три извлечения','Хотя бы один золотой за три извлечения']
+ const wins=(rule,word)=>word.length===3&&[word==='УНН',word.startsWith('У'),k(word)===1,k(word)>0][rule]===true
+ $('rules').className='rule-grid'
+ $('rules').innerHTML=rules.map((s,i)=>'<label class="rule-card"><input type="radio" name="rule" value="'+i+'"><span><b>'+(i+1)+')</b> '+s+'</span></label>').join('')
  let draws=''
  function lottery(){
-  const choice=root.querySelector(':checked')
+  const choice=root.querySelector('[name=rule]:checked')
   root.querySelectorAll('[name=rule]').forEach(x=>x.disabled=!!draws)
-  $('draws').innerHTML=[...draws.padEnd(3,'?')].map(c=>'<b class="'+(c==='У'?'win':'')+'">'+c+'</b>').join('')
+  $('draws').innerHTML=[...draws.padEnd(3,'?')].map((c,i)=>'<b class="'+(c==='У'?'win':c==='?'?'pending':'')+'" aria-label="Извлечение '+(i+1)+': '+({'У':'золотой','Н':'серебряный','?':'ещё не сделано'}[c])+'">'+c+'</b>').join('')
   $('draw').disabled=!choice||draws.length===3
-  const won=choice&&[draws==='УНН',draws.startsWith('У'),k(draws)===1,k(draws)>0][choice.value]
-  $('result').textContent=draws.length===3?(won?'Выигрыш!':'В этот раз без приза.'):'У – золотой, Н – серебряный'
+  $('draw').textContent=draws.length===3?'Розыгрыш завершён':'Достать '+['первый','второй','третий'][draws.length]+' шар'
+  $('reset').disabled=!choice&&!draws
+  if(!choice) $('result').textContent='Выберите условие выигрыша выше.'
+  else if(draws.length===3) $('result').textContent=(wins(+choice.value,draws)?'Выигрыш! Условие выполнено.':'В этот раз условие не выполнено.')+' Результат: '+draws+'.'
+  else $('result').textContent='Ваше условие: '+rules[+choice.value]+'.'
  }
  $('rules').onchange=lottery
- $('draw').onclick=()=>{draws+=Math.random()<.25?'У':'Н';lottery()}
- $('reset').onclick=()=>{draws='';lottery()}
+ $('draw').onclick=()=>{if(draws.length<3&&root.querySelector('[name=rule]:checked')){draws+=Math.random()<.25?'У':'Н';lottery()}}
+ $('reset').onclick=()=>{draws='';root.querySelectorAll('[name=rule]').forEach(x=>x.checked=false);lottery()}
  lottery()
- $('send').onclick=()=>{
-  $('end').hidden=false
-  $('end').innerHTML=hero('С Новым 2027 годом!','Пусть вероятность успеха в новом году будет равна единице.')
-  $('end').firstChild.insertAdjacentHTML('beforeend','<svg id="flight" viewBox="0 0 150 100"><path d="M5 42Q28 52 95 49L132 30Q126 69 98 72H34Z" fill="#db3259" stroke="#ffe2a6" stroke-width="4"/><path stroke="#ffce6d" fill="none" stroke-width="5" d="M10 86H118Q149 86 143 62M44 70V86M99 70V86"/><g transform="translate(24 0) scale(.55)">'+box.replace(/<svg[^>]*>|<\\?\/svg>/g,'')+'</g></svg>')
-  $('end').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'})
+ const wishes=['Пусть сложные задачи превращаются в любимые, а каждое усилие приближает к успеху!','Пусть в новом году будет больше открытий, верных друзей и поводов собой гордиться!','Пусть 2027 год принесёт уверенность, вдохновение и невероятные победы!']
+ function fireworks(){
+  const colors=['#ffda80','#fda1b7','#90f4ff','#c6a9ff','#fff3bd']
+  const centers=[[72,18],[36,25],[85,42],[13,33],[58,9]]
+  $('fireworks').replaceChildren()
+  if(motion.matches)return
+  centers.forEach(([x,y],burst)=>{
+   for(let j=0;j<24;j++){
+    const spark=document.createElement('i'),angle=j*2*Math.PI/24,radius=45+Math.random()*65
+    spark.className='spark'
+    for(const [key,value] of Object.entries({left:x+'%',top:y+'%','--dx':Math.cos(angle)*radius+'px','--dy':Math.sin(angle)*radius+'px','--c':colors[(burst+j)%colors.length],'--delay':burst*.32+'s'})) spark.style.setProperty(key,value)
+    $('fireworks').append(spark)
+   }
+  })
  }
+ function resetFinale(){
+  $('finale').classList.remove('launch');$('fireworks').replaceChildren();$('final-title').textContent='Подарок на удачу';$('final-copy').textContent='Выберите коробку и откройте своё пожелание на 2027 год.'
+  $('wish-text').textContent='';$('wish-choices').hidden=false;Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed','false'));$('launch').hidden=true;$('replay').hidden=true
+ }
+ $('send').onclick=()=>{
+  $('end').hidden=false;const preview=new Image();preview.src='assets/winter27-finale.webp';resetFinale();$('end').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});$('wish-choices').firstElementChild.focus({preventScroll:true})
+ }
+ $('wish-choices').onclick=e=>{
+  const button=e.target.closest('[data-wish]');if(!button)return
+  Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  $('wish-text').textContent=wishes[+button.dataset.wish];$('launch').hidden=false
+ }
+ $('launch').onclick=()=>{
+  $('finale').classList.add('launch');$('final-title').textContent='С Новым 2027 годом!';$('final-copy').textContent='Миссия выполнена! Подарки отправлены. Пусть в новом году будет как можно больше успехов!'
+  $('wish-choices').hidden=true;$('launch').hidden=true;$('replay').hidden=false;fireworks();$('replay').focus({preventScroll:true})
+ }
+ $('replay').onclick=()=>{resetFinale();$('wish-choices').firstElementChild.focus({preventScroll:true})}
  function sync(){
   const i=ids.indexOf(location.hash.slice(1))
   root.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
@@ -435,7 +501,7 @@
   $('depth').value=2;chosen='УНУ';tree()
   five=true;$('size').click()
   root.querySelectorAll('[name=rule]').forEach(x=>x.checked=false)
-  $('reset').click();$('end').hidden=true
+  $('reset').click();resetFinale();$('end').hidden=true
   location.hash='lesson-3'
   window.scrollTo(0,0)
  }
