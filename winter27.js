@@ -212,92 +212,199 @@
  .finale-actions{display:flex;gap:10px;flex-wrap:wrap}.finale-actions .soft{background:#192456;color:#ffdc91}
  @media(max-width:680px){.mission{grid-template-columns:1fr;padding:20px;gap:12px}.mission-art{gap:4px}.mission-art .gift-legend{max-width:230px;gap:8px}.mission-art .gift-legend svg{max-width:62px}.rule-grid,.lottery-game{grid-template-columns:1fr;gap:8px}.rule-card{min-height:52px;padding:10px}.finale{min-height:480px;padding:18px}.finale-scene{background-position:62% center}.finale.launch .finale-scene{background-size:100% auto;background-position:center top;background-color:#080e2d}.finale:before{background:linear-gradient(0deg,#080e2dfc 0%,#10173ccf 34%,transparent 77%)}.finale.launch:before{background:linear-gradient(0deg,#080e2d 0%,#080e2d 55%,transparent 87%)}.lottery-game .row{justify-content:center}.lottery-game #result{text-align:center}}
  @media(prefers-reduced-motion:reduce){.finale.launch .finale-scene,.spark{animation:none!important}.wish-choices button,.wish-choices .gift-lid{transition:none!important}}
+ [hidden]{display:none!important}
+ section>article,section>.night{padding:20px 24px;margin:14px 0;background-color:#151d46f5}
+ section>article:not(.mission):not(.notes) h2{color:#fff6e5}
+ section>article h2,.night h2{margin:0 0 12px;line-height:1.24;overflow-wrap:anywhere}
+ section>article.talk{border-left:4px solid #88cfff}
+ section>article.do{border-left:4px solid #af98ff}
+ section>.notes{border:1px solid #e6bc6c;border-left:4px solid #ffdb86;background:#211e43}
+ .notes .math, #math,#lightResult{font-size:1.35em;padding:12px 0;color:#ffe4a0}
+ li+li{margin-top:8px}
+ nav a[aria-current] svg{outline:2px solid #ffdf95;box-shadow:0 0 14px #ffcf7855}
+ nav a[aria-current]{color:#ffe49e;text-decoration:underline;text-underline-offset:4px}
+ footer a:first-child:not(:only-child),section[data-stage="6"] footer a,.night button[aria-pressed=false],.night button.soft{background:#1b2956;color:#ffecbf;border:1px solid #afbde1;box-shadow:none}
+ .night button[aria-pressed=true]:not([data-c]){box-shadow:0 0 0 2px #fff3cc}
+ section form{display:grid;grid-template-columns:minmax(0,1fr) 8em auto;gap:8px 12px}
+ section form label{display:block}
+ section form output{grid-column:1/-1}
+ output:empty{display:none}
+ input[aria-invalid=true]{outline:3px solid #ff95a8}
+ input[aria-invalid=false]{outline:3px solid #58dbb3}
+ input[aria-invalid]:focus-visible{outline-offset:4px}
+ .pairs,.events{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+ .events{grid-template-columns:repeat(3,1fr)}
+ #chance{height:44px;width:min(45%,270px)}
+ #pq{white-space:pre;font-size:1.15em;color:#ffe4a0}
+ #wire{margin-bottom:40px}
+ #wire button{min-width:44px}
+ #wire button:after{content:attr(data-num);position:absolute;top:105%;left:0;width:100%;font-size:16px;color:#fff}
+ #wire button[data-c="?"]{border:2px dashed #bceaff;background:#294a77;color:white;box-shadow:0 0 12px #61adff60}
+ #words{display:grid;grid-template-columns:repeat(auto-fit,minmax(6em,1fr));gap:10px;margin-top:12px}
+ #variants{margin:10px 0}
+ table{width:100%;border-collapse:collapse;text-align:left}
+ td,th{padding:8px 4px;border-bottom:1px solid #ffffff38}
+ #memo .notes{border:0;border-bottom:1px solid #ffffff44;box-shadow:none;background:none;padding:14px 0;border-radius:0}
+ #memo h2{font-size:1.12em}
+ .final-call{display:block;text-align:center}
+ #wish-choices b{display:inline-block;color:#fff4ce;font-size:22px}
+ #certainty{color:#ffdc91;font-weight:bold}
+ @media(prefers-reduced-motion:no-preference){
+ #wish-choices:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.18;transition:opacity .4s}
+ #wish-choices button[aria-pressed=true]{transform:translateX(var(--shift,0)) scale(1.12);transition:transform .65s;filter:drop-shadow(0 0 20px gold)}
+ #wish-choices button:first-child{--shift:113%}#wish-choices button:last-child{--shift:-113%}
+ #wish-choices button[aria-pressed=true] .gift-lid{transition-delay:.45s}
+ .balls b:not(.pending){animation:popIn .32s ease-out}
+ @keyframes popIn{from{transform:translateY(-15px);opacity:0}}
+ }
+ @media(min-width:900px){
+ section:is([data-stage="1"],[data-stage="2"]) .night{grid-row:span 2}
+ section:is([data-stage="1"],[data-stage="2"]) .talk{grid-column:2}
+ :host-context(:fullscreen) section{font-size:1.15em}
+ }
+ @media(max-width:780px){
+ nav{grid-template-columns:repeat(8,1fr);row-gap:8px}
+ nav a{grid-column:span 2}
+ nav a:nth-child(5){grid-column:2/span 2}
+ section>article,section>.night{padding:16px;margin:12px 0}
+ section form{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ section form label{grid-column:1/-1;display:block}
+ section form input{width:100%;min-width:0}
+ section form button{grid-column:2;padding:8px 12px}
+ .events{grid-template-columns:1fr}
+ .mission h1{font-size:1.55em}
+ .mission{gap:4px;padding:16px}
+ .pairs{font-size:.92em}
+ .math{overflow-wrap:anywhere}
+ }
+ .night .zoom-card{background:#243660;color:#e3ecff}
+ #levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #levels button{padding:7px 3px;height:100%}
+ .zoom-card{float:right;display:grid;place-items:center;width:44px;height:44px;padding:0;margin:-6px -6px 4px 8px;background:#243660;color:#e3ecff;border:1px solid #ffffff36}
+ .zoom-card svg{width:20px;height:20px}
+ dialog{width:min(1120px,96vw);max-width:96vw;max-height:94dvh;padding:14px;background:#101735;color:white;border:1px solid #ffdc94;border-radius:22px;font:inherit;overscroll-behavior:contain}
+ dialog::backdrop{background:#050a20ef}
+ dialog .zoom-card{display:none}
+ dialog>header{position:sticky;top:-14px;z-index:5;display:flex;gap:8px;align-items:center;background:#101735;padding:8px 0}
+ dialog>header button{padding:8px 14px}
+ dialog>header span{flex:1}
+ dialog>article,dialog>.night{font-size:clamp(17px,2.1vw,32px);line-height:1.55;padding:clamp(14px,3vw,42px);background:#192449;color:white}
+ dialog .notes .math{font-size:1.55em}
+ dialog h2{overflow-wrap:anywhere}
+ dialog form label{display:block}
+ dialog form input{max-width:100%}
+ @media(max-width:680px){
+ dialog{padding:8px}
+ dialog>header{top:-8px}
+ dialog>header button{padding:6px 10px}
+ .zoom-card{margin:-5px -5px 2px 6px}
+ #levels button{font-size:14px}
+ #levels{clear:both;padding-top:6px}
+ #wire button{min-width:42px}
+ .night:has(#levels)>.zoom-card{margin-bottom:0}
+ #wire{gap:4px}
+ #wire button{flex-shrink:0}
+ }
  </style><nav aria-label="Новогодняя серия">${ids.map((_,i)=>nav(i)).join('')}</nav>
- ${panel(0,`<article class="mission"><div><h1>Операция «Новый год»</h1><p>Фабрика Деда Мороза готовит подарки. Впереди проверка упаковки, гирлянды и лотерея.</p><p><strong>Ваша миссия:</strong> рассчитать вероятности для серии испытаний, выбрать лучшее условие выигрыша и отправить сани.</p></div><div class="mission-art"><div class="deadline">40 минут до отправления</div>${giftLegend}</div></article>
+ ${panel(0,`<article class="mission"><div><h1>Операция «Новый год»</h1><p>До отправления саней нужно проверить подарки и гирлянды.</p><b>Научимся находить вероятности событий в серии испытаний.</b></div><div class="mission-art">${giftLegend}</div></article>
  <article><h2>Разминка. Первый успех</h2>Автомат ставит печать на коробку с вероятностью 0,6. Попытки независимы. Автомат работает до первой удачи.
- ${form('1) Какова вероятность неудачи?',.4,'Вычти вероятность успеха из единицы.')}
+ ${form('1) Какова вероятность неудачи?',.4,'Вычтите вероятность успеха из единицы.')}
  ${form('2) Какова вероятность поставить печать с третьей попытки?',.096,'Сначала две неудачи, затем успех.')}
  ${form('3) Какова вероятность, что потребуется больше двух попыток?',.16,'Достаточно знать результаты первых двух попыток.')}
- <div class="bridge"><b>Теперь проверяем всю партию из пяти коробок, не останавливая автомат.</b> Первая печать на третьей: ${seq('ННУ??')}. На следующем этапе составим карту всех возможных последовательностей.</div></article>`)}
- ${panel(1,`<article><h2>Ёлка испытаний</h2>Составим карту возможных результатов проверки. Один путь от звезды до нижнего яруса – одна последовательность исходов.</article>
- <div class="night"><label>Коробок <input id="depth" type="range" min="1" max="3" value="2"> <b id="n"></b></label><div id="tree"></div><div class="row" id="paths"></div><p id="count"></p></div>
+ </article><article><h2>Что изменилось?</h2>Раньше автомат останавливался после первого успеха. Теперь он проверяет все пять коробок. Сколько разных последовательностей может получиться?</article>`)}
+ ${panel(1,`<article><h2>Ёлка испытаний</h2>Автомат проверяет две коробки. Какие результаты могут получиться?</article>
+ <div class="night"><h2>Число коробок</h2><div class="row" id="levels" aria-label="Количество коробок" role="group">${[1,2,3].map(n=>`<button>${n} ${n===1?"коробка":"коробки"}</button>`).join("")}</div><input hidden id="depth" value="2"><div id="tree"></div><div class="row" id="paths"></div><p id="count"></p></div>
  <article class="notes"><h2>В тетрадь. Серия испытаний Бернулли</h2>
  <p><i>n</i> независимых испытаний. В каждом два исхода с постоянными вероятностями.</p>
- <p>Успех (У) — <i>p</i>, неудача (Н) — <b>q = 1 − p</b>.</p>
+ <p>Успех (У) — <i>p</i>, неудача (Н) — <b>q&nbsp;=&nbsp;1&nbsp;−&nbsp;p</b>.</p>
  Число последовательностей <b>N = 2<sup>n</sup></b>.</article>
  <article><h2>Обсудим устно</h2>Почему с каждой новой коробкой число путей удваивается?
  ${fold('Разбор','Каждый путь можно продолжить двумя способами — У или Н. Один полный путь задаёт элементарный исход серии. Например, УН и НУ — разные исходы. При p = 0,5 все пути равновероятны.')}
- <p>Сколько путей для четырёх коробок? Для семи? Сколько коробок проверили, если путей 32?</p>
+ <ol><li>Сколько путей для четырёх коробок?</li><li>А для семи?</li><li>Сколько коробок проверили, если путей 32?</li></ol>
  ${fold('Сверка','16, 128 и 5 соответственно.')}</article>`)}
  
- ${panel(2,`<div class="night"><h2>Проверка упаковки</h2><label class="chance-control">p <input id="chance" type="range" min="1" max="9" value="8"> <b id="pq"></b></label><div class="belt" id="boxes"></div>${giftLegend}
- <div id="math" class="math" aria-live="polite"></div><div class="row"><button id="run">Новая партия</button><button id="swap">Изменить порядок</button></div></div>
+ ${panel(2,`<div class="night"><h2>Проверка упаковки</h2><div id="pq"></div><div class="row"><button id="minus" aria-label="Уменьшить вероятность">−</button><input aria-label="Вероятность успеха" id="chance" type="range" min="1" max="9" value="8"><button id="plus" aria-label="Увеличить вероятность">+</button></div><div class="belt" id="boxes"></div>
+ <div id="math" class="math" aria-live="polite"></div><details><summary>Показать вычисления</summary><div id="calc" class="math"></div></details><div class="row"><button id="run">Новая партия</button><button id="swap" class="soft">Изменить порядок</button></div><div id="same"></div></div>
  <article class="notes"><h2>В тетрадь. Вероятность одной последовательности</h2>
- <i>k</i> успехов, <i>n − k</i> неудач.
+ <p>k — число успехов.<br>n − k — число неудач.</p>
  <div class="math">P = p<sup>k</sup> · q<sup>n − k</sup></div>
  </article>
  <article><h2>Обсудим устно</h2>Нажмите «Изменить порядок». Почему вероятность осталась прежней?
  ${fold('Разбор','Испытания независимы, поэтому вероятности отдельных исходов перемножаем. При перестановке меняется только порядок множителей. Сколько бы раз мы ни переставляли У и Н, число множителей p и q остаётся прежним.')}
- <p>А если число успехов изменится? При p = 0,8 для трёх коробок получаем</p>
- <div class="math">${seq('УУУ')} – 0,8³ = 0,512<br>${seq('ННН')} – 0,2³ = 0,008</div>Все восемь путей равновероятны только при p = 0,5.</article>
- <article><h2>Практика</h2>Для № 1–3 запишите только выражения через p и q. Для № 4–6 назовите их устно.
- <div class="tasks">${['УУН','НУНН','УНУНУ','ННННН','УУУУ','НУУННУ'].map((w,i)=>'<span>'+(i+1)+') '+seq(w)+'</span>').join('')}</div>
- ${fold('Сверка','1) p²q　 2) pq³　 3) p³q²　 4) q⁵　 5) p⁴　 6) p³q³')}</article>`)}
- ${panel(3,`<article><h2>Проверка гирлянды</h2>Упаковка проверена. Лампочки загораются независимо, каждая с вероятностью 0,8. Сравним три условия для трёх лампочек.</article>
+ <p>А если число успехов изменится? Сравните два исхода для трёх коробок при выбранном p.</p>
+ <div class="math" id="contrast"></div>Все восемь путей равновероятны только при p = 0,5.</article>
+ <article><h2>Практика</h2>
+ <div class="pairs">${["В тетради","Устно"].map((t,j)=>`<div><b>${t}</b>${["УУН","НУНН","УНУНУ","ННННН","УУУУ","НУУННУ"].slice(j*3,j*3+3).map((w,i)=>`<p>${1+i+j*3}) ${seq(w)} <span hidden> = ${["p²q","pq³","p³q²","q⁵","p⁴","p³q³"][i+j*3]}</span></p>`).join("")}</div>`).join("")}</div>
+ <button id="verify" aria-expanded="false">Показать ответы</button></article>`)}
+ ${panel(3,`<article><h2>Проверка гирлянды</h2>Лампочки загораются независимо с вероятностью 0,8 каждая. Как условие события влияет на его вероятность?</article>
  <article class="notes"><h2>В тетрадь. Вероятность события</h2>
  Сложите вероятности всех подходящих последовательностей.
- <p><b>Три лампочки</b><br>Только первые две — p²q<br>Первые две — p²<br>Ровно две — 3p²q</p></article>
- <article class="discussion"><h2>Обсудим устно</h2>Какое условие допускает три горящие лампочки? В каком случае вторая лампочка может не гореть?
+ <table><tr><th>Три лампочки</th><th>P</th></tr><tr><td>Только первые две</td><td>p²q</td></tr><tr><td>Первые две, третья любая</td><td>p²</td></tr><tr><td>Ровно две</td><td>3p²q</td></tr></table></article>
+ <article class="discussion"><h2>Обсудим устно</h2><ol><li>Когда могут гореть все три лампочки?</li><li>Когда вторая может не гореть?</li><li>Что меняет слово «только»?</li></ol>
  ${fold('Разбор трёх условий',`<p>Полные последовательности несовместны, поэтому их вероятности складываем.</p>
  <p>Горят <b>только первые две</b> – ${seq('УУН')}. Один путь, P = p²q.</p>
  <p>Горят <b>первые две</b> – ${seq('УУ?')}. Подходят ${seq('УУУ')} и ${seq('УУН')}. Складываем вероятности несовместных исходов.</p>
  <div class="math">p³ + p²q = p²(p + q) = p²</div>
  <p>Горят <b>ровно две</b> – ${seq('УУН')}, ${seq('УНУ')}, ${seq('НУУ')}. Каждый путь даёт p²q, всего 3p²q.</p>
  Знак «?» означает, что допустимы оба исхода. Такая позиция даёт множитель p + q = 1.`)} </article>
- <div class="night"><div class="row"><button id="size">Пять лампочек</button><button id="only">Только 1-я и 2-я</button><button id="any">1-я и 2-я</button><button id="two">Ровно две</button></div>
- <p id="mode" aria-live="polite"></p><div class="wire" id="wire"></div>Нажмите на лампочку, чтобы изменить исход.<br>У – горит　 Н – не горит　 ? – любой исход
+ <div class="night"><div class="row"><button id="three">3 лампочки</button><button id="size">5 лампочек</button></div><p>Какие лампочки горят?</p><div class="events"><button id="only">Только первые две</button><button id="any">Первые две, остальные любые</button><button id="two">Ровно две</button></div>
+ <p id="mode" aria-live="polite"></p><div class="wire" id="wire"></div><div id="variants" class="row"><button id="prev" aria-label="Предыдущий вариант">←</button><span id="variant"></span><button id="next" aria-label="Следующий вариант">→</button></div>Нажмите на лампочку, чтобы изменить условие.<br>У — горит, Н — не горит, ? — любой исход
  <div id="lightResult" class="math" aria-live="polite"></div><button id="list">Показать последовательности</button><div id="words"></div></div>
- <article>${fold('Найди ошибку','Для пяти лампочек подходят 10 путей с двумя успехами. Ученик разделил 10 на 32. Объясните ошибку.'+fold('Сверка','При p = 0,8 пути неравновероятны. Складываем вероятности десяти подходящих путей. Получаем 10p²q³ = 0,0512.'))}</article>`)}
- ${panel(4,`<article><h2>Решите устно</h2>1) У гирлянды 64 возможные последовательности. Сколько в ней лампочек?
+ <article><h2>Найдите ошибку</h2>Для пяти лампочек подходят 10 путей с двумя успехами. Ученик разделил 10 на 32. Объясните ошибку.${fold('Показать объяснение','При p = 0,8 пути неравновероятны. Складываем вероятности десяти подходящих путей. Получаем 10p²q³ = 0,0512.')}</article>`)}
+ ${panel(4,`<article><h2>Задача 1. Устно</h2>У гирлянды 64 возможные последовательности. Сколько в ней лампочек?
  ${form('Число лампочек',6,'Какую степень двойки нужно взять?')}</article>
- <article><h2>Вместе с классом</h2>2) В мешке три красных и пять золотых шаров. Четыре раза наугад достают по шару, каждый раз возвращая его и перемешивая шары. Найдите вероятность достать красный шар только в первый, третий и четвёртый раз.
+ <article><h2>Задача 2. Вместе с классом</h2>В мешке три красных и пять золотых шаров. Четыре раза наугад достают по шару, каждый раз возвращая его и перемешивая шары.<p>Найдите вероятность достать красный шар <b>только в первый, третий и четвёртый раз</b>.</p>
  ${fold('Разбор','Успех – красный шар. После возврата состав прежний.<div class="math">p = '+fraction(3,8)+', q = '+fraction(5,8)+'<br>'+seq('УНУУ')+'　 P = p³q = '+fraction(135,4096)+'</div>')}</article>
- <article><h2>Самостоятельно</h2>3) В снежном тире у игрока пять независимых бросков. Вероятность попадания при каждом броске равна 0,7. Найдите вероятность попасть только при втором и четвёртом бросках.
- ${fold('Сверка',seq('НУНУН')+'　 P = 0,7² · 0,3³ = 0,01323')}</article>
- <article>4) Каждая из трёх лампочек независимо загорается с вероятностью 0,6. Запишите подходящие последовательности и найдите вероятность каждого события.
+ <article><h2>Задача 3. Решите самостоятельно</h2>В снежном тире у игрока пять независимых бросков. Вероятность попадания при каждом броске равна 0,7. Найдите вероятность попасть только при втором и четвёртом бросках.
+ ${fold('Сверка',seq('НУНУН')+'<br>P = 0,7² · 0,3³ = 0,01323')}</article>
+ <article><h2>Задача 4. Сравните события</h2>Каждая из трёх лампочек независимо загорается с вероятностью 0,6. Запишите подходящие последовательности и найдите вероятность каждого события.
  ${form('а) Горят только первые две.',.144,'Третья обязательно погасла.')}
  ${form('б) Горят первые две, третья любая.',.36,'У третьей два допустимых исхода.')}
  ${form('в) Горят ровно две.',.432,'На скольких местах может быть погасшая лампочка?')}
  </article>
- <article><h2>Проверь себя</h2>Автомат независимо проверяет четыре коробки. Вероятность печати на каждой равна 0,6.
+ <article><h2>Проверьте себя</h2>Автомат независимо проверяет четыре коробки. Вероятность печати на каждой равна 0,6.
  <p>1) Сколько всего последовательностей?</p><p>2) Найдите вероятность ${seq('НУУН')}.</p><p>3) Найдите вероятность того, что печать есть на первых двух коробках, а остальные исходы любые.</p>
- ${fold('Сверка','1) 16　 2) p²q² = 0,0576　 3) p² = 0,36')}</article>
- <article>${fold('Дополнительно','Автомат независимо упаковывает четыре подарка с вероятностью успеха 0,9 для каждого. Найдите вероятности трёх событий – все упакованы успешно, ни один не упакован успешно, ошибка только в последнем подарке.'+fold('Сверка','0,6561　 0,0001　 0,0729')+'<p>На складе три золотые и две синие ленты. Достают две подряд без возвращения. Можно ли применить формулу для серии испытаний Бернулли? Объясните ответ.</p>'+fold('Сверка','Нет. Состав лент меняется. Вероятность достать золотую ленту второй зависит от цвета первой.'))}</article>`)}
- ${panel(5,`<article><h2>Лотерея перед отправлением</h2>Подарки готовы! Разыграем виртуальный приз для класса. В мешке один золотой и три серебряных шара. Трижды достаём шар наугад с возвращением и перемешиванием. Золотой шар – успех. p = ${fraction(1,4)}, q = ${fraction(3,4)}.
- <p class="bridge">Выигрыш – выполнение выбранного условия за три извлечения. Приз одинаковый для всех условий. <b>Рассчитайте четыре вероятности и выберите условие с наибольшей вероятностью выигрыша.</b> Выбор нужно сделать до извлечения первого шара.</p>
+ ${fold('Сверка','1) 16<br>2) p²q² = 0,0576<br>3) p² = 0,36')}</article>
+ <article>${fold('Дополнительно','<h3>Упаковка подарков</h3>Автомат независимо упаковывает четыре подарка с вероятностью успеха 0,9 для каждого. Найдите вероятности трёх событий – все упакованы успешно, ни один не упакован успешно, ошибка только в последнем подарке.'+fold('Сверка','0,6561　 0,0001　 0,0729')+'<h3>Новогодние ленты</h3><p>На складе три золотые и две синие ленты. Достают две подряд без возвращения. Можно ли применить формулу для серии испытаний Бернулли? Объясните ответ.</p>'+fold('Сверка','Нет. Состав лент меняется. Вероятность достать золотую ленту второй зависит от цвета первой.'))}</article>`)}
+ ${panel(5,`<article><h2>Лотерея перед отправлением</h2>В мешке один золотой и три серебряных шара. Трижды достаём шар наугад с возвращением и перемешиванием. Золотой шар – успех. p = ${fraction(1,4)}, q = ${fraction(3,4)}.
+ <p><b>Какое условие даёт наибольшую вероятность выигрыша?</b> Рассчитайте вероятности и выберите условие до первого извлечения.</p>
  <div id="rules"></div>${fold('Сверить вероятности','1) УНН　 pq² = '+fraction(9,64)+'<br>2) У??　 p = '+fraction(16,64)+'<br>3) УНН, НУН, ННУ　 3pq² = '+fraction(27,64)+'<br>4) Все пути, кроме ННН　 1 − q³ = '+fraction(37,64)+'<p>Четвёртое правило выгоднее. Даже при таком выборе можно проиграть.</p>')}</article>
- <div class="night lottery-game"><div><div id="draws" class="balls" aria-label="Результаты трёх извлечений"></div><div style="text-align:center;font-size:.85em">У – золотой, Н – серебряный</div></div><div><p id="result" aria-live="polite"></p><div class="row"><button id="draw">Достать шар</button><button id="reset" class="soft">Новый розыгрыш</button></div></div></div>
- <article><h2>Обсудим устно</h2>В каком единственном случае мы ни разу не достанем золотой шар?
+ <div class="night lottery-game"><div><div id="draws" class="balls" aria-label="Результаты трёх извлечений"></div><div style="text-align:center;font-size:.85em">У – золотой, Н – серебряный</div></div><div><p id="result" aria-live="polite"></p><div class="row"><button id="draw">Достать шар</button><button id="reset" class="soft">Сыграть ещё раз</button></div></div></div><article><h2>Обсудим устно</h2>Гарантирует ли выбор самого вероятного события выигрыш?</article>
+ <article><h2>Противоположное событие</h2>Какая последовательность означает, что золотой шар не выпал ни разу? Как найти вероятность хотя бы одного успеха?
  ${fold('Разбор','Все три раза выпадет серебряный шар. Вероятность этого события равна q³. Для n независимых испытаний вероятность всех неудач равна q<sup>n</sup>. Вычтем её из единицы.')}</article>
  <article class="notes"><h2>В тетрадь. Хотя бы один успех</h2>
- <div class="math">P(хотя бы один успех) = 1 − q<sup>n</sup></div></article>
- <article><h2>Последняя партия</h2>Вернёмся на фабрику. Первая печать на третьей коробке – ${seq('ННУ??')}. У двух свободных позиций четыре продолжения. Их суммарный вклад даёт множитель (p + q)² = 1.
- <div class="math">P = q²p = 0,4² · 0,6 = 0,096</div>
+ <div class="math">P = 1 − q<sup>n</sup></div></article>
+ <article><h2>Последняя партия</h2>Автомат проверяет пять коробок. Какова вероятность, что первая печать появится на третьей коробке, если p = 0,6? ${seq('ННУ??')} Почему результаты последних двух проверок не важны?<details><summary>Показать решение</summary>У двух свободных позиций четыре продолжения. Их суммарный вклад даёт множитель (p + q)² = 1.
+ <div class="math">P = q²p = 0,4² · 0,6 = 0,096</div></details>
  На следующем уроке узнаем, как посчитать варианты для восьми горящих лампочек из двадцати без полного перебора.</article>
- <article class="final-call"><div><h2>Всё готово к отправлению!</h2><p>В санях остались три подарка с пожеланиями для вас.</p></div><button id="send">Открыть новогодний финал →</button></article>
- <div id="end" hidden><div class="finale" id="finale"><div class="finale-scene" aria-hidden="true"></div><div class="fireworks" id="fireworks" aria-hidden="true"></div><h2 id="final-title">Подарок на удачу</h2><p id="final-copy">Выберите коробку и откройте своё пожелание на 2027 год.</p><div id="wish-choices" class="wish-choices">${[1,2,3].map(i=>`<button data-wish="${i-1}" aria-label="Открыть подарок ${i}" aria-pressed="false">${revealGift(i-1)}</button>`).join('')}</div><p id="wish-text" aria-live="polite"></p><p id="prize" hidden>Приз для всего класса! На каникулах домашнего задания нет.</p><div class="finale-actions"><button id="replay" hidden class="soft">Новый розыгрыш</button></div></div></div>`)}
- ${panel(6,`<article><h2>Домашнее задание на каникулы</h2>Выполните в тетради к первому уроку после каникул. Запишите решения. Во второй задаче выпишите все подходящие последовательности.
- <details><summary>Конспект урока</summary><div id="memo"></div></details></article>
+ <article class="final-call"><div><h2>Миссия выполнена!</h2><p>В санях остались три подарка с пожеланиями для вас.</p></div><button id="send">Выбрать подарок</button></article>
+ <div id="end" hidden><div class="finale" id="finale"><div class="finale-scene" aria-hidden="true"></div><div class="fireworks" id="fireworks" aria-hidden="true"></div><h2 id="final-title">Подарок на удачу</h2><p id="final-copy">Выберите коробку и откройте своё пожелание на 2027 год.</p><div id="wish-choices" class="wish-choices">${[1,2,3].map(i=>`<button data-wish="${i-1}" aria-label="Открыть подарок ${i}" aria-pressed="false">${revealGift(i-1)}<b>${i}</b></button>`).join('')}</div><p id="wish-text" aria-live="polite"></p><p id="prize" hidden>Приз для всего класса! На каникулах домашнего задания нет.</p><p id="certainty" hidden>P(успех) = 1</p></div></div>`)}
+ ${panel(6,`<article><details><summary>Конспект урока</summary><div id="memo"></div></details></article>
+ <article id="assignment"><h2>Домашнее задание на каникулы</h2>Запишите решения в тетради к первому уроку после каникул. Во второй задаче выпишите все подходящие последовательности.</article><article id="holiday" hidden><h2>Поздравляем, 9Б!</h2>Вы выиграли каникулы без домашнего задания. Отдыхайте и набирайтесь сил! <p><button id="optional" aria-expanded="false">Задания для желающих</button></p></article>
+
  <article><h2>1. Новогодняя почта</h2>Сортировщик независимо читает адрес на каждой из шести открыток с вероятностью 0,8.
  <p>а) Сколько последовательностей успехов и неудач возможно?</p><p>б) Найдите вероятность того, что автомат не прочитал только второй и пятый адреса.</p></article>
  <article><h2>2. Фонари на катке</h2>Три фонаря включаются независимо, каждый с вероятностью 0,7. Найдите вероятность каждого события.
- <p>а) Горят только первый и третий фонари.</p><p>б) Горят первый и третий, состояние второго любое.</p><p>в) Горят ровно два фонаря.</p></article>
- <article><h2>3. Рождественский мешок</h2>В мешке два золотых шара и три синих. Трижды достают наугад по шару, каждый раз возвращая его и перемешивая шары. Найдите вероятность достать золотой шар хотя бы один раз. Объясните, почему без возвращения вероятность успеха при следующем извлечении зависит от предыдущего результата.</article>
- <article>${fold('Сверка ответов','1) а) 64, б) 0,016384.<br>2) а) 0,147, б) 0,49, в) 0,441.<br>3) 0,784. Если первым вынули золотой шар, остаётся один золотой из четырёх. Если синий – два из четырёх.')}</article>`)}
+ <p>а) Горят <b>только первый и третий</b> фонари.</p><p>б) Горят первый и третий, состояние второго любое.</p><p>в) Горят <b>ровно два</b> фонаря.</p></article>
+ <article><h2>3. Рождественский мешок</h2>В мешке два золотых шара и три синих. Трижды достают наугад по шару, каждый раз возвращая его и перемешивая шары.<p>а) Найдите вероятность достать золотой шар хотя бы один раз.</p><p>б) Объясните, почему без возвращения вероятность успеха при следующем извлечении зависит от предыдущего результата.</p></article>
+ <article>${fold('Сверка ответов','<table><tr><th>№</th><th>а</th><th>б</th><th>в</th></tr><tr><td>1</td><td>64</td><td>0,016384</td><td>—</td></tr><tr><td>2</td><td>0,147</td><td>0,49</td><td>0,441</td></tr></table><p>3. а) 0,784.</p>б) Если первым вынули золотой шар, остаётся один золотой из четырёх. Если синий – два из четырёх.')}</article>`)}
 `
  for(const note of root.querySelectorAll('.notes')) $('memo').append(note.cloneNode(true))
+ for(const h of $('memo').querySelectorAll('h2')) h.textContent=h.textContent.replace('В тетрадь. ','')
  const answerKey='axiom.bernoulli.3.winter.answers.v1'
  const forms=Array.from(root.querySelectorAll('form'))
+ const stateKey=answerKey+'.state'
+ let state={}
+ try{state=JSON.parse(sessionStorage.getItem(stateKey))||{}}catch{}
+ function save(patch){
+  Object.assign(state,patch)
+  try{sessionStorage.setItem(stateKey,JSON.stringify(state))}catch{}
+ }
+ function rememberChecks(){save({checked:forms.map(f=>!!f.querySelector('output').textContent)})}
+ forms.forEach(f=>{
+  const label=f.querySelector('label')
+  label.after(label.querySelector('input'))
+ })
  function keepAnswers(){
   try{sessionStorage.setItem(answerKey,JSON.stringify(forms.map(f=>f.querySelector('input').value)))}catch{}
  }
@@ -313,7 +420,7 @@
  let chosen='УНУ'
  function tree(){
   const n=+$('depth').value
-  $('n').textContent=n
+
   let edges='',nodes=''
   for(let i=1;i<=n;i++) all(i).forEach((w,j)=>{
    const x=(j+.5)*480/2**i,y=32+72*i,px=(Math.floor(j/2)+.5)*960/2**i
@@ -324,74 +431,126 @@
   })
   $('tree').innerHTML='<svg class="tree" viewBox="0 0 480 '+(102+n*72)+'" aria-label="Дерево испытаний">'+edges+nodes+'<path fill="#ffda78" d="M240 4l8 18 21 2-16 14 5 20-18-11-18 11 5-20-16-14 21-2z"/></svg>'
   $('paths').innerHTML=all(n).map(w=>'<button data-w="'+w+'" aria-pressed="'+chosen.startsWith(w)+'">'+w+'</button>').join('')
-  $('count').textContent='Путей '+2**n+'. Выбран путь '+chosen.slice(0,n)
+  Array.from($('levels').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===n)))
+  $('count').innerHTML='Число путей N = 2<sup>'+n+'</sup> = '+2**n+'<br>Выбран путь '+chosen.slice(0,n)
+  save({n,chosen})
  }
- $('depth').oninput=tree
+ $('levels').onclick=e=>{
+  const i=Array.from($('levels').children).indexOf(e.target)
+  if(i<0)return
+  $('depth').value=i+1;tree()
+  if(!motion.matches)$('tree').animate([{opacity:.4},{opacity:1}],300)
+ }
  for(const id of ['paths','tree']) $(id).onclick=e=>{
   const w=e.target.closest('[data-w]')?.dataset.w
   if(w){chosen=w+chosen.slice(w.length);tree();if(id==='paths') $('paths').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
  }
- tree()
+ $('depth').value=state.n||2;chosen=state.chosen||chosen;tree()
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  let batch='УНУУН'
  function conveyor(animate=false){
   const p=$('chance').value/10
-  $('pq').textContent='= '+num(p)+'　q = '+num(1-p)
+  $('pq').textContent='p = '+num(p)+'    q = '+num(1-p)
+  $('minus').disabled=p===.1;$('plus').disabled=p===.9
+  $('contrast').innerHTML=seq('УУУ')+' — '+num(p)+'³ = '+num(p**3)+'<br>'+seq('ННН')+' — '+num(1-p)+'³ = '+num((1-p)**3)
+  save({batch,chance:$('chance').value})
   $('boxes').innerHTML=[...batch].map(c=>'<div class="'+(c==='У'?'good':'bad')+'">'+gift(c)+c+'<br>'+(c==='У'?'p':'q')+'</div>').join('')
   if(animate&&!motion.matches) Array.from($('boxes').children).forEach((el,i)=>el.animate([{transform:'translateX(-140%)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:i*100,fill:'backwards'}))
-  $('math').innerHTML=[...batch].map(c=>c==='У'?'p':'q').join(' · ')+' = '+prob(batch)+'<br>n = 5, k = '+k(batch)+', n − k = '+(5-k(batch))+'<br>'+[...batch].map(c=>num(c==='У'?p:1-p)).join(' · ')+' = '+num(mass(batch,p))
+  $('math').innerHTML='n = 5, k = '+k(batch)+', n − k = '+(5-k(batch))+'<br>P = '+prob(batch)+' = '+num(mass(batch,p))
+  $('calc').innerHTML=[...batch].map(c=>c==='У'?'p':'q').join(' · ')+'<br>'+[...batch].map(c=>num(c==='У'?p:1-p)).join(' · ')+' = '+num(mass(batch,p))
   $('swap').disabled=[0,5].includes(k(batch))
+  $('same').textContent=$('swap').disabled?'Все исходы одинаковы. Перестановка ничего не изменит.':''
  }
  $('run').onclick=()=>{batch=Array.from({length:5},()=>Math.random()<$('chance').value/10?'У':'Н').join('');conveyor(true)}
- $('swap').onclick=()=>{batch=batch.slice(1)+batch[0];conveyor(true)}
+ $('swap').onclick=()=>{
+  const options=all(5).filter(w=>w!==batch&&k(w)===k(batch))
+  const old=batch
+  batch=options[Math.floor(Math.random()*options.length)]
+  conveyor()
+  if(!motion.matches){
+   const positions=[...old]
+   Array.from($('boxes').children).forEach((el,i)=>{
+    const j=positions.indexOf(batch[i]);positions[j]=''
+    el.animate([{transform:'translateX('+100*(j-i)+'%)'},{transform:'none'}],450)
+   })
+  }
+ }
+ $('minus').onclick=()=>{$('chance').stepDown();conveyor()}
+ $('plus').onclick=()=>{$('chance').stepUp();conveyor()}
+ $('verify').onclick=()=>{
+  const show=$('verify').getAttribute('aria-expanded')!=='true'
+  root.querySelectorAll('.pairs p>span[hidden],.pairs p>span[data-answer]').forEach(x=>{x.dataset.answer='';x.hidden=!show})
+  $('verify').setAttribute('aria-expanded',String(show));$('verify').textContent=show?'Скрыть ответы':'Показать ответы'
+ }
  $('chance').oninput=()=>conveyor()
- conveyor()
+ batch=state.batch||batch;$('chance').value=state.chance||8;conveyor()
  function lights(pattern,exact=false,mode=''){
   for(const id of ['only','any','two']) $(id).setAttribute('aria-pressed',String(mode===id))
-  $('mode').textContent=mode?$(mode).textContent:'Свой вариант'
+  $('mode').textContent=mode?'':'Вы изменили условие. Выберите событие выше, чтобы вернуться.'
+  $('size').setAttribute('aria-pressed',String(pattern.length===5));$('three').setAttribute('aria-pressed',String(pattern.length===3))
+  save({light:{pattern,exact,mode}})
 
   const words=all(pattern.length).filter(w=>exact?k(w)===2:[...pattern].every((c,i)=>c==='?'||c===w[i]))
-  $('wire').innerHTML=[...pattern].map((c,i)=>'<button data-c="'+c+'" aria-label="Лампочка '+(i+1)+', '+c+'">'+c+'</button>').join('')
+  $('wire').innerHTML=[...pattern].map((c,i)=>'<button data-num="'+(i+1)+'" data-c="'+c+'" aria-label="Лампочка '+(i+1)+', '+c+'">'+c+'</button>').join('')
   Array.from($('wire').children).forEach((el,i)=>el.onclick=()=>{
    lights(pattern.slice(0,i)+({'У':'Н','Н':'?','?':'У'})[pattern[i]]+pattern.slice(i+1))
    $('wire').children[i].focus({preventScroll:true})
   })
-  $('lightResult').innerHTML=(exact?'Один из вариантов показан выше.<br>':'')+'Число путей – '+words.length+'<br>P = '+(exact?words.length+' · ':'')+prob(pattern)+' = '+num(words.reduce((sum,w)=>sum+mass(w,.8),0))
-  $('words').textContent=words.join(', ')
+  $('variants').hidden=!exact
+  const i=words.indexOf(pattern)
+  $('variant').textContent='Вариант '+(i+1)+' из '+words.length
+  $('prev').onclick=()=>lights(words[(i+words.length-1)%words.length],true,'two')
+  $('next').onclick=()=>lights(words[(i+1)%words.length],true,'two')
+  $('lightResult').innerHTML='Подходящих путей — '+words.length+'<br>P = '+(exact?words.length+' · ':'')+prob(pattern)+' = '+num(words.reduce((sum,w)=>sum+mass(w,.8),0))
+  $('words').innerHTML=words.map(w=>'<b>'+seq(w)+'</b>').join('')
   $('words').hidden=true
   $('list').textContent='Показать последовательности'
  }
  $('list').onclick=()=>{const out=$('words');out.hidden=!out.hidden;$('list').textContent=out.hidden?'Показать последовательности':'Скрыть последовательности'}
  let five=false
- $('size').onclick=()=>{
-  five=!five
-  $('size').textContent=five?'Три лампочки':'Пять лампочек'
-  $('only').textContent=five?'Только 1-я и 3-я':'Только 1-я и 2-я'
-  $('any').textContent=five?'1-я и 3-я':'1-я и 2-я'
-  $('only').click()
- }
- $('only').onclick=()=>lights(five?'УНУНН':'УУН',false,'only')
- $('any').onclick=()=>lights(five?'У?У??':'УУ?',false,'any')
- $('two').onclick=()=>lights(five?'УНУНН':'УУН',true,'two')
- $('only').click()
- forms.forEach(f=>{
+ function resizeWire(value){five=value;$(root.querySelector('.events [aria-pressed=true]')?.id||'only').click()}
+ $('size').onclick=()=>resizeWire(true)
+ $('three').onclick=()=>resizeWire(false)
+
+
+
+
+
+
+ $('only').onclick=()=>lights(five?'УУННН':'УУН',false,'only')
+ $('any').onclick=()=>lights(five?'УУ???':'УУ?',false,'any')
+ $('two').onclick=()=>lights(five?'УУННН':'УУН',true,'two')
+ if(state.light){const {pattern,exact,mode}=state.light;five=pattern.length===5;lights(pattern,exact,mode)}else $('only').click()
+ forms.forEach((f,i)=>{
   const out=f.querySelector('output')
-  f.oninput=()=>{out.textContent='';keepAnswers()}
+  const field=f.querySelector('input'), count=f.dataset.answer==='6'
+  field.inputMode=count?'numeric':'text'
+  field.id='entry-'+i
+  out.id='feedback-'+i
+  field.setAttribute('aria-describedby',out.id)
+  field.placeholder=count?'Число':'Ответ'
+  f.querySelector('label').htmlFor=field.id
+  f.oninput=()=>{out.textContent='';field.removeAttribute('aria-invalid');keepAnswers();rememberChecks()}
   f.onsubmit=e=>{
    e.preventDefault()
    const raw=f.querySelector('input').value.trim().replace(',','.').replace(/\s*\/\s*/g,'/').replace(/\s+%$/,'%')
    const [a,b=1]=raw.replace(/%$/,'').split('/').map(Number)
-   const valid=/^(?:\d+|\d*\.\d+)(?:\/\d+|%)?$/.test(raw)&&b>0
+
    const value=a/b/(raw.endsWith('%')?100:1)
+   const valid=count?/^[1-9]\d*$/.test(raw):/^(?:\d+|\d*\.\d+)(?:\/\d+|%)?$/.test(raw)&&b>0&&value<=1
    const ok=valid&&Math.abs(value-Number(f.dataset.answer))<1e-10
    out.style.color=ok?'#93ffd8':'#ffb8c5'
    const target=Number(f.dataset.answer)
    const hint=target===0.144&&value===0.36?'Учтите, что третья лампочка не горит.':
     target===0.432&&value===0.144?'Это вероятность одной последовательности. Сколько таких последовательностей?':
     target===0.16&&value===0.096?'Третий исход может быть любым.':out.dataset.hint
-   out.textContent=!raw?'Введи ответ.':!valid?'Проверьте запись числа или дроби.':ok?'Верно!':hint
+   field.setAttribute('aria-invalid',String(!ok))
+   out.textContent=!raw?'Введите ответ.':!valid?(count?'Введите натуральное число без знака процента.':'Введите вероятность от 0 до 1, дробь или процент от 0 до 100%.'):ok?'✓ Верно!':'Пока неверно. '+hint
+   rememberChecks()
   }
  })
+ const checked=state.checked||[]
+ forms.forEach((f,i)=>{if(checked[i])f.dispatchEvent(new Event("submit",{cancelable:true}))})
  const rules=['Золотой только при первом извлечении','Золотой при первом извлечении, остальные любые','Ровно один золотой за три извлечения','Хотя бы один золотой за три извлечения']
  const wins=(rule,word)=>word.length===3&&[word==='УНН',word.startsWith('У'),k(word)===1,k(word)>0][rule]===true
  $('rules').className='rule-grid'
@@ -404,6 +563,11 @@
   $('draw').disabled=!choice||draws.length===3
   $('draw').textContent=draws.length===3?'Розыгрыш завершён':'Достать '+['первый','второй','третий'][draws.length]+' шар'
   $('reset').disabled=!choice&&!draws
+  $('reset').hidden=!draws;$('draw').hidden=draws.length===3
+  const solution=$('rules').nextElementSibling
+  solution.hidden=!choice
+  if(!choice)solution.open=false
+  save({draws,rule:choice?.value})
   if(!choice) $('result').textContent='Выберите условие выигрыша выше.'
   else if(draws.length===3) $('result').textContent=(wins(+choice.value,draws)?'Выигрыш! Условие выполнено.':'В этот раз условие не выполнено.')+' Результат: '+draws+'.'
   else $('result').textContent='Ваше условие: '+rules[+choice.value]+'.'
@@ -411,11 +575,15 @@
  $('rules').onchange=lottery
  $('draw').onclick=()=>{if(draws.length<3&&root.querySelector('[name=rule]:checked')){draws+=Math.random()<.25?'У':'Н';lottery()}}
  $('reset').onclick=()=>{draws='';root.querySelectorAll('[name=rule]').forEach(x=>x.checked=false);lottery()}
+ if(state.rule!=null){
+  root.querySelectorAll('[name=rule]')[Number(state.rule)].checked=true
+  draws=state.draws||''
+ }
  lottery()
  const wishes=[
-  'Пусть в 2027 году вероятность успеха будет равна 1, а единственной неудачей окажется попытка сосчитать все ваши победы!',
+  'Пусть в 2027 году вероятность успеха будет равна 1, а каждое новое испытание поможет открыть в себе талант!',
   'Пусть в 2027 году вероятность успеха будет равна 1. Тогда сколько бы испытаний ни выпало, в вашей серии будут одни «У»!',
-  'Пусть в 2027 году вероятность успеха будет равна 1, а вероятность услышать «Достаём двойные листочки» — нулю!'
+  'Пусть в 2027 году вероятность успеха будет равна 1. Желаю вам смелости сделать первую попытку и друзей, с которыми приятно разделить победу!'
  ]
  let prizeIndex,opening
  function fireworks(){
@@ -436,30 +604,116 @@
   clearTimeout(opening)
   prizeIndex=Math.floor(Math.random()*3)
   $('prize').hidden=true
-  $('finale').classList.remove('launch');$('fireworks').replaceChildren();$('final-title').textContent='Подарок на удачу';$('final-copy').textContent='Выберите один подарок на весь класс. В одном из трёх — каникулы без домашнего задания!'
-  $('wish-text').textContent='';$('wish-choices').hidden=false;Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed','false'));$('replay').hidden=true
+  $('finale').classList.remove('launch');$('fireworks').replaceChildren();$('final-title').textContent='Последнее испытание';$('final-copy').textContent='В одном из трёх подарков — каникулы без домашнего задания. Какова вероятность выбрать его? Решение принимаем всем классом.'
+  $('wish-text').textContent='';$('wish-choices').hidden=false;Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed','false'));$('certainty').hidden=true;home(false)
+ }
+ const extras=Array.from(root.querySelectorAll('section[data-stage="6"] > article')).slice(3)
+ function home(won){
+  $('holiday').hidden=!won
+  $('assignment').hidden=won
+  $('optional').setAttribute('aria-expanded','false')
+  $('optional').textContent='Задания для желающих'
+  extras.forEach(x=>x.hidden=won)
+  root.querySelectorAll('a[href="#lesson-3-homework"]').forEach(x=>x.lastChild.textContent=won?'Каникулы':'ДЗ')
+ }
+ $('optional').onclick=()=>{
+  const show=$('optional').getAttribute('aria-expanded')!=='true'
+  $('optional').setAttribute('aria-expanded',String(show))
+  $('optional').textContent=show?'Скрыть задания':'Задания для желающих'
+  extras.forEach(x=>x.hidden=!show)
  }
  resetFinale()
  $('send').onclick=()=>{
-  $('end').hidden=false;const preview=new Image();preview.src='assets/winter27-finale.webp';$('send').hidden=true;$('end').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});$('wish-choices').firstElementChild.focus({preventScroll:true})
+  $('end').hidden=false;const preview=new Image();preview.src='assets/winter27-finale.webp';$('send').closest('article').hidden=true;$('end').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});$('wish-choices').firstElementChild.focus({preventScroll:true})
  }
  $('wish-choices').onclick=e=>{
   const button=e.target.closest('[data-wish]');if(!button||$('wish-choices').querySelector('[aria-pressed=true]'))return
   Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
   const index=Number(button.dataset.wish)
-  opening=setTimeout(()=>{
+  const won=index===prizeIndex
+  save({gift:{index,won}})
+  opening=setTimeout(()=>finish(index,won,true),motion.matches?0:1050)
+ }
+ function finish(index,won,animate){
+   $('end').hidden=false
+   $('send').closest('article').hidden=true
+   home(won)
    $('finale').classList.add('launch')
    $('final-title').textContent='С Новым 2027 годом!'
    $('final-copy').textContent=''
    $('wish-text').textContent=wishes[index]
-   $('prize').hidden=index!==prizeIndex
-   $('wish-choices').hidden=true;$('replay').hidden=false;fireworks()
-   $('replay').focus({preventScroll:true})
+   $('prize').hidden=!won
+   $('certainty').hidden=false
+   $('wish-choices').hidden=true
+   if(!animate)return
+   fireworks()
+   $('final-title').tabIndex=-1;$('final-title').focus({preventScroll:true})
    $('end').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'})
-  },motion.matches?0:340)
+
  }
- $('replay').onclick=()=>{resetFinale();$('wish-choices').firstElementChild.focus({preventScroll:true})}
+ if(state.gift)finish(state.gift.index,state.gift.won,false)
+ for(const card of root.querySelectorAll('section>article')){
+  const title=card.querySelector('h2')?.textContent||''
+  if(title.startsWith('Обсудим'))card.classList.add('talk')
+  if(/^(Практика|Задача|Проверьте|Разминка)/.test(title))card.classList.add('do')
+ }
+ // Показываем саму карточку, сохраняя её обработчики и текущие ответы.
+ const viewer=document.createElement('dialog')
+ viewer.setAttribute('aria-label','Показ карточек')
+ viewer.innerHTML='<header><button id="beforeCard" aria-label="Предыдущая карточка">←</button><span id="position"></span><button id="afterCard" aria-label="Следующая карточка">→</button><button id="closeCard">Закрыть</button></header>'
+ root.append(viewer)
+ let deck=[],current,anchor,origin
+ function restoreCard(){
+  if(anchor){anchor.replaceWith(current);anchor=null}
+ }
+ function present(i){
+  if(!deck[i])return
+  restoreCard()
+  current=deck[i]
+  anchor=document.createComment('карточка')
+  current.replaceWith(anchor)
+  viewer.append(current)
+  $('position').textContent=(i+1)+' из '+deck.length
+  $('beforeCard').disabled=i===0
+  $('afterCard').disabled=i===deck.length-1
+  if(!viewer.open)viewer.showModal()
+  viewer.scrollTop=0
+  $('closeCard').focus({preventScroll:true})
+ }
+ function dismiss(){
+  restoreCard()
+  viewer.close()
+  origin?.focus({preventScroll:true})
+ }
+ $('closeCard').onclick=dismiss
+ viewer.oncancel=e=>{e.preventDefault();dismiss()}
+ $('beforeCard').onclick=()=>present(deck.indexOf(current)-1)
+ $('afterCard').onclick=()=>present(deck.indexOf(current)+1)
+ viewer.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,textarea,summary')||e.altKey||e.ctrlKey)return
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();present(deck.indexOf(current)+(e.key==='ArrowRight'?1:-1))
+  }
+ })
+ for(const section of root.querySelectorAll('section[data-stage]')){
+  const cards=[...section.children].filter(x=>x.matches('article,.night')&&!x.matches('.mission,.final-call,#holiday,#assignment')&&!x.querySelector('#memo'))
+  for(const card of cards){
+   const zoom=document.createElement('button')
+   zoom.className='zoom-card'
+   zoom.title='Развернуть карточку'
+   zoom.setAttribute('aria-label',zoom.title+' — '+(card.querySelector('h2,summary')?.textContent||'Модель'))
+   zoom.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>'
+   if(card.matches('.lottery-game'))zoom.style.gridColumn='1/-1'
+   card.prepend(zoom)
+   zoom.onclick=()=>{
+    origin=zoom
+    deck=cards.filter(x=>!x.hidden).sort((a,b)=>parseInt(getComputedStyle(a).order)-parseInt(getComputedStyle(b).order))
+    present(deck.indexOf(card))
+   }
+  }
+ }
  function sync(){
+  if(viewer.open)dismiss()
   const i=ids.indexOf(location.hash.slice(1))
   root.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
   root.querySelectorAll('nav a').forEach((a,j)=>j===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
@@ -543,14 +797,15 @@
  resetLesson.setAttribute('aria-label',resetLesson.title)
  resetLesson.onclick=()=>{
   if(!confirm('Сбросить ответы и модели третьего урока?'))return
-  forms.forEach(f=>{f.reset();f.querySelector('output').textContent=''})
+  state={};save({});forms.forEach(f=>{f.reset();f.querySelector('output').textContent='';f.querySelector('input').removeAttribute('aria-invalid')})
   keepAnswers()
   root.querySelectorAll('details').forEach(d=>d.open=false)
   $('chance').value=8;batch='УНУУН';conveyor()
   $('depth').value=2;chosen='УНУ';tree()
-  five=true;$('size').click()
+  five=false;$('only').click();if($('verify').getAttribute('aria-expanded')==='true')$('verify').click()
+  if(root.querySelector('#end'))$('end').hidden=true
   root.querySelectorAll('[name=rule]').forEach(x=>x.checked=false)
-  $('reset').click();resetFinale();$('send').hidden=false;$('end').hidden=true
+  draws='';lottery();resetFinale();$('send').closest('article').hidden=false;$('end').hidden=true
   location.hash='lesson-3'
   window.scrollTo(0,0)
  }
@@ -561,7 +816,7 @@
  body:has(#unit-3:not([hidden])) #course .toolbar{display:none!important}
  body:has(#unit-3:not([hidden])) #course .lesson-heading{display:flex;align-items:center;gap:10px;margin:2px 0 8px;justify-content:start}
  body:has(#unit-3:not([hidden])) #course .lesson-heading h1{font-size:clamp(18px,2vw,27px);margin:0}
- body:has(#unit-3:not([hidden])) #winter-lessons{display:block;background:#18214c;border:1px solid #aebfe688;color:#ffdf94;font:700 16px var(--sans);padding:8px;border-radius:12px}
+ body:has(#unit-3:not([hidden])) #winter-lessons{min-height:44px;display:block;background:#18214c;border:1px solid #aebfe688;color:#ffdf94;font:700 16px var(--sans);padding:8px;border-radius:12px}
  body:has(#unit-3:not([hidden])) #course .lesson-heading .screen-tools{margin-left:auto}
  body:has(#unit-3:not([hidden])) #course .back{font-size:15px}
  body:has(#unit-3:not([hidden])) #course{padding-top:46px}
