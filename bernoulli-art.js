@@ -76,45 +76,6 @@ const showAttempts = (() => {
   const shots = (word,css='',picture=target) => line([...word].map(c=>
     '<div data-r="'+c+'">'+picture(c)+tag(c)+'</div>').join(''),css)
   mount('paths',['НУ','ННУ','НННУ'].map(w=>shots(w,'ba-path')).join(''))
-  mount('compare','До первого попадания'+shots('ННУ––')+'Все пять выстрелов'+shots('ННУУН'))
-  const pencils = mount('pencils',svg(Array.from({length:8},(_,i)=>
-    '<g transform="translate('+(13+31*i)+' 0)"><g class="ba-pencil"><path fill="'+(i<3?'#e34258':'#4177d9')+'" d="M0 133V61L11 40l11 21v72z"/><path fill="#ffdeb4" d="M0 61l11-21 11 21z"/><path fill="#332c58" d="M7 48l4-8 4 8z"/><path d="M6 62v68" stroke="white" stroke-opacity=".4" stroke-width="4"/></g></g>').join('')+
-    '<rect x="3" y="98" width="259" height="49" rx="9" fill="#6554b9"/><rect x="3" y="98" width="259" height="9" rx="4" fill="#a99aea"/>','0 0 265 150','ba-box')+
-    status+row('<button>Вынуть карандаш</button>'),true)
-  let drawn = -1
-  const rest = pencils.querySelector('[role=status]')
-  rest.textContent = '3 красных и 5 синих'
-  pencils.querySelector('button').onclick = function(){
-    if(drawn<0) {
-      drawn = Math.floor(Math.random()*8)
-      pencils.querySelectorAll('.ba-pencil')[drawn].classList.add('ba-out')
-      rest.textContent = drawn<3?'Вынули красный. Осталось 2 красных и 5 синих.':'Вынули синий. Осталось 3 красных и 4 синих.'
-      this.textContent='Вернуть в коробку'
-    } else {
-      pencils.querySelector('.ba-out').classList.remove('ba-out')
-      drawn = -1
-      rest.textContent='Снова 3 красных и 5 синих. Вероятность прежняя.'
-      this.textContent='Вынуть карандаш'
-    }
-  }
-  const rack = mount('biathlon',shots('?????','ba-rack',()=>svg(dot(40,40,38,'#eee')+dot(40,40,32,'#121322')+dot(40,40,33,'white')))+
-    row('<button>Выстрел 1</button>')+status,true)
-  let shot = 0
-  rack.querySelector('button').onclick = function(){
-    const cells = [...rack.querySelectorAll('.ba-rack > div')]
-    if(shot===5) {
-      cells.forEach(el=>{el.classList.remove('ba-shut');el.dataset.r=el.querySelector('b').textContent='?'})
-      shot=0
-    } else {
-      const c='УНУУН'[shot]
-      const el=cells[shot++]
-      el.classList.toggle('ba-shut',c==='У')
-      el.dataset.r=el.querySelector('b').textContent=c
-    }
-    this.textContent=shot===5?'Сначала':'Выстрел '+(shot+1)
-    rack.lastElementChild.textContent=shot?shot+' из 5':''
-  }
-
   const hoop = c => svg('<rect x="14" y="6" width="52" height="38" rx="4" fill="white" stroke="#58499c" stroke-width="4"/><path d="M22 40l8 29h20l8-29M25 51h30M28 61h24M34 40l3 29M46 40l-3 29" fill="none" stroke="#837bb0" stroke-width="2"/><path d="M17 40h46" stroke="#cd4126" stroke-width="5"/>'+
     (c==='?'?'<text x="40" y="34" text-anchor="middle" font-size="26">?</text>':
       '<g transform="translate('+(c==='У'?'40 51':'67 22')+')">'+dot(0,0,12,'#ff912a')+'<path d="M-12 0h24M0-12v24M-9-8Q0 0-9 8M9-8Q0 0 9 8" stroke="#742d18" fill="none" stroke-width="1.6"/></g>'))
