@@ -142,7 +142,7 @@
 </style>  <link rel="stylesheet" href="lesson-screen.css?v=2">
   <script defer src="lesson-screen.js?v=2"></script>
 <link rel="stylesheet" href="classwork.css?v=zoom1">
-<link rel="stylesheet" href="bernoulli-series.css?v=8">
+<link rel="stylesheet" href="bernoulli-series.css?v=10">
 <link rel="stylesheet" href="bernoulli-art.css?v=1">
 </head>
 <body class="algebra" id="top">
@@ -162,6 +162,7 @@
   <a href="#lesson-4">Урок 4</a>
   <a href="#lesson-5">Урок 5</a>
 </nav>
+<div id="unit-3" hidden></div>
 <div id="first-lesson">
 <h2>Успех и неудача. Испытания до первого успеха</h2>
 <nav class="parts" aria-label="Разделы урока"><a href="#theory">Теория</a><a href="#examples">Примеры</a><a href="#practice">Практика</a></nav>
@@ -279,11 +280,12 @@ function writeDown(what,content){
 const fold=(title,s)=>'<details><summary>'+title+'</summary>'+s+'</details>'
 function route(){
  const hash=location.hash.slice(1)
- const page=Array.from(document.querySelectorAll('#course .parts a')).some(a=>a.hash==='#'+hash)?hash:'theory'
+ const winter=($('unit-3').dataset.routes||'').split(' ').includes(hash)
+ const page=(hash && winter)||Array.from(document.querySelectorAll('#course .parts a')).some(a=>a.hash==='#'+hash)?hash:'theory'
  const unit=page.startsWith('lesson-')?Number(page[7]):1
  const second=unit===2,id=page
  ;['first-lesson','bernoulli-two','unit-3','unit-4','unit-5'].forEach((key,i)=>$(key).hidden=unit!==i+1)
- seriesLessons.stops.forEach((leave,i)=>{if(page!=='lesson-'+(i+3)+'-work')leave()})
+ seriesLessons.stops.forEach((leave,i)=>{if(page!=='lesson-'+(i+4)+'-work')leave()})
  document.querySelectorAll('#course .toolbar a').forEach((a,i)=>{
   if(i===unit-1)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
@@ -620,8 +622,8 @@ groups.forEach(([title,description,p,items],i)=>{
 })
 </script>
 <script src="classwork.js?v=zoom3"></script>
-<script src="bernoulli-series.js?v=9"></script>
-<script src="bernoulli-art.js?v=2"></script>
+<script src="bernoulli-series.js?v=10"></script>
+<script src="bernoulli-art.js?v=10"></script>
 <script>
 function attachHint(details,i){
  const form=details.parentElement.querySelector('form')
@@ -656,4 +658,4 @@ function attachHint(details,i){
 }
 document.querySelectorAll('#tasks article > details, #tasks-two article > details, .subtask > details').forEach(attachHint)
 route()
-</script><script src="winter27.js"></script></body></html>
+</script><script src="winter27.js?v=10"></script></body></html>
