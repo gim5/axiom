@@ -68,6 +68,30 @@
  @keyframes fly{from{transform:translate(-90vw,150px)}}
  @media(max-width:680px){.hero{background-image:linear-gradient(0deg,#101139 4%,#101139de 56%,transparent 95%),url("assets/winter27.webp");background-position:76% top;align-items:end;padding-top:145px}.hero>div{max-width:100%}nav a{font-size:15px;padding:9px}#flight{top:3%}}
  @media(prefers-reduced-motion:reduce){*,:before{animation:none!important}}
+ :host{color:#f5f7ff}
+ nav a,.soft{color:#eef2ff;background:#152253e8;border:1px solid #aebfe668}
+ nav a[aria-current],nav a:hover,button:not(.wire button):hover,footer a,footer button{color:#201939;background:linear-gradient(120deg,#ffeac1,#ffc566);box-shadow:0 3px 22px #ffc96135}
+ .hero{border:none;background:none;box-shadow:none;padding:clamp(26px,5vh,80px) 0;min-height:clamp(320px,54svh,740px);text-shadow:0 3px 18px #090b29}
+ .hero:before{display:none}
+ .hero>div{max-width:min(55%,630px)}
+ .hero h1{color:#fff7e7;font-size:clamp(42px,5.1vw,80px);letter-spacing:-.05em}
+ .hero p{font-size:1.08em;line-height:1.55;text-wrap:pretty}
+ article,.night{background:linear-gradient(125deg,#142354f5,#201a49ee);border:1px solid #c1d9ff59;box-shadow:0 14px 42px #05092150;backdrop-filter:blur(14px)}
+ article h2,summary,.math{color:#ffdc94}
+ details,form{border-color:#dbe4ff40}
+ button{background:#6550c5}
+ input:not([type=radio],[type=range]){background:#f3f6ff;color:#141539}
+ input{accent-color:#ffc55b}
+ :focus-visible{outline:3px solid #ffdb82;outline-offset:3px}
+ #end .hero{background:linear-gradient(90deg,#0e1539f5,#10133455);padding:24px}
+ @media(max-width:680px){
+ .hero{min-height:56svh;align-items:end;padding:0 0 12px}
+ .hero>div{max-width:100%;padding:16px;background:linear-gradient(100deg,#101338ef,#101338b8);border-radius:20px}
+ .hero h1{font-size:clamp(32px,8vw,46px)}
+ .hero p{font-size:16px}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+ nav a{padding:10px 0;font-size:14px}
+ }
  </style><nav aria-label="Новогодняя серия">${ids.map((_,i)=>nav(i)).join('')}</nav>
  ${panel(0,hero('Операция<br>«Новый год»','До отправки подарков осталось 40 минут. Изучим серию испытаний Бернулли. Проверим упаковку, зажжём гирлянду и разыграем первый подарок.')+
  '<article><h2>Разминка</h2>Автомат ставит печать на коробку с вероятностью 0,6. Попытки независимы. Автомат работает до первой удачи.'+
@@ -166,7 +190,7 @@
    const raw=f.querySelector('input').value.trim().replace(',','.')
    const [a,b=1]=raw.split('/').map(Number)
    const ok=/^(?:\d+|\d*\.\d+)(?:\/\d+)?$/.test(raw)&&b>0&&Math.abs(a/b-Number(f.dataset.answer))<1e-10
-   out.style.color=ok?'#047050':'#ac2141'
+   out.style.color=ok?'#93ffd8':'#ffb8c5'
    out.textContent=!raw?'Введи ответ.':ok?'Верно!':out.dataset.hint
   }
  })
@@ -200,6 +224,66 @@
  host.id='winter-27'
  const style=document.createElement('style')
  style.textContent='#course #unit-3 > :not(#winter-27){display:none!important} :root:fullscreen body:has(#unit-3:not([hidden])) #course .toolbar{display:none!important} body:has(#unit-3:not([hidden])){background:linear-gradient(145deg,#eef6ff,#f7f3ff)}'
+ // One continuous landscape behind the page and the fullscreen controls.
+ const sky=document.createElement('div')
+ sky.id='winter-sky'
+ sky.setAttribute('aria-hidden','true')
+ const bulbs=Array.from({length:42},(_,i)=>{
+  const x=20+i*40, y=8+34*Math.abs(Math.sin(Math.PI*x/420))
+  const color=['#ffd271','#ff969e','#9ce9ff','#ffe492'][i%4]
+  return '<g transform="translate('+x+' '+y+')"><path stroke="#b48b52" stroke-width="5" d="M0 0v9"/><ellipse cy="14" rx="4" ry="7" fill="'+color+'" style="filter:drop-shadow(0 0 7px '+color+')"/></g>'
+ }).join('')
+ sky.innerHTML='<svg width="100%" height="68" viewBox="0 0 1680 68" preserveAspectRatio="xMidYMin slice"><path d="M0 8q210 68 420 0q210 68 420 0q210 68 420 0q210 68 420 0" fill="none" stroke="#997a50" stroke-width="2"/>'+bulbs+'</svg>'
+ for(const side of ['left','right']){
+  const ornament=document.createElement('div')
+  ornament.className='baubles'
+  ornament.style[side]='1.2vw'
+  ornament.innerHTML='<i></i><i></i>'
+  sky.append(ornament)
+ }
+ document.body.prepend(sky)
+ style.textContent+=`
+ #winter-sky{display:none}
+ body:has(#unit-3:not([hidden])){background:#101334!important;isolation:isolate}
+ body:has(#unit-3:not([hidden])) #winter-sky{
+  display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;
+  background:linear-gradient(90deg,#090f32dd,#0a1039aa 44%,transparent 72%),linear-gradient(#0b1034 0%,#11173a00 48%),url("assets/winter27.webp") 62% bottom/cover no-repeat
+ }
+ #winter-sky:before,#winter-sky:after{content:"";position:absolute;inset:-240px 0 0;
+ background:radial-gradient(circle at 22px 40px,#fffc 1px,transparent 2px),radial-gradient(circle at 119px 179px,#fff8 1.5px,transparent 2.5px),radial-gradient(circle at 177px 94px,#fff9 1px,transparent 2px);
+ background-size:217px 240px;animation:winterDrift 18s linear infinite}
+ #winter-sky:after{background-size:317px 240px;animation-duration:30s;opacity:.65}
+ @keyframes winterDrift{to{transform:translateY(240px)}}
+ #winter-sky svg{position:absolute;top:0;left:0}
+ body:has(#unit-3:not([hidden]))>header{background:#090e30c9;border-bottom:1px solid #ffc96c55}
+ body:has(#unit-3:not([hidden]))>header .bar{min-height:64px}
+ body:has(#unit-3:not([hidden])):not(:fullscreen) #winter-sky svg{top:var(--bar-height,0px)}
+ #winter-sky .baubles{position:absolute;top:0;display:flex;gap:1vw}
+ #winter-sky .baubles:last-child{flex-direction:row-reverse}
+ #winter-sky i{position:relative;width:3vw;height:26vh;border-left:1px solid #fed38e;margin-left:1.6vw}
+ #winter-sky i:after{content:"";position:absolute;width:3.3vw;aspect-ratio:1;border-radius:50%;bottom:-3vw;left:-1.67vw;background:radial-gradient(circle at 30% 23%,#fff,#ffda7e 14%,#b66021 59%,#693320 74%,#ffdc84);box-shadow:0 0 24px #ffd37645}
+ #winter-sky i+i{height:18vh}
+ #winter-sky i+i:after{filter:hue-rotate(210deg);transform:scale(.75)}
+ body:has(#unit-3:not([hidden])) #course{margin-top:0;padding-top:58px;color:#fff;--blue:#ffda8b}
+ body:has(#unit-3:not([hidden])) #course .back{color:#d8e6ff;text-shadow:0 2px 6px #101032}
+ body:has(#unit-3:not([hidden])) #course .lesson-heading{margin:8px 0 12px}
+ body:has(#unit-3:not([hidden])) #course .lesson-heading h1{font-size:clamp(23px,2.4vw,36px);color:#fff;text-shadow:0 2px 10px #0e113c}
+ body:has(#unit-3:not([hidden])) #course .toolbar{margin-bottom:12px;padding-bottom:12px;border-color:#fff3}
+ body:has(#unit-3:not([hidden])) #course .toolbar a,body:has(#unit-3:not([hidden])) #course .lesson-screen{background:#121c49db;color:#eef6ff;border:1px solid #becffe62;padding:8px 14px}
+ body:has(#unit-3:not([hidden])) #course .lesson-screen{padding:0}
+ body:has(#unit-3:not([hidden])) #course .toolbar a:is([aria-current],:hover){background:#443474;color:#ffe5aa;border-color:#ffdb8d}
+ @media(max-width:1450px){#winter-sky .baubles{display:none}}
+ @media(max-width:680px){
+ body:has(#unit-3:not([hidden])) #course .toolbar{grid-template-columns:repeat(5,1fr);gap:4px}
+ body:has(#unit-3:not([hidden])) #course .toolbar a{font-size:13px;padding:4px 1px;line-height:1.15}
+ body:has(#unit-3:not([hidden])) #winter-sky{background-position:72% bottom}
+ }
+ @media(prefers-reduced-motion:reduce){#winter-sky:before,#winter-sky:after{animation:none}}
+ `
+ const header=document.querySelector('body>header')
+ const alignLights=()=>sky.style.setProperty('--bar-height',header.offsetHeight+'px')
+ new ResizeObserver(alignLights).observe(header)
+ alignLights()
  document.head.append(style)
  addEventListener('hashchange',sync)
  if(location.hash==='#lesson-3-lights') route()
