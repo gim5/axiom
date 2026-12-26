@@ -9,13 +9,21 @@
  // Register the additional fragment with the site's existing router.
  unit.querySelector('.parts').insertAdjacentHTML('beforeend','<a href="#lesson-3-lights">Гирлянда</a>')
  unit.insertAdjacentHTML('beforeend','<section hidden id="lesson-3-lights"></section>')
- const nav = i => '<a href="#'+ids[i]+'">'+titles[i]+'</a>'
+ const scenes=[
+  '<path fill="#cf7584" d="M10 51V27L27 14l16 13v24M41 51V32h14v19"/><path fill="#9778dd" d="M42 31V10h8l2 21"/><path stroke="white" stroke-width="5" d="M6 29l21-17 18 16m-3-18h9M6 52h52"/><path stroke="#ffdc70" stroke-width="6" d="M18 32v7m10-7v7m8 3v7m12-13v6"/>',
+  '<path fill="#38b69c" d="M32 9L17 29h7L12 41h8L7 53h50L44 41h8L40 29h7Z"/><path stroke="#eaffff" stroke-width="3" d="M18 28q14 6 28 0M13 40q19 7 38 0"/><path fill="#ffdb67" d="M32 2l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/><circle cx="27" cy="36" r="3" fill="#ff707f"/><circle cx="38" cy="47" r="3" fill="#ffda77"/>',
+  '<rect x="4" y="41" rx="6" width="56" height="13" fill="#a8dafa"/><path stroke="#3b4075" stroke-dasharray="1 9" stroke-width="6" d="M12 47h43"/><path fill="#f35f81" d="M12 17h27v22H12z"/><path fill="#82e6d6" d="M41 23h14v16H41z"/><path stroke="#ffdf84" stroke-width="5" d="M25 17v21M11 22h28M25 16q-20-15-9-6l9 6q14-18 10-7Z"/>',
+  '<path stroke="#ffdd89" stroke-width="3" d="M4 13Q32 37 60 13M12 19v8m20-1v9m20-16v8"/>'+['#ff7790','#ffda66','#84ebd9'].map((c,j)=>'<ellipse cx="'+(12+j*20)+'" cy="'+(j===1?44:35)+'" rx="8" ry="11" fill="'+c+'"/><circle cx="'+(10+j*20)+'" cy="'+(j===1?40:31)+'" r="2.6" fill="white"/>').join(''),
+  '<rect x="10" y="9" width="35" height="47" rx="5" fill="#bba4ff"/><path fill="#fff5df" d="M16 12h26v40H16Z"/><path stroke="#7874b3" stroke-width="3" d="M21 21h15m-15 8h12m-12 8h7"/><path fill="#ffc352" d="M32 48l2-11 19-20 7 7-20 21Z"/><path stroke="#ff8097" stroke-width="6" d="M54 19l4 4"/>',
+  '<g transform="rotate(-20 32 32)"><path fill="#ffd47a" d="M5 15h54v11a6 6 0 0 0 0 12v11H5V38a6 6 0 0 0 0-12Z"/><path stroke="#97465d" stroke-dasharray="3 4" stroke-width="2" d="M44 16v32"/><path fill="#cc4162" d="M26 19l4 9 10 1-8 7 2 9-8-5-9 5 2-9-7-7 10-1Z"/></g>'
+ ]
+ const nav = i => '<a href="#'+ids[i]+'"><svg aria-hidden="true" viewBox="0 0 64 64" stroke-linecap="round" fill="none">'+scenes[i]+'</svg>'+titles[i]+'</a>'
  const panel = (i,html) => '<section hidden>'+html+(i<5?'<footer>'+nav(i+1)+'</footer>':'')+'</section>'
  const $ = id=>root.getElementById(id)
  const num = x=>String(+x.toFixed(9)).replace('.',',')
  const fold = (label,html)=>'<details><summary>'+label+'</summary>'+html+'</details>'
  const box = '<svg aria-hidden="true" viewBox="0 0 100 90"><path fill="#9562f2" d="M12 32H88V84H12Z"/><path fill="#593ca9" d="M68 32H88V84H68Z"/><path fill="#caa4ff" d="M6 22H94V39H6Z"/><path fill="#ffcf67" d="M42 22H58V84H42Z"/><path d="M50 22Q14 19 29 6Q40 0 50 22Q60 0 71 6Q86 19 50 22" fill="none" stroke="#ffcf67" stroke-width="6"/></svg>'
- const hero = (title,copy,extra='')=>'<div class="hero"><div><small>АКСИОМА　 /　 ЗИМА 2027</small><h1>'+title+'</h1><p>'+copy+'</p>'+extra+'</div></div>'
+ const hero = (title,copy,extra='')=>'<div class="hero"><div><h1>'+title+'</h1><p>'+copy+'</p>'+extra+'</div></div>'
  const form = (title,answer,hint)=>'<form data-answer="'+answer+'"><label>'+title+' <input autocomplete="off" placeholder="Ответ" maxlength="32"></label><button>Проверить</button><output aria-live="polite" data-hint="'+hint+'"></output></form>'
  root.innerHTML = `<style>
  :host{display:block;color:#242345;font:500 clamp(17px,1.4vw,22px)/1.5 Manrope,Arial,sans-serif}
@@ -92,9 +100,27 @@
  nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
  nav a{padding:10px 0;font-size:14px}
  }
+ nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:6px 0 12px;border-radius:22px;background:#0b1536cc;border:1px solid #bddcff40;padding:8px 0}
+ nav a,nav a:hover,nav a[aria-current]{position:relative;display:grid;justify-items:center;gap:3px;background:none;border:none;box-shadow:none;padding:0;color:white;font-size:clamp(14px,1.3vw,19px)}
+ nav a:not(:last-child):after{content:"";position:absolute;top:31px;left:calc(50% + 37px);width:calc(100% - 74px);border-top:3px dotted #fbd48cb5}
+ nav svg{width:62px;padding:4px;border-radius:50%;background:radial-gradient(circle at 30% 15%,#4c548f,#152141);border:1px solid #adbdea;transition:transform .2s}
+ nav a:is([aria-current],:hover){color:#ffdc91}
+ nav a:is([aria-current],:hover) svg{border-color:#ffda80;box-shadow:0 0 15px #ffb13b69,inset 0 0 10px #ffc56155;transform:translateY(-2px)}
+ footer a{color:#ffdc91;display:flex;align-items:center;gap:10px;background:#192456;border:1px solid #ffdb86}
+ footer a:hover{color:white;background:#443474} footer svg{width:38px}
+ article,.night{padding:clamp(15px,1.6vw,24px);margin:10px 0}
+ article h2{font-size:1.28em;margin-bottom:6px}
+ form{margin-top:8px;padding-top:8px}
+ @media(max-width:680px){
+ nav{grid-template-columns:repeat(3,1fr);row-gap:6px}
+ nav svg{width:42px}
+ nav a:not(:last-child):after{top:21px;left:calc(50% + 24px);width:calc(100% - 48px)}
+ nav a:nth-child(3):after{display:none}
+ nav a{font-size:13px}
+ }
+ @media(prefers-reduced-motion:no-preference){section:not([hidden]){animation:arrive .24s ease-out} @keyframes arrive{from{opacity:.6;transform:translateY(6px)}}}
  </style><nav aria-label="Новогодняя серия">${ids.map((_,i)=>nav(i)).join('')}</nav>
- ${panel(0,hero('Операция<br>«Новый год»','До отправки подарков осталось 40 минут. Изучим серию испытаний Бернулли. Проверим упаковку, зажжём гирлянду и разыграем первый подарок.')+
- '<article><h2>Разминка</h2>Автомат ставит печать на коробку с вероятностью 0,6. Попытки независимы. Автомат работает до первой удачи.'+
+ ${panel(0,'<article><h2>Операция «Новый год»</h2>До отправки подарков 40 минут. Начнём с проверки упаковки.<p><b>Разминка.</b> Автомат ставит печать на коробку с вероятностью 0,6. Попытки независимы. Автомат работает до первой удачи.</p>'+
  form('1) Какова вероятность неудачи?',.4,'Вычти вероятность успеха из единицы.')+
  form('2) Какова вероятность поставить печать с третьей попытки?',.096,'Сначала две неудачи, затем успех.')+
  form('3) Какова вероятность, что потребуется больше двух попыток?',.16,'Достаточно знать результаты первых двух попыток.')+
@@ -233,7 +259,7 @@
   const color=['#ffd271','#ff969e','#9ce9ff','#ffe492'][i%4]
   return '<g transform="translate('+x+' '+y+')"><path stroke="#b48b52" stroke-width="5" d="M0 0v9"/><ellipse cy="14" rx="4" ry="7" fill="'+color+'" style="filter:drop-shadow(0 0 7px '+color+')"/></g>'
  }).join('')
- sky.innerHTML='<svg width="100%" height="68" viewBox="0 0 1680 68" preserveAspectRatio="xMidYMin slice"><path d="M0 8q210 68 420 0q210 68 420 0q210 68 420 0q210 68 420 0" fill="none" stroke="#997a50" stroke-width="2"/>'+bulbs+'</svg>'
+ sky.innerHTML='<svg width="100%" height="68" viewBox="0 0 1680 68" preserveAspectRatio="none"><path d="M0 8q210 68 420 0q210 68 420 0q210 68 420 0q210 68 420 0" fill="none" stroke="#997a50" stroke-width="2"/>'+bulbs+'</svg>'
  for(const side of ['left','right']){
   const ornament=document.createElement('div')
   ornament.className='baubles'
@@ -284,6 +310,27 @@
  const alignLights=()=>sky.style.setProperty('--bar-height',header.offsetHeight+'px')
  new ResizeObserver(alignLights).observe(header)
  alignLights()
+ const heading=document.querySelector('#course .lesson-heading')
+ const picker=document.createElement('select')
+ picker.id='winter-lessons'
+ picker.setAttribute('aria-label','Испытания Бернулли. Выбор урока')
+ for(const a of document.querySelectorAll('#course .toolbar a')) picker.add(new Option(a.textContent,a.hash))
+ picker.value='#lesson-3'
+ picker.onchange=()=>{location.hash=picker.value;picker.value='#lesson-3'}
+ heading.append(picker)
+ style.textContent+=`
+ #winter-lessons{display:none}
+ body:has(#unit-3:not([hidden])) #course .toolbar{display:none!important}
+ body:has(#unit-3:not([hidden])) #course .lesson-heading{display:flex;align-items:center;gap:10px;margin:2px 0 8px;justify-content:start}
+ body:has(#unit-3:not([hidden])) #course .lesson-heading h1{font-size:clamp(18px,2vw,27px);margin:0}
+ body:has(#unit-3:not([hidden])) #winter-lessons{display:block;background:#18214c;border:1px solid #aebfe688;color:#ffdf94;font:700 16px var(--sans);padding:8px;border-radius:12px}
+ body:has(#unit-3:not([hidden])) #course .lesson-heading .screen-tools{margin-left:auto}
+ body:has(#unit-3:not([hidden])) #course .back{font-size:15px}
+ body:has(#unit-3:not([hidden])) #course{padding-top:46px}
+ #winter-sky svg{height:68px;transform:scaleY(.61);transform-origin:top}
+ :root:fullscreen body #course #winter-lessons{display:none}
+ @media(max-width:680px){body:has(#unit-3:not([hidden])) #course .lesson-heading{flex-wrap:wrap}body:has(#unit-3:not([hidden])) #course .lesson-heading h1{width:100%}}
+ `
  document.head.append(style)
  addEventListener('hashchange',sync)
  if(location.hash==='#lesson-3-lights') route()
