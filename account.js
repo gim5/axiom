@@ -1,4 +1,6 @@
-(() => {
+if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axiom/')) {
+  location.replace('https://bazis5.ru/math/' + location.pathname.slice('/axiom/'.length) + location.search + location.hash);
+} else (() => {
   const key = 'axiom.session.v1';
   const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/rpc/axiom';
   const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
