@@ -82,8 +82,8 @@
     if (i===current && i>=0) return;
     current=i;
     const label=steps[i]?.label || main.querySelector('h1')?.textContent || 'Содержание';
-    const lesson=main.querySelector('.toolbar a[aria-current],.chapters a[aria-current]');
-    title.textContent=i===0 && !steps[0]?.href ? (lesson ? lesson.textContent.trim()+' – Содержание' : 'Содержание') : label;
+    const lesson=main.querySelector(".toolbar a[aria-current],.chapters a[aria-current]");
+    title.textContent=i===0 && !steps[0]?.href ? (lesson && innerWidth>720 ? lesson.textContent.trim()+' – Содержание' : 'Содержание') : label;
     title.title=label;
     menu.setAttribute('aria-label','Содержание урока, '+label);
     prev.disabled=i<=0;

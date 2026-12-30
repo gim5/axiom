@@ -112,3 +112,10 @@ body[data-topic] main .stage-dock .screen-tools .screen-size[aria-pressed=false]
   .stage-dialog button span {font-weight:550}
   .stage-dialog .stage-share:has(button[hidden]) {display:none}
 }
+@media screen and (max-width:720px) {
+  body[data-topic] main .stage-dock .stage-picker span {
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    white-space:normal;overflow-wrap:anywhere;line-height:1.28;font-size:14px
+  }
+  body[data-topic] main .stage-dock .stage-picker {padding-inline:4px}
+}
