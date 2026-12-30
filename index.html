@@ -5,7 +5,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070818">
+  <meta name="theme-color" content="#fafbfe">
   <title>Аксиома – математика для ОГЭ</title>
   <script>
     // Keep direct links from the former bank homepage.
@@ -15,17 +15,24 @@
     else if (['15', '16'].includes(task) || location.hash.startsWith('#/oge'))
       location.replace('bank.html' + location.search + location.hash);
   </script>
-  <link rel="preload" as="image" href="assets/delta.webp">
-  <link rel="icon" href="assets/mark.svg">
+  <link rel="icon" href="assets/orbit.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="home.css?v=study1">
+  <link rel="stylesheet" href="light.css">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
 </head>
-<body class="night">
+<body class="light">
   <header>
     <div class="bar">
-      <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
+      <a class="brand" href="index.html"><img src="assets/orbit.svg" width="38" height="38" alt="">Аксиома</a>
+      <details class="platform"><summary aria-label="Сменить раздел платформы">⌄</summary><div><a href="https://bazis5.ru/">Базис</a><a href="https://bazis5.ru/it/">Сборка</a></div></details>
+      <script>
+        const picker = document.querySelector('.platform');
+        document.addEventListener('click', e => { if (!picker.contains(e.target)) picker.open = false; });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && picker.open) { picker.open = false; picker.querySelector('summary').focus(); }
+        });
+      </script>
       <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html" aria-current="page">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice">Тренажёры</a><a href="lessons.html">Уроки</a></nav>
     </div>
   </header>
@@ -39,37 +46,21 @@
     addEventListener('hashchange', highlightSection);
     highlightSection();
   </script>
-  <main>
-    <a hidden id="resume"><strong>Продолжить подготовку →</strong><span></span></a>
+  <main id="top">
+    <nav class="tiles" aria-label="Разделы и предметы">
+      <a href="bank.html#/oge"><span>Банк заданий ОГЭ</span><i aria-hidden="true"></i><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></b></a>
+      <a href="#practice"><span>Тренажёры</span><i aria-hidden="true"></i><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></b></a>
+      <a href="lessons.html"><span>Уроки</span><i aria-hidden="true"></i><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></b></a>
+      <a href="lessons.html#algebra"><span>Алгебра</span><i aria-hidden="true"></i><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></b></a>
+      <a href="lessons.html#geometry"><span>Геометрия</span><i aria-hidden="true"></i><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></b></a>
+      <a href="lessons.html#statistics"><span>Вероятность и статистика</span><i aria-hidden="true"></i><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></b></a>
+    </nav>
+    <a hidden id="resume"><strong>Продолжить</strong><span></span></a>
     <script type="module">
       import { resume } from './bank/study.js';
       resume();
       addEventListener('pageshow', resume);
     </script>
-    <section class="intro">
-      <div class="welcome">
-        <h1>Математика для ОГЭ</h1>
-        <p>Разбирай темы, решай задачи и повторяй то, что пока не получилось.</p>
-      <nav class="shortcuts" aria-label="Быстрый переход">
-        <a href="bank.html#/oge">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
-          Банк заданий ОГЭ
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </a>
-        <a href="#practice">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.5-6L16 3.5a3.18 3.18 0 0 1 4.5 4.5L9 19.5 3 21Zm11-15.5 4.5 4.5M4.5 15 9 19.5M14 21h7"/></svg></span>
-          Тренажёры
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </a>
-        <a href="lessons.html">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg></span>
-          Уроки
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </a>
-      </nav>
-      </div>
-      <img class="delta" src="assets/delta.webp" width="1160" height="1160" alt="" fetchpriority="high">
-    </section>
     <section id="practice">
       <h2>Тренажёры</h2>
       <div class="activities">
@@ -96,30 +87,11 @@
         </a>
       </div>
     </section>
-    <section class="subjects">
-      <div class="section-top"><h2>Уроки</h2><a href="lessons.html">Все уроки <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
-      <div class="subjects-grid">
-        <a class="activity subject square" href="lessons.html#algebra">
-          <h3>Алгебра</h3>
-          <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-          <img class="symbol" src="assets/algebra.svg" alt="">
-        </a>
-        <a class="activity subject crystal" href="lessons.html#geometry">
-          <h3>Геометрия</h3>
-          <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-          <span class="symbol" aria-hidden="true"><img src="assets/crystal.webp" alt=""></span>
-        </a>
-        <a class="activity subject ring" href="lessons.html#statistics">
-          <h3>Вероятность<br> и статистика</h3>
-          <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-          <span class="symbol" aria-hidden="true"><img src="assets/ring.webp" alt=""><img src="assets/ring.webp" alt=""></span>
-        </a>
-      </div>
-    </section>
   </main>
   <footer>
-    <a class="brand" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt="">Аксиома</a>
+    <a class="brand" href="index.html"><img src="assets/orbit.svg" width="30" height="30" alt="">Аксиома</a>
     <a href="#top">Наверх ↑</a>
   </footer>
 </body>
 </html>
+

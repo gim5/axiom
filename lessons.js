@@ -30,18 +30,41 @@ function lessonRow({ title, url, art, detail, icon }) {
   </a>`;
 }
 
+function grades(lesson) {
+  return lesson.url === 'book25.html' ? [8, 9] : [9];
+}
+
 function showLessons() {
   const subject = subjects.find(item => '#' + item.id === location.hash);
   for (const link of document.querySelectorAll('.tabs a')) {
     if (link.hash === '#' + (subject?.id || 'all')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  document.querySelector('#list').innerHTML = (subject ? [subject] : subjects).map(item =>
+  const groups = subject ? [subject] : subjects;
+  const options = [...new Set(groups.flatMap(g => g.lessons.flatMap(grades)))].sort((a,b) => a-b);
+  const filter = document.querySelector('#grade');
+  filter.parentElement.hidden = options.length < 2;
+  const selected = Number(new URL(location.href).searchParams.get('grade'));
+  filter.replaceChildren(new Option('Все классы', ''), ...options.map(n => new Option(n + ' класс', n)));
+  if (options.includes(selected)) filter.value = selected;
+  filter.onchange = () => {
+    const url = new URL(location.href);
+    if (filter.value) url.searchParams.set('grade', filter.value);
+    else url.searchParams.delete('grade');
+    history.pushState(null, '', url);
+    showLessons();
+  };
+  document.querySelector('#list').innerHTML = groups.map(group => ({
+    ...group, lessons: group.lessons.filter(row => !filter.value || grades(row).includes(selected))
+  })).filter(item => item.lessons.length).map(item =>
     `<section><h2>${item.name}</h2>
       ${item.lessons.map(lessonRow).join('') || '<p>Уроки готовятся. Пока можно потренироваться на задачах по теории вероятностей.</p><a class="to-bank" href="bank.html#/oge/10">Решать задание № 10 →</a>'}
     </section>`
   ).join('');
 }
 
+addEventListener('popstate', showLessons);
 addEventListener('hashchange', showLessons);
+document.querySelectorAll('.tabs a').forEach(link => link.href = location.pathname + link.hash);
 showLessons();
+
