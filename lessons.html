@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafbfe">
   <title>Уроки – Аксиома</title>
-  <script defer src="lessons.js?v=grades1"></script>
+  <script defer src="lessons.js?v=topics2"></script>
   <link rel="icon" href="assets/orbit.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-  <link rel="stylesheet" href="light.css">
+  <link rel="stylesheet" href="light.css?v=topics2">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
 </head>
@@ -29,23 +29,25 @@
       <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice">Тренажёры</a><a href="lessons.html" aria-current="page">Уроки</a></nav>
     </div>
   </header>
-  <main>
+  <main id="top">
     <section class="library">
       <h1>Уроки</h1>
+      <div class="catalog-filters">
       <nav class="tabs" aria-label="Предметы">
         <a href="#all">Все предметы</a>
         <a href="#algebra">Алгебра</a>
         <a href="#geometry">Геометрия</a>
         <a href="#statistics">Вероятность и статистика</a>
       </nav>
-      <label class="grade" hidden>Класс <select id="grade" aria-label="Класс"></select></label>
+      <label class="grade" hidden><select id="grade" aria-label="Класс"></select></label>
+      </div>
       <div id="list" aria-live="polite"></div>
       <noscript>Включи JavaScript для просмотра уроков.</noscript>
     </section>
   </main>
   <footer>
     <a class="brand" href="index.html"><img src="assets/orbit.svg" width="30" height="30" alt="">Аксиома</a>
-    <a href="#top">Наверх ↑</a>
+    <button class="to-top" type="button">Наверх ↑</button>
   </footer>
 </body>
 </html>

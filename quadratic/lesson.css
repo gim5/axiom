@@ -429,3 +429,11 @@ body main .case-controls button:disabled {background:#f4f4fa;border-color:transp
 .comparison .cut {background:#433d84}
 .comparison:not(.show-signs) .zone b {visibility:hidden}
 .comparison button {min-height:44px;padding:8px 18px}
+
+/* Keep the questions printable regardless of which answers were revealed. */
+@media print {
+  #second-lesson details:not(.panel) > div,
+  #second-lesson :is(#plots,#operators,#graph-answer,#score,[role=status]) {display:none!important}
+  #second-lesson details:not(.panel) > summary {display:block;list-style:none}
+}
+@media print {body .skip-main {display:none!important}}

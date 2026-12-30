@@ -1,30 +1,30 @@
 // Add a URL when the lesson is ready. Plans without a URL are never links.
 const subjects = [
   { id: 'geometry', name: 'Геометрия', lessons: [
-    { title: 'Длина окружности и площадь круга', url: 'circle.html', art: 'ring',
+    { title: 'Длина окружности и площадь круга', url: 'circle.html', icon: 'sector',
       detail: 'Два урока о дугах, секторах и выводе формул' },
-    { title: 'Разбор нулевого варианта контрольной работы № 2', url: 'geometry-review.html', art: 'square', icon: 'polygon.svg',
+    { title: 'Разбор нулевого варианта контрольной работы № 2', url: 'geometry-review.html', icon: 'hexagon',
       detail: 'Правильные многоугольники, круг и дуги' },
-    { title: 'Декартовы координаты', url: 'coordinates.html', art: 'wave', icon: 'coordinates.svg',
+    { title: 'Декартовы координаты', url: 'coordinates.html', icon: 'axes',
       detail: '11 уроков с дополнительными задачами и контрольная работа' },
-    { title: 'Сложная планиметрия', url: 'book25.html', art: 'crystal',
+    { title: 'Сложная планиметрия', url: 'book25.html', icon: 'triangle',
       detail: '16 занятий и справочник для 8–9 классов' }
   ] },
   { id: 'algebra', name: 'Алгебра', lessons: [
-    { title: 'Решение квадратных неравенств', url: 'quadratic-inequalities.html', art: 'wave',
+    { title: 'Решение квадратных неравенств', url: 'quadratic-inequalities.html', icon: 'parabola',
       detail: '8 уроков' },
     { title: 'Системы уравнений с двумя переменными', detail: '5 уроков' }
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [
-    { title: 'Испытания Бернулли', url: 'bernoulli.html', art: 'crystal', icon: 'bernoulli.webp',
+    { title: 'Испытания Бернулли', url: 'bernoulli.html', icon: 'dice',
       detail: 'Открыты все 5 уроков. От первого успеха до формулы Бернулли' }
   ] }
 ];
 
-function lessonRow({ title, url, art, detail, icon }) {
+function lessonRow({ title, url, detail, icon }) {
   if (!url) return `<div class="planned">${title}<span>${detail ? detail + ' – ' : ''}В планах</span></div>`;
-  return `<a href="${url}" class="lesson ${art || ''}">
-    ${art ? `<img alt="" src="assets/${icon || art + '.webp'}" width="110" height="110">` : ''}
+  return `<a href="${url}" class="lesson">
+    <img alt="" src="assets/topics/${icon}.webp" width="82" height="82">
     <div><h3>${title}</h3><p>${detail || ''}</p></div>
     <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
   </a>`;
@@ -57,8 +57,8 @@ function showLessons() {
   document.querySelector('#list').innerHTML = groups.map(group => ({
     ...group, lessons: group.lessons.filter(row => !filter.value || grades(row).includes(selected))
   })).filter(item => item.lessons.length).map(item =>
-    `<section><h2>${item.name}</h2>
-      ${item.lessons.map(lessonRow).join('') || '<p>Уроки готовятся. Пока можно потренироваться на задачах по теории вероятностей.</p><a class="to-bank" href="bank.html#/oge/10">Решать задание № 10 →</a>'}
+    `<section aria-label="${item.name}">${subject ? '' : `<h2>${item.name}</h2>`}
+      ${item.lessons.map(lessonRow).join('')}
     </section>`
   ).join('');
 }
@@ -68,3 +68,4 @@ addEventListener('hashchange', showLessons);
 document.querySelectorAll('.tabs a').forEach(link => link.href = location.pathname + link.hash);
 showLessons();
 
+document.querySelector('.to-top').onclick = () => { document.querySelector('.brand').focus(); window.scrollTo(0,0); };

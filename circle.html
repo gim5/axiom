@@ -13,16 +13,25 @@
   <script defer src="circle/tasks.js?v=6"></script>
   <script defer src="circle/lesson.js?v=6"></script>
   <link rel="stylesheet" href="site-nav.css?v=entry1">
-<link rel="icon" href="assets/mark.svg">
+<link rel="icon" href="assets/orbit.svg">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
   <link rel="stylesheet" href="lesson-screen.css?v=2">
   <script defer src="lesson-screen.js?v=2"></script>
+  <link rel="stylesheet" href="topic.css" media="screen">
 </head>
-<body>
+<body data-topic="sector">
   <header>
     <div class="bar">
-      <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
+      <a class="brand" href="index.html"><img src="assets/orbit.svg" width="38" height="38" alt="">Аксиома</a>
+      <details class="platform"><summary aria-label="Сменить раздел платформы">⌄</summary><div><a href="https://bazis5.ru/">Базис</a><a href="https://bazis5.ru/it/">Сборка</a></div></details>
+      <script>
+        const picker = document.querySelector('.platform');
+        document.addEventListener('click', e => { if (!picker.contains(e.target)) picker.open = false; });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && picker.open) { picker.open = false; picker.querySelector('summary').focus(); }
+        });
+      </script>
       <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice">Тренажёры</a><a href="lessons.html" aria-current="page">Уроки</a></nav>
     </div>
   </header>
