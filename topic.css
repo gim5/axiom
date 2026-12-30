@@ -24,8 +24,6 @@ body[data-topic]:has(.site-nav){background:#fafbfe;font-family:var(--sans);color
 [data-topic] .platform a:hover{background:#f0ebfb}
 [data-topic] .bar button.ax-entry{box-shadow:none;text-shadow:none;filter:none}
 [data-topic] main .back{display:inline-flex;align-items:center;min-height:44px;color:#6633b8}
-[data-topic="sector"]{--art:url(assets/topics/sector.webp)}
-[data-topic="hexagon"]{--art:url(assets/topics/hexagon.webp)}
 [data-topic="axes"]{--art:url(assets/topics/axes.webp)}
 [data-topic="triangle"]{--art:url(assets/topics/triangle.webp)}
 [data-topic="parabola"]{--art:url(assets/topics/parabola.webp)}

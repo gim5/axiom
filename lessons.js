@@ -1,10 +1,6 @@
 // Add a URL when the lesson is ready. Plans without a URL are never links.
 const subjects = [
   { id: 'geometry', name: 'Геометрия', lessons: [
-    { title: 'Длина окружности и площадь круга', url: 'circle.html', icon: 'sector',
-      detail: 'Два урока о дугах, секторах и выводе формул' },
-    { title: 'Разбор нулевого варианта контрольной работы № 2', url: 'geometry-review.html', icon: 'hexagon',
-      detail: 'Правильные многоугольники, круг и дуги' },
     { title: 'Декартовы координаты', url: 'coordinates.html', icon: 'axes',
       detail: '11 уроков с дополнительными задачами и контрольная работа' },
     { title: 'Сложная планиметрия', url: 'book25.html', icon: 'triangle',

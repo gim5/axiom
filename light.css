@@ -110,3 +110,28 @@ body.light .lesson h3 {font-size:clamp(18px,1.5vw,22px);font-weight:650;line-hei
   body.light .lesson h3 {font-size:17px}
 }
 .light .to-top{font:inherit;color:var(--accent);border:0;background:none;min-height:44px;cursor:pointer}
+
+/* Каталог тренажёров */
+main:has(#practice:target) > :is(.tiles,#resume:not([hidden])) {display:none}
+main #practice:target {padding:0}
+main #practice h2 {margin-top:0;font-size:clamp(30px,3.35vw,48px);font-weight:690}
+.activities .activity {display:flex;flex-direction:column;align-items:flex-start;padding:clamp(16px,1.8vw,26px)}
+.activities .type {font-size:15px;font-weight:600}
+.activities .activity h3 {margin-top:16px;font-weight:655;letter-spacing:-.03em}
+.activities .activity p {font-size:16px;margin-bottom:18px}
+.activities .activity img {width:112px;height:112px;align-self:flex-start;margin-top:auto}
+.activities .activity.square {background:linear-gradient(130deg,#fff,#e3f7ff)}
+.activities .activity.coins {background:linear-gradient(130deg,#fff,#fff0df)}
+.activities .activity.wave {background:linear-gradient(130deg,#fff,#f1e9ff)}
+@media(max-width:800px){
+ .activities .activity {padding-right:104px;min-height:158px}
+ .activities .activity img {position:absolute;top:10px;right:12px;width:78px;height:78px}
+ .activities .activity h3 {margin-top:8px;font-size:18px}
+ .activities .activity p {font-size:14px;margin-bottom:0}
+ .activities .type {font-size:14px}
+}
+@media(max-width:390px){
+ .activities .activity {padding-right:78px}
+ .activities .activity img {width:62px;height:62px;right:8px}
+}
+#practice {scroll-margin-top:160px}

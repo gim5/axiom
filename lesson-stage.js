@@ -41,8 +41,7 @@
   const share = dialog.lastElementChild;
   const copy = action(share,'link','Скопировать ссылку на этап',async () => {
     const url = new URL(location.pathname+location.hash,location.origin);
-    if (steps[current]?.href) url.hash = steps[current].href;
-    else url.searchParams.set('stage',String(current+1));
+    url.searchParams.set('stage',String(current+1));
     try {
       await navigator.clipboard.writeText(url.href);
       share.firstElementChild.textContent = 'Ссылка скопирована';
@@ -62,13 +61,7 @@
   let steps = [], current = -1, pinned = null;
   const get = selector => [...main.querySelectorAll(selector)].filter(el=>el.getClientRects().length);
   function collect() {
-    if (topic==='hexagon') {
-      return Array.from(routeBar.querySelectorAll('a'), a=>({
-        node:a, label:'Задача '+a.textContent.trim(), href:a.hash
-      }));
-    }
-    const selector = topic==='sector' ? '.lesson-unit > h2,.lesson-proof > summary,.lesson-practice h3'
-      : topic==='axes' ? 'article > section > h3,article > details.reserve > summary'
+    const selector = topic==='axes' ? 'article > section > h3,article > details.reserve > summary'
       : topic==='dice' ? 'section h2,section h3'
       : topic==='triangle' ? '#course-content h2'
       : 'h2,#second-lesson > details > summary';
@@ -83,7 +76,7 @@
     current=i;
     const label=steps[i]?.label || main.querySelector('h1')?.textContent || 'Содержание';
     const lesson=main.querySelector(".toolbar a[aria-current],.chapters a[aria-current]");
-    title.textContent=i===0 && !steps[0]?.href ? (lesson && innerWidth>720 ? lesson.textContent.trim()+' – Содержание' : 'Содержание') : label;
+    title.textContent=i===0 ? (lesson && innerWidth>720 ? lesson.textContent.trim()+' – Содержание' : 'Содержание') : label;
     title.title=label;
     menu.setAttribute('aria-label','Содержание урока, '+label);
     prev.disabled=i<=0;
@@ -93,7 +86,7 @@
     copy.hidden=!steps.length;
   }
   function track() {
-    if (!steps.length || steps[0].href || dock.hidden || dialog.open) return;
+    if (!steps.length || dock.hidden || dialog.open) return;
     if (pinned && Math.abs(scrollY-pinned.y)<3) return;
     pinned=null;
     const edge=dock.offsetHeight+32;
@@ -106,11 +99,6 @@
   function go(i) {
     const step=steps[i];
     if (!step) return;
-    if (step.href) {
-      if(location.hash!==step.href) location.hash=step.href;
-      window.scrollTo({top:0,behavior:'instant'});
-      return;
-    }
     if (step.node.matches('summary')) step.node.parentElement.open=true;
     const top=scrollY+step.node.getBoundingClientRect().top-dock.offsetHeight-20;
     window.scrollTo({top,behavior:'instant'});
@@ -159,7 +147,7 @@
     steps=collect();
     current=-1;
     pinned=null;
-    selected(Math.max(0,steps.findIndex(s=>s.href&&s.node.hasAttribute('aria-current'))));
+    selected(0);
     track();
   }
   // Explicit keyboard shortcuts only, so inputs and graph controls keep their arrow keys.
@@ -187,14 +175,14 @@
     const index=current;
     requestAnimationFrame(()=>{
       if(dock.hidden) return;
-      if(steps[0]?.href || index<=0) window.scrollTo(0,0);
+      if(index<=0) window.scrollTo(0,0);
       else go(index);
     });
   }
   document.addEventListener('fullscreenchange',realign);
   document.addEventListener('boardchange',realign);
   dock.addEventListener('click',event=>{
-    if(!event.target.closest('.screen-size') || current<1 || steps[0]?.href) return;
+    if(!event.target.closest('.screen-size') || current<1) return;
     const i=current;
     requestAnimationFrame(()=>go(i));
   },true);

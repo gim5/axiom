@@ -1,0 +1,208 @@
+:root:root {
+  color-scheme:light;--card:white;--paper:#fafbfe;--blue:#6633b8;--muted:#655d79;
+  --green:#087254;--red:#af2942;--mono:var(--sans);--line:#e1deee;
+}
+body[data-topic] {margin:0;font:500 16px/1.5 var(--sans);background:var(--paper);color:var(--ink)}
+body[data-topic] header .bar:has(.site-nav){max-width:none}
+body[data-topic] :is(button,input,select){font-family:var(--sans)}
+body[data-topic] main h1 {font-size:clamp(29px,3.35vw,48px);font-weight:690;letter-spacing:-.045em}
+body[data-topic] main h2 {font-size:clamp(20px,2vw,27px);font-weight:660;letter-spacing:-.03em}
+body[data-topic] main :is(.sheet,.topic,.card,.panel,.exam){border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 12px #24124604}
+body[data-topic] main button.primary,body[data-topic] .dialog button.primary {background:#6633b8;border:1px solid #6633b8;color:white;box-shadow:none}
+body[data-topic] button.primary:enabled:hover {background:#522198;filter:none}
+body[data-topic] main :is(button,select,.btn,.button){border-radius:12px;min-height:44px}
+body[data-topic] :is(input,select) {accent-color:#6633b8}
+body[data-topic] .platform summary{border:0;background:transparent}
+body[data-topic] .platform div{z-index:18}
+body[data-topic] .bar #teacherLink{background:#f1ebfc;color:#582998;border:0;border-radius:12px;margin-right:8px;min-height:44px}
+body[data-topic] .bar button.ax-entry{font-weight:600;white-space:nowrap}
+body[data-topic] .bar .site-nav a{text-decoration:none}
+body[data-topic] header .platform a{text-decoration:none}
+body[data-topic] main button:focus-visible,body[data-topic] main a:focus-visible{outline:3px solid #7342cb;outline-offset:3px}
+body.bank main {padding-block:32px 64px}
+body.bank.catalog main {width:var(--wrap)}
+.bank main .hub-intro {margin:0 0 20px}
+.bank .hub-intro em{color:var(--blue);font-style:normal}
+.bank .bank-search svg {color:var(--blue)}
+.bank.catalog main .bank-search input[type=search] {background:white;color:var(--ink);border:1px solid #ccc6df;color-scheme:light;border-radius:14px}
+.bank main input::placeholder {color:#726a83}
+.bank main .tools :is(a,button),.bank main .rows > *, .bank main .practice input,.bank main #url {
+  background:white;color:#532794;border:1px solid #dcd5ec;border-radius:12px;font-weight:580
+}
+.bank main .rows div{color:var(--ink)}
+.bank main .tools :is(a,button):hover,.bank main .rows a:hover,.bank main .tools [aria-pressed=true]{background:#f1ebfc;border-color:#ac91dd;color:#4b188e}
+.bank main .tools :is(#advance,#start,.primary),.bank.catalog .tools a[href="#/mock"] {background:var(--accent);border-color:var(--accent);color:white}
+.bank main .tools {margin:14px 0 20px}
+.bank main .subjects-filter {display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding:16px 0}
+.bank main .subjects-filter button {font:580 15px var(--sans);background:transparent;color:#4e4563;border:0;padding:9px 14px;cursor:pointer}
+.bank .subjects-filter button:hover {background:#efebfa}
+.bank .subjects-filter button[aria-pressed=true] {background:#eae0ff;color:#4d1f99}
+.bank main :is(.exam,.topic) {--tone:#6428b2;--soft:#efe6ff;background:white}
+.bank main .geometry {--tone:#006962;--soft:#dbf6f1}
+.bank main .statistics {--tone:#a01859;--soft:#ffe3ef}
+.bank main :is(.practical,.topic) {--tone:#954016;--soft:#ffeadc}
+.bank.catalog main .exam-grid {gap:12px}
+.bank.catalog main a.exam {min-height:100px;padding:15px;gap:14px}
+.bank main .exam b {color:var(--tone);background:var(--soft);border:0;box-shadow:none;text-shadow:none;font:680 20px var(--sans);letter-spacing:-.03em;min-width:50px;height:50px;border-radius:15px}
+.bank main .practical b{font-size:17px}
+.bank main .exam-name {color:var(--ink);font:640 clamp(16px,1.3vw,19px)/1.25 var(--sans);letter-spacing:-.025em}
+.bank main .exam-count {color:var(--muted);font:500 14px/1.35 var(--sans);margin-top:5px}
+.bank main :is(.exam,.topic-start)>.icon {color:var(--tone);width:20px;height:20px}
+.bank main :is(.exam,.topic):is(:hover,:focus-within){border-color:var(--tone);box-shadow:0 5px 16px #2b155310}
+.bank main .topic-start:hover {background:transparent}
+.bank main .topic .example-link {color:var(--tone);border-color:var(--line)}
+.bank main .topic-links a{border-radius:11px;min-height:44px}
+.bank main .crumb{font-size:15px;gap:12px;margin-bottom:16px}
+.bank main .crumb a{display:inline-flex;align-items:center;min-height:44px}
+.number-picker {max-width:100%;width:min(375px,100%);margin-left:auto;font:570 15px var(--sans);padding:10px 12px;color:#522596;background:#f2ecff;border:1px solid #ded0f7;cursor:pointer}
+body.bank main .exam-task-heading h1 {font-size:clamp(26px,2.7vw,39px)}
+.bank .exam-task-heading {margin-bottom:14px}
+.bank main .practice {gap:6px 16px;margin-bottom:14px}
+.bank main .practice :is(summary,a){color:#5d2ba9}
+.bank .practice p {font-size:15px;color:var(--muted)}
+.bank main :is(.exercise-step,.exercise-selector,.exercise-index a,.practice select){border-radius:12px;border-color:#d8d1e9}
+.bank main .exercise-step {background:#f1ebfd;color:#602aae}
+.bank main .exercise-index a[aria-current]{background:#6633b8;color:white}
+.bank main .exercise-controls {position:sticky;top:0;z-index:4;padding:6px 0;background:var(--paper)}
+.bank main .exercise-card {background:white}
+.bank main .exercise-content {line-height:1.55}
+.bank main .entry input {border-radius:11px;min-height:46px}
+.bank main .entry input:focus-visible{outline:3px solid #d6c6fb;border-color:#6839be}
+.bank.project .number-picker{display:none}
+.bank.project main .exercise-content{font-size:clamp(22px,2.4vw,36px)}
+body.bank.project > header{display:none}
+.bank.project main .exercise-tools{position:sticky;bottom:0;background:var(--paper);padding-block:8px}
+.bank main .rows a{color:var(--blue)}
+.bank main .practice select{padding-inline:12px}
+@media(max-width:760px){
+  body.bank main{padding-block:22px}
+  .bank main .number-picker{width:100%}
+  .bank.catalog main a.exam{padding:12px;min-height:86px;gap:10px}
+  .bank main .subjects-filter button{padding:8px 10px;font-size:14px}
+  .bank main .exam b{min-width:44px;height:44px;font-size:17px}
+  .bank main .exercise-selector summary {padding-inline:9px;font-size:14px}
+  .bank main .exercise-controls{gap:6px}
+  .bank main .exercise-steps{gap:4px}
+}
+
+/* Командная игра */
+body.game {--night:white;--ink:#17152b;--green:#066749;--red:#a52443}
+body.game .shell {padding:24px 0 42px}
+body.game .shell .bank-intro {padding:20px 26px;background:linear-gradient(115deg,#f1e9ff,#f9f4ff 65%,#ffeedb);border:1px solid #e8def5;overflow:hidden;border-radius:22px}
+body.game .shell .bank-intro h1 {font-size:clamp(28px,3vw,44px);font-weight:710;line-height:1.13}
+body.game .shell .bank-intro em {color:#6633b8;font-style:normal}
+body.game .shell .bank-intro .eyebrow {color:#6b5388;letter-spacing:.04em}
+.game .shell .bank-intro .sub {color:#463858;font-size:16px}
+.game .bank-intro .game-coins {mix-blend-mode:normal;width:23%;max-width:194px;right:5%;transform:translateY(-50%)}
+.game button:not(.primary,.tile,.good,.bad,.ax-entry,.ax-main){background:white;border-color:#d6cee8;color:#4e2a8b;min-height:44px}
+.game button:not(.primary,.tile,.good,.bad,.ax-entry,.ax-main):enabled:hover,.game .tabs button.on {background:#eee5ff;color:#5725a2;border-color:#ae94db}
+.game .tabs button[data-tab].on {background:#6633b8;color:white;border-color:#6633b8}
+.game .score {--team:#662eb3;--rgb:116,62,199;background:#f4effe;color:var(--ink)}
+.game .score:nth-child(2) {--team:#07685e;--rgb:24,143,131;background:#e8f9f6}
+.game .score.active {border:1px solid var(--team);box-shadow:inset 4px 0 var(--team)}
+.game .turntag {color:white}
+.game .tier,.game .extra-grid {--toneink:#2457a5}
+.game .tier:nth-child(2) {--toneink:#006a65}
+.game .tier:nth-child(3) {--toneink:#6326a2}
+.game .tier:nth-child(4) {--toneink:#98411e}
+.game .tile.used {background:#f4f3f8;color:#676378}
+.game .dialog {background:white;border-radius:22px;border-color:#e3def0}
+.game .overlay {background:#19123170}
+.game :is(.answer,button.good) {color:#096044;background:#e1f7ed;border-color:#64af91}
+.game button.bad {background:#fff0f2;color:#9e2139;border-color:#e5a0ac}
+.game button:is(.good,.bad):enabled:hover{filter:brightness(.94)}
+.game :is(input,select) {background:white;color:var(--ink)}
+.game .toast {color:white}
+:root:fullscreen body.game > header {display:none}
+:root:has(body.game):fullscreen {background:#fafbfe}
+@media(max-width:620px){
+  body.game .shell .bank-intro{padding:15px}
+  body.game .shell .bank-intro h1 {font-size:clamp(22px,6.6vw,32px)}
+  .game .shell .bank-intro .sub{font-size:14px}
+  .game .tools button.small,.game .actions button.small {font-size:13px}
+}
+
+/* Карточки и зачёт */
+body.training {--card:white;--paper:#fafbfe;--ink:#17152b;--muted:#655d79;--line:#e1deee;--blue:#6633b8;--mono:var(--sans);--sans:Inter,Arial,sans-serif}
+.training main :is(.panel,.sheet,.credit-option,.set-card,.credit-review){box-shadow:none;background:white;border:1px solid var(--line);border-radius:18px}
+.training main .panel {background:transparent;border:0}
+.training main .sheet {padding:clamp(16px,2.1vw,28px)}
+.training main .sheet h1 {font-size:clamp(24px,2.3vw,36px);line-height:1.22}
+.training main :is(.eyelabel,.over,.metric,.eyebrow,.meta){font-family:var(--sans);letter-spacing:0;font-weight:600}
+.training main .chip,.training main .meta {color:#542597;background:#f0eafe;padding:6px 12px;border-radius:10px}
+.training main .track {border-radius:10px;background:#eae5f5}
+.training main .track i{background:#713ac6}
+.training main :is(button,input,select,.btn,.button){border-radius:12px;min-height:44px;font-family:var(--sans)}
+.training main .set-card {padding:14px 16px}
+.training main .set-card:hover,.training main .credit-option:hover {border-color:#8551cf;background:#f7f4ff}
+.training main .credit-option:has(:checked){border-color:#6735bb;background:#f0e9ff}
+.training main :is(.button,.secondary,.btn){color:#582ca1;background:#f3eefc;border:1px solid #dcd1f2;box-shadow:none}
+.training main .credit-modes {gap:18px}
+.training main #credit-start select,.training main #mode {border:1px solid #cec4e4;background:white;color:#211832}
+.training main .credit-review {padding:14px}
+.training main .score {color:var(--blue)}
+.training main :is(.feedback,.awardNotice,.notice,.angleControl){border-radius:14px}
+@media(max-width:1120px) {
+  body.training header .bar:has(.site-nav){width:94%;flex-wrap:wrap}
+  body.training .bar .site-nav{width:100%;order:4;justify-content:space-evenly}
+  body.training .bar #teacherLink {margin-left:auto}
+  body.training .bar:has(#teacherLink) .ax-entry {margin-left:0}
+}
+@media(max-width:760px) {
+  body.training .bar .site-nav {justify-content:space-between}
+  body.training .bar:has(#teacherLink) .ax-entry,body.training .bar #teacherLink{font-size:13px;padding:8px;margin-right:3px}
+  body.training .bar:has(#teacherLink) .brand{font-size:17px;gap:4px}
+  body.training .bar .platform summary{width:44px}
+}
+body.game .shell .bank-intro {color:var(--ink)}
+body.game .shell .bank-intro h1 {color:#17152b}
+body.game main .market button.tile {box-shadow:none}
+body.game .scorehead b {overflow-wrap:anywhere}
+body.game .answer {border-radius:12px}
+.training main .panel.flow {padding:0}
+.training main .flow:has(> #new) {margin-top:16px}
+body.training main .panel .panelnav {margin-bottom:0}
+body.training main .panel h1 {margin-block:0}
+body.training main .sheet h1.statement {margin-block:18px;font-weight:600;letter-spacing:-.03em}
+.training .sheet .track {width:100%}
+body.training main .sheet.flow {gap:16px}
+body.training main .sheet .split {gap:12px}
+body.training .credit-modes .set-card b{color:#57289f}
+.bank main .practice select:focus-visible {outline-offset:2px}
+.bank main .exercise-controls {border-radius:10px}
+@media(max-width:740px){
+ .bank main .exercise-selector summary {line-height:1.35}
+ body.game .bank-intro .game-coins{display:none}
+ body.game .bank-intro>div{width:100%}
+ .training main .statement{word-break:normal}
+}
+@media print{
+ .bank main :is(.number-picker,.exercise-controls,.exercise-tools,.crumb,.exam-pager,.practice,.topic-links),body[data-topic] > header{display:none!important}
+ .bank main .exercise-card{box-shadow:none;border:0}
+}
+body.training main .sheet h1.statement {font-family:var(--sans);line-height:1.32}
+body.training main .panel.flow {border:0;background:transparent;box-shadow:none}
+body.training .sheet button.answer {font-weight:620;min-height:54px}
+body.training main .feedback {color:#185343;background:#ecfaf4}
+body.training main .feedback.miss {color:#813020;background:#fff2eb}
+@media(min-width:1001px) and (max-height:900px){
+  body.game .shell {padding-top:12px}
+  body.game .shell .bank-intro {padding:14px 20px;margin-bottom:12px}
+  body.game .shell .bank-intro>div{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;column-gap:12px}
+  body.game .shell .bank-intro h1{font-size:clamp(28px,2.4vw,36px);margin:0 0 4px;grid-column:1}
+  body.game .shell .bank-intro .eyebrow{display:none}
+  .game .bank-intro .tools{grid-column:2;grid-row:1/3;margin:0}
+  .game .bank-intro .game-coins{display:none}
+  .game .score{padding-block:7px}
+  .game .scores{margin-bottom:10px}
+  .game .score .money{font-size:32px}
+  .game .market{padding:10px 16px}
+  .game .market .tierhead {padding:4px 0}
+  .game .market .tierhead strong{font-size:23px}
+  .game .market .tilegrid{gap:5px}
+  .game .market .tile {min-height:44px}
+}
+@media(min-width:1150px) and (max-height:900px){
+  body.game .shell .bank-intro {padding-left:102px}
+  .game .bank-intro .game-coins{display:block;width:76px;left:14px;right:auto}
+}

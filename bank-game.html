@@ -3,18 +3,23 @@
 <head>
   <link rel="manifest" href="./app.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070818"><title>Математик-бизнесмен – Аксиома</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fafbfe"><title>Математик-бизнесмен – Аксиома</title>
 <link rel="stylesheet" href="site-nav.css?v=entry1">
 <link rel="stylesheet" href="bank-game/game.css?v=night1">
-<link rel="icon" href="assets/mark.svg">
+<link rel="icon" href="assets/orbit.svg">
 <script src="account.js"></script>
 <script defer src="site-nav.js"></script>
+<link rel="stylesheet" href="topic.css?v=practice3">
+<link rel="stylesheet" href="practice.css">
+<script defer src="practice.js"></script>
 </head>
-<body class="night">
+<body data-topic="game" class="game">
   <header>
     <div class="bar">
-      <a class="brand" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">Аксиома</a>
-      <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice" aria-current="location">Тренажёры</a><a href="lessons.html">Уроки</a></nav>
+      <a class="brand" href="index.html"><img src="assets/orbit.svg" width="38" height="38" alt="">Аксиома</a>
+      <details class="platform"><summary aria-label="Сменить раздел платформы">⌄</summary><div><a href="https://bazis5.ru/">Базис</a><a href="https://bazis5.ru/it/">Сборка</a></div></details>
+      
+      <nav class="site-nav" aria-label="Разделы сайта"><a href="index.html">Главная</a><a href="bank.html#/oge">Банк ОГЭ</a><a href="index.html#practice" aria-current="page">Тренажёры</a><a href="lessons.html">Уроки</a></nav>
     </div>
   </header>
 <main class="shell">
@@ -22,14 +27,14 @@
   <div>
     <p class="eyebrow">Командная игра по геометрии</p>
     <h1 id="game-title">Математик-<wbr><em>бизнесмен</em></h1>
-    <p class="sub">Правильные многоугольники, длина окружности и площадь круга</p>
+    <p class="sub">Обобщение темы Правильные многоугольники</p>
     <div class="tools">
       <button class="small" id="rulesBtn">Правила</button>
       <button class="small" id="settingsBtn">Настройки</button>
       <button class="small" id="fullBtn">На весь экран</button>
     </div>
   </div>
-  <img class="game-coins" src="assets/coins.webp" width="380" height="380" alt="">
+  <img class="game-coins" src="assets/topics/coins.webp" width="380" height="380" alt="">
 </section>
 <div class="banner hidden" id="finishedBanner"></div>
 <section class="scores" id="scores" aria-label="Капитал банков"></section>

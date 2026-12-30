@@ -48,7 +48,7 @@ function catalog() {
       <h1 tabindex="-1">Банк заданий ОГЭ</h1>
       <label class="bank-search">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <input type="search" aria-label="Поиск по банку" placeholder="Номер или тема задания">
+        <input type="search" aria-label="Поиск по банку" placeholder="Номер или тема">
       </label>
     </div>
     <div class="tools">
@@ -58,12 +58,22 @@ function catalog() {
       <a href="#/set">Подборка</a>
       <a href="#/mock">Пробный вариант</a>
     </div>
+    <div class="subjects-filter" role="group" aria-label="Фильтр по разделу">
+      <button value="all">Все задания</button>
+      <button value="practical">Практические</button>
+      <button value="algebra">Алгебра</button>
+      <button value="geometry">Геометрия</button>
+      <button value="statistics">Вероятность и статистика</button>
+    </div>
     <div class="exam-grid">${available.map(sectionCard).join('')}</div>
     <div id="results" class="rows"></div>
     <p id="empty" role="status" hidden>Ничего не найдено. Попробуй другую тему или номер.</p>`;
   const input = main.querySelector('input');
   input.value = history.state?.search || '';
+  const buttons = [...main.querySelectorAll('.subjects-filter button')];
+  let subject = history.state?.subject || 'all';
   function filter() {
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.value === subject));
     const query = normalize(input.value);
     const aliases = { пифагор:'пифагор', резина:'шин', парабола:'парабол', проценты:'процент', вероятность:'вероятност' };
     const tokens = query.split(/\s+/).map(word => aliases[word] || word);
@@ -72,6 +82,10 @@ function catalog() {
     const results = [];
     cards.forEach((card, i) => {
       const { number, title, topics } = available[i];
+      if (subject !== 'all' && !card.classList.contains(subject)) {
+        card.hidden = true;
+        return;
+      }
       const numeric = /^\d+$/.test(query);
       card.hidden = numeric ? !(i ? number === +query : +query >= 1 && +query <= 5) : !matches(title);
       if (!query || numeric) return;
@@ -83,13 +97,18 @@ function catalog() {
     main.querySelector('#results').innerHTML = results.join('');
     main.querySelector('#empty').hidden = results.length || cards.some(card => !card.hidden);
   }
+  for (const button of buttons) button.onclick = () => {
+    subject = button.value;
+    history.replaceState({subject, search: input.value}, '');
+    filter();
+  };
   input.oninput = () => {
-    history.replaceState({ search: input.value }, '');
+    history.replaceState({ subject, search: input.value }, '');
     filter();
   };
   filter();
   main.onclick = event => {
-    if (event.target.closest('a')) history.replaceState({search: input.value, y: scrollY}, '');
+    if (event.target.closest('a')) history.replaceState({subject, search: input.value, y: scrollY}, '');
   };
 }
 
@@ -225,7 +244,7 @@ function exercise(section, position, similar) {
   document.title = 'ОГЭ № ' + number + ', задача ' + position + ' – Аксиома';
   main.innerHTML = `
     <nav class="crumb" aria-label="Навигация">
-      <a href="#/oge">Банк ОГЭ</a><span>/</span> Задание № ${number}
+      <a href="#/oge">← Банк ОГЭ</a>
     </nav>
     <div class="exam-task">
       <div class="exam-task-heading">
@@ -234,7 +253,7 @@ function exercise(section, position, similar) {
       ${section.groups ? practiceMenu(section, task, similar) : ''}
       ${navigation}
       <article class="exercise-card sheet">
-        <h2>Условие задачи</h2>
+
         <div class="exercise-content">${problem(number, task)}</div>
       </article>
       ${neighbors(section)}
@@ -548,6 +567,18 @@ async function render(event) {
   } else {
     document.body.classList.add('catalog');
     catalog();
+  }
+  if (!session && (route || meta) && main.querySelector('.crumb')) {
+    const picker = document.createElement('select');
+    picker.className = 'number-picker';
+    picker.setAttribute('aria-label','Перейти к номеру ОГЭ');
+    for (const section of available) {
+      const n = section === practical ? '1–5' : section.number;
+      picker.add(new Option('№ ' + n + ' – ' + section.title, '#/oge/' + section.number));
+    }
+    picker.value = '#/oge/' + (route ? '1-5' : number);
+    picker.onchange = () => { location.hash = picker.value; };
+    main.querySelector('.crumb').append(picker);
   }
   if (event) main.querySelector('h1')?.focus({preventScroll:true});
   window.scrollTo(0, document.body.classList.contains('catalog') ? history.state?.y || 0 : 0);
