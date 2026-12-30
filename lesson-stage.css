@@ -1,0 +1,114 @@
+@media print {
+  .stage-dock,.stage-dialog {display:none!important}
+}
+@media screen {
+body[data-topic] .stage-dock, .stage-dialog {font:550 16px/1.35 var(--sans);color:#17152b;box-sizing:border-box}
+body[data-topic] main > .stage-dock {
+  display:flex;align-items:center;gap:6px;position:sticky;top:6px;z-index:8;
+  margin:16px 0 22px;padding:6px;background:#fff;border:1px solid #ded9ee;
+  border-radius:17px;box-shadow:0 6px 18px #3018600b;zoom:1;max-width:100%;
+}
+.stage-dock .screen-tools {display:flex;align-items:center;gap:4px;padding-left:6px;border-left:1px solid #ded9ee}
+body[data-topic] .stage-dock button,.stage-dialog button,.stage-dialog nav a {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:44px;min-width:44px;padding:0 10px;box-sizing:border-box;
+  background:#f3effc;border:0;border-radius:11px;color:#5928a5;
+  font:600 16px/1.35 var(--sans);cursor:pointer;text-decoration:none;
+}
+body[data-topic] .stage-dock button svg {width:21px;height:21px;margin:0;flex:none;fill:none;stroke:currentColor}
+body[data-topic] .stage-dock .stage-picker {flex:1;min-width:0;background:white;justify-content:flex-start;text-align:left;color:#241939}
+.stage-picker span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-topic] .stage-picker svg {color:#6633b8}
+body[data-topic] .stage-dock .screen-size {display:none}
+body[data-topic] .stage-dock .screen-size[aria-pressed] {font-size:14px}
+body[data-topic] .stage-dock button:disabled {background:#f8f8fc;color:#9692a6;cursor:default}
+body[data-topic] .stage-dock button:not(:disabled):hover,.stage-dialog :is(button,a):hover {background:#ebe2fd;color:#45208b}
+body[data-topic] .stage-dock button[aria-pressed=true],.stage-dialog nav a[aria-current] {background:#6633b8;color:white}
+.stage-dock :focus-visible,.stage-dialog :focus-visible {outline:3px solid #7646ca;outline-offset:1px}
+.stage-dialog {padding:0;width:min(560px,94vw);max-height:86dvh;border:1px solid #e4dff0;border-radius:22px;box-shadow:0 20px 70px #20103b30;background:white}
+.stage-dialog[open] {display:flex;flex-direction:column}
+.stage-dialog::backdrop {background:#1e16375c}
+.stage-head,.stage-share {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;flex-wrap:wrap}
+.stage-head {font-size:22px;border-bottom:1px solid #eeeaf6}
+.stage-share {border-top:1px solid #eeeaf6;justify-content:flex-end;font-size:14px;color:#483878}
+.stage-share input {max-width:100%;font:inherit}
+.stage-list {padding:10px 12px;overflow:auto;overscroll-behavior:contain}
+.stage-list button {width:100%;background:white;color:#211832;justify-content:flex-start;text-align:left;padding:9px 10px;overflow-wrap:anywhere}
+.stage-list button span {color:#746889;min-width:26px;font-size:14px;font-variant-numeric:tabular-nums}
+.stage-list button[aria-current] {background:#f1eafd;color:#5820ae}
+.stage-list nav {display:flex;flex-wrap:wrap;gap:6px;padding:12px 4px 4px}
+.stage-list nav a {font-size:14px}
+body:has(.stage-dialog[open]) {overflow:hidden}
+body[data-topic] main :is(h2,h3,summary) {scroll-margin-top:86px}
+body[data-topic] main :is(.toolbar,.chapters,.lesson-nav) {gap:8px;padding-bottom:0;border-bottom:0}
+body[data-topic] main :is(.toolbar,.chapters,.lesson-nav) > :is(a,button,span) {font-family:var(--sans);font-weight:600;min-height:44px;box-sizing:border-box}
+body[data-topic] main :is(.toolbar,.chapters,.lesson-nav) > a:not([aria-current]) {background:white;color:#552698;border:1px solid #ddd6ed;box-shadow:none}
+body[data-topic] main :is(.toolbar,.chapters,.lesson-nav) > a:hover {box-shadow:0 0 0 2px #ac92d7}
+body[data-topic] main :is(.panel,.sheet,.card,.box,.lesson-model,.plot-panel) {border-color:#e1dfee;border-radius:18px;box-shadow:0 3px 12px #29105905}
+body[data-topic] main button.primary {background:#6633b8;border-color:#6633b8;color:white;min-height:44px;font-family:var(--sans)}
+body[data-topic] main button.primary:hover {background:#512096}
+body[data-topic] main :is(.copy-note,.lesson-proof,.definition) {border:1px solid #dbcefa;border-left:4px solid #7541c1;background:#f6f2ff;border-radius:14px}
+body[data-topic] main :is(.copy-note,.lesson-proof) :is(small,summary) {color:#55259b}
+body[data-topic] main :is(.tasks,.lesson-proof,.panel) summary {cursor:pointer;min-height:44px;box-sizing:border-box}
+body[data-topic] main :is(.panel,.sheet) input:not([type=checkbox],[type=radio],[type=range]) {border-radius:10px;min-height:44px;box-sizing:border-box}
+body[data-topic] main :is(input,summary,button,a):focus-visible {outline:3px solid #7646ca;outline-offset:2px}
+:root:is(:fullscreen,.board-view) body[data-topic] main:has(> .stage-dock:not([hidden])) > :is(.lesson-heading,.lesson-intro,.toolbar,.chapters,.lesson-nav,.controls,footer,.to-bank) {display:none}
+:root:is(:fullscreen,.board-view) body[data-topic] main > .stage-dock {zoom:1;margin:0 0 14px;top:4px}
+:root:is(:fullscreen,.board-view) body[data-topic] .stage-dock .screen-size {display:inline-flex}
+:root:is(:fullscreen,.board-view) body[data-topic] main {padding-bottom:32px}
+@media(max-width:720px){
+  body[data-topic] main > .stage-dock {gap:3px;padding:4px;border-radius:14px}
+  body[data-topic] .stage-dock button {padding:0 6px;font-size:15px;gap:6px}
+  .stage-dock .screen-tools {padding-left:3px}
+  :root:is(:fullscreen,.board-view) .stage-dock {flex-wrap:wrap}
+  :root:is(:fullscreen,.board-view) .stage-dock .screen-tools {width:100%;justify-content:center;border-left:0}
+  .stage-dialog .stage-list button {font-size:15px}
+}
+}
+@media screen {
+body[data-topic] main .lesson-heading {justify-content:flex-start}
+body[data-topic] main #course-nav {flex:1}
+body[data-topic] main > .stage-dock[hidden] {display:none!important}
+body[data-topic] main .stage-dock .stage-picker svg {color:#6633b8}
+body[data-topic] main .stage-dock .stage-picker {font-size:15px;font-weight:600}
+body[data-topic] main .stage-dock .stage-picker span {min-width:0}
+body[data-topic] main .stage-dock .stage-picker:focus-visible {outline-offset:-2px}
+body[data-topic] main .stage-dock button[aria-pressed=true]:hover {color:white;background:#512096}
+}
+@media screen {
+body[data-topic] main:has(#unit-3:not([hidden])) .lesson-heading::before{display:none}
+body[data-topic] main:has(> .stage-dock:not([hidden])) .lesson-heading{gap:14px}
+body[data-topic] main .stage-dock .stage-picker svg {stroke-width:1.9}
+body[data-topic] main .stage-dock .stage-picker span {font-weight:600}
+body[data-topic] main .stage-dock .screen-tools .screen-size[aria-pressed=false] {font-variant-numeric:tabular-nums}
+}
+@media screen {
+  :root.board-view body[data-topic] > header,
+  :root.board-view body[data-topic] main > .back {display:none}
+  :root.board-view body[data-topic] main {width:94%;max-width:none;margin:8px auto}
+  :root.board-view body[data-topic] main > :not(.lesson-heading,.lesson-intro,.stage-dock,script,style) {zoom:var(--lesson-scale,1)}
+  :root.board-view body[data-topic] .screen-tools .screen-size {display:inline-flex}
+  :root.board-view [data-topic] .lesson-heading {flex-wrap:wrap}
+  body[data-topic] main :is(.switches,.step-controls,.case-controls,.model-presets) button:not(:disabled):not(.primary):not([aria-pressed=true]) {
+    background:#f2effb;color:#522599;border:1px solid #e5dcf8;min-height:44px;font-family:var(--sans)
+  }
+  body[data-topic] main :is(.switches,.step-controls,.model-presets) button[aria-pressed=true] {background:#6633b8;color:white}
+  body[data-topic] main :is(.switches,.step-controls,.model-presets) button:focus-visible {outline-offset:2px}
+  body[data-topic] main .entry input:focus-visible {border-color:#6633b8;outline:3px solid #d5c2f9}
+  body[data-topic] main :is(.panel,.sheet) input[type=range] {accent-color:#6633b8}
+  body[data-topic] main .stage-dock button.screen-size[aria-pressed] {font-size:14px}
+  body[data-topic] main .stage-dock button.screen-size[aria-pressed=false] {color:#582995;background:#f3effc}
+  body[data-topic] main .stage-dock button.screen-size[aria-pressed=true] {background:#6633b8;color:white}
+  body[data-topic] main .stage-dock button:disabled {cursor:default}
+  @media(prefers-reduced-motion:no-preference) {
+    .stage-dialog[open] {animation:stage-open .16s ease-out}
+    .stage-dock button,.stage-list button {transition:background-color .15s,color .15s}
+    @keyframes stage-open {from{transform:translateY(6px)}to{transform:none}}
+  }
+}
+@media screen {
+  .stage-dock[hidden],.stage-dialog [hidden] {display:none!important}
+  .stage-list nav:only-child{padding-top:4px}
+  .stage-dialog button span {font-weight:550}
+  .stage-dialog .stage-share:has(button[hidden]) {display:none}
+}
