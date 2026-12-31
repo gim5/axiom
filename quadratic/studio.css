@@ -102,3 +102,58 @@ body.ax-one #first-lesson .ax-pencil svg{width:22px;height:22px}
 body.ax-one .ax-menu>button{display:flex;margin-top:12px}
 body.ax-one .ax-menu section button{min-height:44px}
 body.ax-one .ax-menu nav button:disabled{opacity:.74}
+body.ax-one .ax-top button{gap:10px;font-weight:550}
+body.ax-one .ax-top button svg{flex:none}
+body.ax-one #first-lesson{min-height:calc(100svh - 98px);display:flex;flex-direction:column;justify-content:center}
+body.ax-one #graph .pair{grid-template-columns:1.28fr 1fr}
+body.ax-one #graph figure svg{max-width:none}
+body.ax-one #first-lesson #parabola{width:100%;max-width:none;margin:0;text-align:center}
+body.ax-one #parabola .definition p{max-width:none;width:100%;margin:16px auto;line-height:1.4;font-size:clamp(18px,1.65vw,25px);text-wrap:balance}
+body.ax-one #parabola .definition p:last-child{font-size:clamp(16px,1.42vw,22px);color:#54536c}
+body.ax-one #parabola #notation{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 60px;margin:24px auto;padding:24px 40px;width:fit-content;font:clamp(25px,2.7vw,41px) Cambria,serif;background:#f6f3ff;border:none;border-radius:20px;white-space:nowrap}
+body.ax-one #parabola #notation i{font:italic 1em Cambria,serif}
+body.ax-one #parabola h2{margin-bottom:26px}
+body.ax-one #case-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.ax-one #first-lesson .case-controls{justify-content:center}
+body.ax-one #first-lesson #cases .sketch{max-height:clamp(100px,21vh,228px)}
+body.ax-one #first-lesson #solve:not([hidden]){display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);align-items:start;gap:12px 4%}
+body.ax-one #solve>:is(.ax-bottom,#finished){grid-column:1/-1}
+body.ax-one .ax-problems>div{display:flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:14px;padding:4px 8px;margin:5px 0}
+body.ax-one .ax-problems>div:has([aria-pressed=true]){border-color:#c7b5ee;background:#f6f2ff}
+body.ax-one .ax-problems .ax-pick{background:none;border:0;display:flex;align-items:center;padding:8px;gap:14px;min-height:48px;flex:1;text-align:left;color:#1b1933;cursor:pointer}
+body.ax-one .ax-pick span{color:#6732b8;font:650 17px Inter}
+body.ax-one .ax-pick b{font:clamp(22px,2vw,32px) Cambria,serif}
+body.ax-one #first-lesson #practice{display:block;border-left:1px solid #e6e3f0;padding-left:6%}
+body.ax-one #first-lesson .example strong{font-size:clamp(26px,2.65vw,42px)}
+body.ax-one #first-lesson .example details{margin-top:20px;border-top:1px solid #e9e5f3;padding-top:16px}
+body.ax-one #first-lesson .example summary{cursor:pointer;color:#582ca1;font:650 18px Inter}
+body.ax-one #first-lesson .example .step-controls{flex-wrap:wrap}
+body.ax-one #first-lesson .example .working{flex-wrap:wrap}
+body.ax-one #first-lesson .working ol{min-width:min(100%,325px)}
+body.ax-one .ax-condition strong{font-size:clamp(21px,2.2vw,34px);line-height:1.22}
+@media(max-width:800px){
+body.ax-one #graph .pair,body.ax-one #first-lesson #solve:not([hidden]){grid-template-columns:100%}
+body.ax-one #first-lesson #practice{border:0;padding:0}
+body.ax-one #parabola #notation{grid-template-columns:1fr;padding:16px;gap:10px}
+body.ax-one .ax-problems .ax-pick{padding:4px;gap:7px}
+body.ax-one .ax-pick b{font-size:clamp(17px,5.6vw,25px)}
+body.ax-one .ax-condition strong{font-size:19px}
+body.ax-one #first-lesson{min-height:calc(100svh - 80px)}
+}
+.ax-shapes{position:absolute;bottom:85px;left:50%;transform:translateX(-50%);background:white;padding:8px;max-height:calc(100% - 180px);overflow:auto;width:min(346px,96%);box-shadow:0 6px 30px #271c4821;border:1px solid #e4dff1;border-radius:16px}
+body.ax-one .ax-pad .ax-shapes button{display:flex;width:100%;gap:10px;font:550 16px Inter;text-align:left;justify-content:flex-start;padding:8px 10px}
+.ax-shapes svg{flex:none}
+@media(max-width:1220px){.ax-shapes{bottom:140px;max-height:calc(100% - 230px)}}
+@media(max-height:460px){.ax-shapes{bottom:68px;max-height:calc(100% - 155px)}}
+body.ax-one #first-lesson .ax-chart .chart{margin-top:18px}
+body.ax-one #first-lesson .ax-chart h2{margin-bottom:14px}
+body.ax-one #first-lesson .ax-pick:hover b{color:#6633b8}
+@media(min-width:801px){
+ body.ax-one .ax-problems{position:sticky;top:14px}
+ body.ax-one #first-lesson:has(#solve:not([hidden])){justify-content:flex-start;padding-top:clamp(24px,6vh,60px)}
+}
+@media(max-width:800px){
+ body.ax-one .ax-pad .ax-tools{padding-inline:6px}
+ body.ax-one .ax-condition{gap:4px}
+ body.ax-one #first-lesson{min-height:calc(100svh - 84px)}
+}

@@ -53,7 +53,7 @@ export function openPad(id,title,figure){
   async function exportImage(){
     // Render in world coordinates, including marks outside the current viewport.
     let left=0,top=0,right=figure?480:0,bottom=figure?288:0;
-    for(const s of strokes)for(const p of s.points){
+    for(const s of strokes)for(const path of [s.points,...(s.more||[])])for(const p of path){
       left=Math.min(left,p.x);top=Math.min(top,p.y);
       right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);
     }
@@ -93,11 +93,65 @@ export function openPad(id,title,figure){
   const undo=button(tools,'Отменить','↶',()=>{if(history.length){redo.push(strokes);strokes=history.pop();save();render()}});
   const repeat=button(tools,'Повторить','↷',()=>{if(redo.length){history.push(strokes);strokes=redo.pop();save();render()}});
   button(tools,'Разлиновка',svg('M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18'),()=>{grid=!grid;render();save()});
-  button(tools,'Числовая прямая','⟶',()=>{
-    const a=world({x:canvas.clientWidth*.12,y:canvas.clientHeight*.55}),b=world({x:canvas.clientWidth*.88,y:canvas.clientHeight*.55});
-    const k=10/z;
-    change([...strokes,{points:[a,b,{x:b.x-k,y:b.y-k/2},b,{x:b.x-k,y:b.y+k/2}],width:2/z,color:0}]);
-  });
+  const shapes=document.createElement('div');
+  shapes.className='ax-shapes';shapes.hidden=true;
+  dlg.append(shapes);
+  const icon=svg('M3 10L8 2l5 8ZM3 14h8v8H3ZM21 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0');
+  const picker=button(tools,'Построения',icon,()=>toggle(shapes.hidden));
+  tools.insertBefore(picker,modeBtns[4]);
+  function toggle(open){
+    shapes.hidden=!open;
+    picker.setAttribute('aria-expanded',open);
+  }
+  toggle(false);
+  dlg.addEventListener('pointerdown',e=>{
+    if(!shapes.contains(e.target)&&!picker.contains(e.target))toggle(false);
+  },true);
+  dlg.addEventListener('cancel',e=>{if(!shapes.hidden){e.preventDefault();toggle(false)}});
+  function axes(plane){
+    const w=canvas.clientWidth,h=Math.max(100,canvas.clientHeight-145);
+    const mid=world({x:w/2,y:h/2});
+    const cx=Math.round(mid.x/32)*32,cy=Math.round(mid.y/32)*32;
+    const rx=Math.max(32,Math.floor(w*.40/z/32)*32);
+    const ry=Math.max(32,Math.floor(h*.38/z/32)*32);
+    const paths=[],labels=[];
+    const pt=(a,b)=>({x:cx+a,y:cy+b});
+    const k=9/z;
+    paths.push([pt(-rx,0),pt(rx,0),pt(rx-k,-k/2),pt(rx,0),pt(rx-k,k/2)]);
+    labels.push({...pt(rx,20/z),text:'x'});
+    if(plane){
+      paths.push([pt(0,ry),pt(0,-ry),pt(-k/2,-ry+k),pt(0,-ry),pt(k/2,-ry+k)]);
+      labels.push({...pt(14/z,-ry+8/z),text:'y'},{...pt(-12/z,15/z),text:'0'});
+      for(let d=32;d<Math.max(rx,ry);d+=32)for(const m of [-d,d]){
+        if(d<rx)paths.push([pt(m,-k/3),pt(m,k/3)]);
+        if(d<ry)paths.push([pt(-k/3,m),pt(k/3,m)]);
+      }
+    }
+    const parts=paths.map(points=>({points,width:1.9/z,color:0}));
+    parts[0].labels=labels;parts[0].font=18/z;
+    parts[0].more=parts.slice(1).map(s=>s.points);
+    change([...strokes,parts[0]]);
+    tool=0;toggle(false);
+  }
+  button(shapes,'Координатная плоскость',svg('M3 12h18l-3-3m3 3-3 3M12 21V3l-3 3m3-3 3 3')+'Координатная плоскость',()=>axes(true));
+  button(shapes,'Числовая прямая',svg('M2 12h20l-4-4m4 4-4 4M7 9v6M13 9v6')+'Числовая прямая',()=>axes(false));
+  const figures=[
+    ['Треугольник','M2 20L12 3l10 17Z'],
+    ['Прямоугольник','M2 5h20v14H2Z'],
+    ['Окружность','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'],
+    ['Прямоугольный треугольник','M3 3v18h18Z']
+  ];
+  figures.forEach(([label,path],i)=>button(shapes,label,svg(path)+label,()=>{
+    tool=5+i;toggle(false);render();
+  }));
+  function outline(a,b,type){
+    const c={x:b.x,y:a.y},d={x:a.x,y:b.y};
+    if(type===5)return [{x:(a.x+b.x)/2,y:a.y},b,d,{x:(a.x+b.x)/2,y:a.y}];
+    if(type===6)return [a,c,b,d,a];
+    if(type===8)return [a,d,b,a];
+    const radius=distance(a,b);
+    return Array.from({length:161},(_,i)=>({x:a.x+radius*Math.cos(i*Math.PI/80),y:a.y+radius*Math.sin(i*Math.PI/80)}));
+  }
   button(tools,'Очистить лист',svg('M4 7h16M6 7l1 14h10l1-14M9 7V3h6v4M10 11v6M14 11v6'),()=>{if(strokes.length&&confirm('Очистить этот черновик?'))change([])});
   const center=()=>({x:canvas.clientWidth/2,y:canvas.clientHeight/2});
   button(zoom,'Уменьшить','−',()=>{scale(z/1.2,center());save()});
@@ -123,7 +177,16 @@ export function openPad(id,title,figure){
       const p=s.points[0];
       ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.01,p.y);
       for(const pt of s.points)ctx.lineTo(pt.x,pt.y);
+      for(const path of s.more||[]){
+        ctx.moveTo(path[0].x,path[0].y);
+        for(const pt of path)ctx.lineTo(pt.x,pt.y);
+      }
       ctx.stroke();
+      if(s.labels){
+        ctx.fillStyle=colors[s.color];ctx.font='italic '+s.font+'px Georgia';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        for(const l of s.labels)ctx.fillText(l.text,l.x,l.y);
+      }
     }
   }
   function controls(){
@@ -135,6 +198,8 @@ export function openPad(id,title,figure){
     percent.textContent=Math.round(100*z)+'%';
     modeBtns.forEach((b,i)=>b.setAttribute('aria-pressed',tool===i));
     swatches.forEach((b,i)=>b.setAttribute('aria-pressed',color===i));
+    picker.setAttribute('aria-pressed',tool>=5);
+    picker.innerHTML=tool>=5?svg(figures[tool-5][1]):icon;
     size.innerHTML='<i style="height:'+width*2+'px;background:currentColor"></i>';
     undo.disabled=!history.length;repeat.disabled=!redo.length;
   }
@@ -143,7 +208,7 @@ export function openPad(id,title,figure){
     z=Math.max(.25,Math.min(5,value));x=p.x-anchor.x*z;y=p.y-anchor.y*z;render();
   }
   const point=e=>({x:e.clientX-canvas.getBoundingClientRect().left,y:e.clientY-canvas.getBoundingClientRect().top});
-  function erase(pt){strokes=strokes.filter(s=>!near(pt,s.points,10/z+s.width/2))}
+  function erase(pt){strokes=strokes.filter(s=>![s.points,...(s.more||[])].some(path=>near(pt,path,10/z+s.width/2)))}
   canvas.onpointerdown=e=>{
     if(e.button>1||active?.pen&&e.pointerType==='touch')return;
     e.preventDefault();canvas.setPointerCapture(e.pointerId);
@@ -155,7 +220,7 @@ export function openPad(id,title,figure){
       gesture={anchor:world(middle(a,b)),distance:distance(a,b)||1,z};render();return;
     }
     const pt=world(p);
-    active={pen:e.pointerType==='pen',id:e.pointerId};
+    active={origin:pt,shape:tool,pen:e.pointerType==='pen',id:e.pointerId};
     if(tool===1||space||e.button===1)active.pan=pt;
     else if(tool===2){active.before=strokes;erase(pt)}
     else active.stroke={points:[pt],color,width:tool===4?width*6:width,marker:tool===4,line:tool===3};
@@ -172,6 +237,7 @@ export function openPad(id,title,figure){
     const pt=world(p);
     if(active.pan)scale(z,p,active.pan);
     else if(active.before)erase(pt);
+    else if(active.shape>=5)active.stroke.points=outline(active.origin,pt,active.shape);
     else if(active.stroke.line)active.stroke.points[1]=pt;
     else active.stroke.points.push(pt);
     render();
