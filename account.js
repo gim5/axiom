@@ -1,5 +1,40 @@
 if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axiom/')) {
-  location.replace('https://bazis5.ru/math/' + location.pathname.slice('/axiom/'.length) + location.search + location.hash);
+  // The explicit Pages copy never reads sign-in state or starts the API client.
+  const current = new URL(location.href);
+  const from = document.referrer && new URL(document.referrer);
+  const internal = url => url && url.origin === location.origin && url.pathname.startsWith('/axiom/');
+  const guest = url => url.searchParams.get('guest') === '1';
+  if (!guest(current) && !(internal(from) && guest(from))) {
+    location.replace('https://bazis5.ru/math/' + location.pathname.slice('/axiom/'.length) + location.search + location.hash);
+  } else {
+    // Programmatic lesson transitions may reconstruct their query from scratch.
+    if (!guest(current)) {
+      current.searchParams.set('guest', '1');
+      history.replaceState(history.state, '', current);
+    }
+    function keepGuest(link) {
+      if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) return;
+      const next = new URL(link.href, location.href);
+      if (internal(next) && /(?:\.html|\/)$/i.test(next.pathname) && !guest(next)) {
+        next.searchParams.set('guest', '1');
+        link.href = next.href;
+      }
+    }
+    document.addEventListener('click', event => keepGuest(event.target.closest('a[href]')), true);
+    addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('a[href]').forEach(keepGuest);
+      document.querySelectorAll('.platform a[href="https://bazis5.ru/it/"]').forEach(link => {
+        link.href = '/sborka/?guest=1';
+      });
+      const header = document.querySelector('body > header');
+      if (!header || window.self !== window.top) return;
+      const note = document.createElement('aside');
+      note.className = 'guest-notice';
+      note.style.cssText = 'background:#f2ecff;color:#492887;text-align:center;padding:8px 14px;font:500 14px/1.45 system-ui';
+      note.innerHTML = 'Гостевая версия. Прогресс не передаётся в <a style="color:inherit;text-decoration:underline" href="https://bazis5.ru/math/">личный кабинет</a>.';
+      header.after(note);
+    });
+  }
 } else (() => {
   const key='bazis.math.v1', shared='bazis.it.session.v1', cache='bazis.it.tab.v1';
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('bazis.student.session'):null;

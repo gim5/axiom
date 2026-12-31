@@ -100,3 +100,21 @@ test('Поздний ответ чтения не затирает более с
   assert.equal(context.reloads,0);
   assert.equal(JSON.parse(storage.get('bazis.math.v1')).revision,4);
 });
+
+test('Гостевая ссылка не запускает клиент кабинета, обычная сохраняет тему при переходе',()=>{
+  function open(path,referrer=''){
+    const location=new URL(path,'https://gim5.github.io');
+    let destination;
+    location.replace=url=>{destination=url};
+    const context={location,URL,document:{referrer,addEventListener(){}},addEventListener(){},
+      history:{state:null,replaceState(_,title,url){location.href=url.href}}};
+    vm.runInNewContext(source,context);
+    assert.equal(context.axiomStore,undefined);
+    return {destination,location};
+  }
+  assert.equal(open('/axiom/lessons.html?grade=9#algebra').destination,
+    'https://bazis5.ru/math/lessons.html?grade=9#algebra');
+  assert.equal(open('/axiom/?guest=1').destination,undefined);
+  assert.equal(open('/axiom/lessons.html#algebra','https://gim5.github.io/axiom/?guest=1').location.search,'?guest=1');
+  assert.equal(open('/axiom/','https://other.invalid/axiom/?guest=1').destination,'https://bazis5.ru/math/');
+});
