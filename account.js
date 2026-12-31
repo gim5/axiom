@@ -1,48 +1,123 @@
 if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axiom/')) {
   location.replace('https://bazis5.ru/math/' + location.pathname.slice('/axiom/'.length) + location.search + location.hash);
 } else (() => {
-  const key = 'axiom.session.v1';
-  const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/rpc/axiom';
-  const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
-  let session, pending, entry, status, dialog;
-  try { session = JSON.parse(sessionStorage.getItem(key)); } catch {}
-  function clear() {
-    sessionStorage.removeItem(key);
-    location.replace("index.html");
-  }
-  async function rpc(op, credential, version_no = null, payload = null) {
-    const body = JSON.stringify({op, credential, version_no, payload});
-    const options = {method:'POST', credentials:'omit', cache:'no-store', redirect:'error', body};
-    const request = async (url, headers, ms) => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), ms);
-      try {
-        const response = await fetch(url, {...options, headers, signal:controller.signal});
-        if (!response.ok) throw Object.assign(Error(), {http:response.status});
-        const raw = await response.text();
-        return raw ? JSON.parse(raw) : null;
-      } finally { clearTimeout(timer); }
-    };
-    try {
-      return await request(base, {apikey,'Content-Type':'application/json'}, 6500);
-    } catch (error) {
-      if (error.http || error instanceof SyntaxError) throw error;
-      // A plain POST avoids a separate browser preflight. Keep credentials in the body.
-      return request(new URL('/functions/v1/axiom-rpc',base), {'Content-Type':'text/plain'}, 12000);
+  const key='bazis.math.v1', shared='bazis.it.session.v1', cache='bazis.it.tab.v1';
+  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('bazis.student.session'):null;
+  let session, pending, entry, status, dialog, ticket, it, alertText = '';
+  let closing = false;
+  const recoveryKey = owner => 'bazis.math.pending.' + owner;
+  // Do not mix guest progress, different learners, or an expired tab binding.
+  function preserveWork() {
+    if (!it?.owner || it.ticket !== ticket) return;
+    if (session?.dirty && session.token === ticket) {
+      sessionStorage.setItem(recoveryKey(it.owner), JSON.stringify({
+        revision:session.revision, state:session.state
+      }));
+    }
+    const {batch, checks, changed} = it;
+    if (batch || checks.length || Object.keys(changed).length) {
+      const state = Object.fromEntries(Object.keys(changed).map(k => [k,it.state[k]]));
+      sessionStorage.setItem('bazis.pending.' + it.owner, JSON.stringify({batch,checks,changed,state}));
     }
   }
-  function persist() { sessionStorage.setItem(key, JSON.stringify(session)); }
+  function forget() {
+    sessionStorage.removeItem(key);
+    if (sessionStorage.getItem(shared) === ticket) {
+      sessionStorage.removeItem(shared);
+      sessionStorage.removeItem(cache);
+    }
+  }
+  function clear() {
+    if (closing) return;
+    closing = true;
+    try { preserveWork(); }
+    catch { message('Браузер не смог сохранить черновик.'); }
+    forget();
+    location.reload();
+  }
+  try {
+    ticket = sessionStorage.getItem(shared);
+    it = JSON.parse(sessionStorage.getItem(cache));
+    session = JSON.parse(sessionStorage.getItem(key));
+    if (!ticket || !it?.owner || it.ticket !== ticket || !(it.until > Date.now())) {
+      preserveWork();
+      forget();
+      ticket = session = it = null;
+    } else {
+      if (session?.token !== ticket) session = null;
+      const saved = JSON.parse(sessionStorage.getItem(recoveryKey(it.owner)));
+      if (!session && saved) {
+        session = {...saved,token:ticket,until:it.until,dirty:true};
+        persist();
+      }
+      setTimeout(clear,it.until-Date.now());
+    }
+  } catch { session = ticket = it = null; }
+  if (channel) channel.onmessage = () => { if (ticket) clear(); };
+  async function request(path,tab,data){
+    const headers={};
+    if(tab)headers['X-Bazis-Tab']=tab;
+    if(data!==undefined)headers['Content-Type']='application/json';
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+    try{
+      const res=await fetch('/api/'+path,{method:data===undefined?'GET':'POST',headers,
+        body:JSON.stringify(data),credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal});
+      if(res.status===401)return null;
+      if(res.status===429&&path==='auth/login')return {limited:true};
+      if(!res.ok)throw Object.assign(Error(),{http:res.status});
+      if(path==='auth/login'){
+        const token=res.headers.get('X-Bazis-Tab');
+        if(!token)throw Error();
+        return {token};
+      }
+      return await res.json();
+    } finally {clearTimeout(timer)}
+  }
+  async function rpc(op,token,revision,state){
+    if(op==='logout'){
+      await request('auth/logout',token,{});
+      channel?.postMessage('changed');
+      return;
+    }
+    return request('student/math',token,op==='save'?{revision,state}:undefined);
+  }
+  function message(text){
+    alertText=text;
+    if(status)status.textContent=text;
+    if(entry){entry.textContent='Кабинет !';entry.title=text}
+  }
+  async function resume(){
+    const remote=await rpc('read',ticket);
+    if (closing) return;
+    if (!remote) { clear(); return; }
+    if (session?.dirty || (session && session.revision >= remote.revision)) return;
+    sessionStorage.setItem(key,JSON.stringify({...remote,token:ticket,until:it.until}));
+    location.reload();
+  }
+  if(ticket && it?.ticket===ticket && it.until>Date.now() && !session?.dirty)
+    resume().catch(e=>message(e.http===403?'Сохранение в Аксиоме пока не подключено для этого класса.':'Не удалось обновить прогресс. Проверь подключение.'));
+  addEventListener('beforeunload',event=>{
+    if (!closing && session?.dirty) { event.preventDefault(); event.returnValue=''; }
+  });
+  function persist() {
+    try {
+      sessionStorage.setItem(key, JSON.stringify(session));
+      sessionStorage.removeItem(recoveryKey(it.owner));
+    } catch { notice('Нет места для черновика. Оставь вкладку открытой до сохранения.'); }
+  }
   function notice(message) {
     if (entry) entry.textContent = message ? 'Кабинет !' : 'Кабинет';
     if (status) status.textContent = message || (session.dirty ? 'Сохраняем…' : 'Прогресс сохранён');
   }
   async function sync() {
-    while (session.dirty) {
+    while (!closing && session.dirty) {
       const snapshot = JSON.stringify(session.state);
       const data = await rpc('save',session.token,session.revision,session.state);
+      if (closing) return;
       if (!data) { clear(); return; }
       if (data.conflict) {
         const remote = await rpc('read',session.token);
+        if (closing) return;
         if (!remote) { clear(); return; }
         if (JSON.stringify(Object.entries(remote.state).sort()) !== JSON.stringify(Object.entries(JSON.parse(snapshot)).sort())) {
           notice('На другом устройстве есть изменения. Чтобы загрузить их, выйди без сохранения и войди снова.');
@@ -57,21 +132,20 @@ if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axi
     notice('');
   }
   function flush() {
+    if (!pending && !session.dirty) {
+      notice('');
+      return Promise.resolve();
+    }
     if (!pending) pending = sync().catch(() => notice('Не удалось сохранить. Проверь интернет и повтори попытку.'))
       .finally(() => { pending = null; });
     return pending;
   }
-  if (session && session.until <= Date.now()) {
-    sessionStorage.removeItem(key);
-    session = null;
-  }
   if (session) {
-    setTimeout(clear,session.until-Date.now());
     function change() { session.dirty = true; persist(); notice(''); flush(); }
     window.axiomStore = {
       getItem: k => session.state[k] ?? null,
-      setItem(k,v) { session.state[k]=v; change(); },
-      removeItem(k) { delete session.state[k]; change(); }
+      setItem(k,v) { if (session.state[k] !== v) { session.state[k]=v; change(); } },
+      removeItem(k) { if (Object.hasOwn(session.state,k)) { delete session.state[k]; change(); } }
     };
   }
   addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
@@ -81,7 +155,7 @@ if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axi
     if (!bar) return;
     entry = document.createElement('button');
     entry.className = 'ax-entry';
-    entry.textContent = session ? 'Кабинет' : 'Войти';
+    entry.textContent = ticket ? 'Кабинет' : 'Войти';
     bar.append(entry);
     dialog = document.createElement('dialog');
     dialog.className = 'ax-profile';
@@ -97,11 +171,21 @@ if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axi
     document.body.append(dialog);
     const find = s => dialog.querySelector(s);
     status = find('[role=status]');
+    if(alertText)message(alertText);
+    if(!session && ticket && it?.ticket===ticket && it.until>Date.now()){
+      find('form').hidden=true;
+      const note=document.createElement('p'),out=document.createElement('button');
+      note.textContent=alertText||'Загружаем прогресс…';
+      status=note;
+      out.textContent='Выйти из Базиса';
+      out.onclick=async()=>{try{await rpc('logout',ticket);clear()}catch{message('Повтори выход.')}};
+      dialog.append(note,out);
+    }
     find('.ax-close').onclick = () => dialog.close();
-    dialog.onclose = () => { if (!session) { find('form').reset(); status.textContent=''; } };
+    dialog.onclose = () => { if (!session && !find('form').hidden) { find('form').reset(); status.textContent=''; } };
     entry.onclick = async () => {
       dialog.showModal();
-      if (!session) return find('input').focus();
+      if (!session) { if (!find('form').hidden) find('input').focus(); return; }
       dialog.classList.add('ax-dashboard');
       const content = find('.ax-content');
       content.textContent = 'Загрузка…';
@@ -117,12 +201,16 @@ if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axi
       if (event.target.closest('a')) dialog.close();
     });
     if (session) {
-      flush();
+      if (session.dirty || !alertText) flush();
       find('.ax-retry').onclick = flush;
       find('.ax-out').onclick = async () => {
         await flush();
         if (session.dirty && !confirm('Выйти без сохранения последних изменений?')) return;
-        try { await rpc('logout',session.token); } finally { clear(); }
+        try { await rpc('logout',session.token); }
+        catch {notice('Не удалось выйти. Повтори попытку.');return}
+        session.dirty = false;
+        sessionStorage.removeItem(recoveryKey(it.owner));
+        clear();
       };
       return;
     }
@@ -133,14 +221,33 @@ if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axi
       find('.ax-main').disabled=true;
       status.textContent='Проверяем логин…';
       try {
-        const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sborka:v1:'+login));
-        const result = await rpc('login',Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join(''));
-        if (!dialog.open) return;
+        sessionStorage.setItem('bazis.storage.check','1');
+        sessionStorage.removeItem('bazis.storage.check');
+        const result = await request('auth/login',null,{login});
+        if (!dialog.open) {
+          if (result?.token) await rpc('logout',result.token);
+          return;
+        }
         if (!result?.token) {
           status.textContent=result?.limited ? 'Повтори через минуту.' : 'Проверь логин или обратись к учителю.';
           return;
         }
-        sessionStorage.setItem(key,JSON.stringify({...result,until:Date.now()+7190000}));
+        const token=result.token;
+        channel?.postMessage('changed');
+        const initial=await request('student/work',token);
+        if (!dialog.open) { await rpc('logout',token); return; }
+        if(!initial?.owner)throw Error();
+        const next={ticket:token,owner:initial.owner,until:Date.now()+7190000,state:initial.state,changed:{},checks:[],batch:null};
+        const recovery='bazis.pending.'+initial.owner;
+        const saved=JSON.parse(sessionStorage.getItem(recovery));
+        if(saved){
+          next.batch=saved.batch;next.checks=saved.checks;next.changed=saved.changed;
+          for(const row of saved.batch?.slots||[])next.state[row.slot]=[row.value,row.previous];
+          Object.assign(next.state,saved.state);
+        }
+        sessionStorage.setItem(cache,JSON.stringify(next));
+        sessionStorage.setItem(shared,token);
+        sessionStorage.removeItem(recovery);
         location.reload();
       } catch (error) {
         status.textContent = error.name === 'SecurityError' || error.name === 'QuotaExceededError'
