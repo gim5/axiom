@@ -110,7 +110,7 @@ body.ax-one #graph figure svg{max-width:none}
 body.ax-one #first-lesson #parabola{width:100%;max-width:none;margin:0;text-align:center}
 body.ax-one #parabola .definition p{max-width:none;width:100%;margin:16px auto;line-height:1.4;font-size:clamp(18px,1.65vw,25px);text-wrap:balance}
 body.ax-one #parabola .definition p:last-child{font-size:clamp(16px,1.42vw,22px);color:#54536c}
-body.ax-one #parabola #notation{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 60px;margin:24px auto;padding:24px 40px;width:fit-content;font:clamp(25px,2.7vw,41px) Cambria,serif;background:#f6f3ff;border:none;border-radius:20px;white-space:nowrap}
+body.ax-one #parabola #notation{display:block;margin:24px auto;padding:24px 40px;width:fit-content;font:clamp(25px,2.7vw,41px) Cambria,serif;background:#f6f3ff;border:none;border-radius:20px;white-space:nowrap}
 body.ax-one #parabola #notation i{font:italic 1em Cambria,serif}
 body.ax-one #parabola h2{margin-bottom:26px}
 body.ax-one #case-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -134,7 +134,7 @@ body.ax-one .ax-condition strong{font-size:clamp(21px,2.2vw,34px);line-height:1.
 @media(max-width:800px){
 body.ax-one #graph .pair,body.ax-one #first-lesson #solve:not([hidden]){grid-template-columns:100%}
 body.ax-one #first-lesson #practice{border:0;padding:0}
-body.ax-one #parabola #notation{grid-template-columns:1fr;padding:16px;gap:10px}
+body.ax-one #parabola #notation{padding:16px}
 body.ax-one .ax-problems .ax-pick{padding:4px;gap:7px}
 body.ax-one .ax-pick b{font-size:clamp(17px,5.6vw,25px)}
 body.ax-one .ax-condition strong{font-size:19px}
@@ -157,3 +157,8 @@ body.ax-one #first-lesson .ax-pick:hover b{color:#6633b8}
  body.ax-one .ax-condition{gap:4px}
  body.ax-one #first-lesson{min-height:calc(100svh - 84px)}
 }
+body.ax-one #parabola>p{margin:0 auto 24px;text-wrap:balance;max-width:100%}
+body.ax-one #parabola #notation:hover{background:#eee7ff}
+body.ax-one #parabola .definition p:last-child{font-size:clamp(18px,1.65vw,25px)}
+.ax-tip{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#f4f0ff;color:#512594;border:1px solid #d6cbef;border-radius:12px;padding:7px 12px;font:550 14px Inter;pointer-events:none;max-width:95%;width:max-content}
+.ax-tip:empty{display:none}

@@ -1,4 +1,4 @@
-import {openPad, pencil} from './pad.js?v=2';
+import {openPad, pencil} from './pad.js?v=3';
 
 const $ = s => document.querySelector(s);
 const root = $('#first-lesson');
@@ -60,15 +60,6 @@ function setup(){
   chart.querySelector('p').remove();
   chart.className='ax-chart';
   theory.querySelector('h2').textContent='В тетрадь';
-  theory.querySelector('p').remove();
-  const definition=theory.querySelector('.definition');
-  definition.querySelector('p').innerHTML='<b>Квадратное неравенство</b> имеет один из четырёх видов';
-  const notation=$('#notation');
-  notation.innerHTML=['&gt;','&lt;','≥','≤'].map(sign=>'<span><i>ax</i>² + <i>bx</i> + <i>c</i> '+sign+' 0</span>').join('');
-  definition.lastElementChild.innerHTML='<i>x</i> – переменная, <i>a, b, c</i> – числа, <strong><i>a</i> ≠ 0</strong>.';
-  const note=document.createElement('p');
-  note.innerHTML='График функции <i>y = ax² + bx + c</i> при <i>a ≠ 0</i> – парабола.';
-  definition.append(note);
   const titles=['При каких значениях x функция положительна?','При каких значениях x функция неположительна?','В тетрадь','Графический способ','Практика'];
   const list=document.createElement('div');
   list.className='ax-problems';

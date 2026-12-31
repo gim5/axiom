@@ -86,11 +86,16 @@ export function openPad(id,title,figure){
   }
   button(head,'Сохранить PNG',svg('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'),()=>exportImage().catch(()=>head.querySelector('span').textContent='Ошибка экспорта'));
   button(head,'Закрыть черновик','×',()=>dlg.close());
+  const tip=document.createElement('div');
+  tip.className='ax-tip';tip.setAttribute('role','status');paper.append(tip);
+  const TRI=9,PLANE=10,LINE=11;
+  let vertices=[];
+  function choose(n){vertices=[];tool=n;render()}
   const modes=[['Перо',pencil],['Рука',svg('M7 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-7a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-13 4l-4-7q1-3 5 0Z')],['Ластик',svg('M3 14L14 3l7 7L10 21H9zM8 9l8 8M9 21h12')],['Отрезок',svg('M4 20L20 4')],['Маркер',svg('M3 18L15 6l4 4L7 22H3zM11 10l4 4M2 22h12')]];
-  const modeBtns=modes.map(([label,icon],i)=>button(tools,label,icon,()=>{tool=i;render()}));
+  const modeBtns=modes.map(([label,icon],i)=>button(tools,label,icon,()=>choose(i)));
   const size=button(tools,'Толщина линии','',()=>{width=width===3?5:width===5?1.5:3;render()});
   const swatches=colors.map((c,i)=>button(tools,palette[i],'<i style="background:'+c+'"></i>',()=>{color=i;if(tool===1||tool===2)tool=0;render()}));
-  const undo=button(tools,'Отменить','↶',()=>{if(history.length){redo.push(strokes);strokes=history.pop();save();render()}});
+  const undo=button(tools,'Отменить','↶',()=>{if(vertices.length){vertices.pop();render();return}if(history.length){redo.push(strokes);strokes=history.pop();save();render()}});
   const repeat=button(tools,'Повторить','↷',()=>{if(redo.length){history.push(strokes);strokes=redo.pop();save();render()}});
   button(tools,'Разлиновка',svg('M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18'),()=>{grid=!grid;render();save()});
   const shapes=document.createElement('div');
@@ -107,10 +112,10 @@ export function openPad(id,title,figure){
   dlg.addEventListener('pointerdown',e=>{
     if(!shapes.contains(e.target)&&!picker.contains(e.target))toggle(false);
   },true);
-  dlg.addEventListener('cancel',e=>{if(!shapes.hidden){e.preventDefault();toggle(false)}});
-  function axes(plane){
+  dlg.addEventListener('cancel',e=>{if(!shapes.hidden){e.preventDefault();toggle(false)}else if(tool>=TRI){e.preventDefault();choose(0)}});
+  function axes(plane,mid){
     const w=canvas.clientWidth,h=Math.max(100,canvas.clientHeight-145);
-    const mid=world({x:w/2,y:h/2});
+
     const cx=Math.round(mid.x/32)*32,cy=Math.round(mid.y/32)*32;
     const rx=Math.max(32,Math.floor(w*.40/z/32)*32);
     const ry=Math.max(32,Math.floor(h*.38/z/32)*32);
@@ -130,20 +135,48 @@ export function openPad(id,title,figure){
     const parts=paths.map(points=>({points,width:1.9/z,color:0}));
     parts[0].labels=labels;parts[0].font=18/z;
     parts[0].more=parts.slice(1).map(s=>s.points);
-    change([...strokes,parts[0]]);
-    tool=0;toggle(false);
+    return parts[0];
   }
-  button(shapes,'Координатная плоскость',svg('M3 12h18l-3-3m3 3-3 3M12 21V3l-3 3m3-3 3 3')+'Координатная плоскость',()=>axes(true));
-  button(shapes,'Числовая прямая',svg('M2 12h20l-4-4m4 4-4 4M7 9v6M13 9v6')+'Числовая прямая',()=>axes(false));
   const figures=[
-    ['Треугольник','M2 20L12 3l10 17Z'],
+    ['Равнобедренный треугольник','M2 20L12 3l10 17Z'],
     ['Прямоугольник','M2 5h20v14H2Z'],
     ['Окружность','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'],
-    ['Прямоугольный треугольник','M3 3v18h18Z']
+    ['Прямоугольный треугольник','M3 3v18h18Z'],
+    ['Произвольный треугольник','M2 17L8 3l14 18Z'],
+    ['Координатная плоскость','M3 12h18l-3-3m3 3-3 3M12 21V3l-3 3m3-3 3 3'],
+    ['Числовая прямая','M2 12h20l-4-4m4 4-4 4M7 9v6M13 9v6']
   ];
-  figures.forEach(([label,path],i)=>button(shapes,label,svg(path)+label,()=>{
-    tool=5+i;toggle(false);render();
-  }));
+  for(const n of [PLANE,LINE,TRI,5,8,6,7]){
+    const [label,path]=figures[n-5];
+    button(shapes,label,svg(path)+label,()=>{choose(n);toggle(false)});
+  }
+  function isAxis(s){
+    // Early number lines were saved as a single five-point arrow.
+    const [a,b,,c]=s.points;
+    return !!s.labels||(s.points.length===5&&s.color===0&&a.y===b.y&&b.x===c.x&&b.y===c.y);
+  }
+  function axisAt(pt){
+    for(let i=strokes.length-1;i>=0;i--){
+      const s=strokes[i];
+      if(isAxis(s)&&[s.points,...(s.more||[])].some(path=>near(pt,path,13/z)))return i;
+    }
+    return -1;
+  }
+  function moveAxis(pt){
+    const s=strokes[active.moving],a=active.origin;
+    const snap=v=>grid?Math.round(v/32)*32:v;
+    const dx=snap(pt.x-a.x),dy=snap(pt.y-a.y);
+    const shift=p=>({...p,x:p.x+dx,y:p.y+dy});
+    active.preview={...s,points:s.points.map(shift),more:s.more?.map(path=>path.map(shift)),labels:s.labels?.map(shift)};
+  }
+  function vertex(p){
+    if(vertices.some(q=>distance(p,q)*z<3))return;
+    if(vertices.length<2){vertices.push(p);return}
+    const [a,b]=vertices;
+    if(Math.abs((b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x))*z<distance(a,b)*2)return;
+    change([...strokes,{points:[a,b,p,a],color,width}]);
+    choose(0);
+  }
   function outline(a,b,type){
     const c={x:b.x,y:a.y},d={x:a.x,y:b.y};
     if(type===5)return [{x:(a.x+b.x)/2,y:a.y},b,d,{x:(a.x+b.x)/2,y:a.y}];
@@ -168,7 +201,14 @@ export function openPad(id,title,figure){
     }
     ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.setTransform(dpr*z,0,0,dpr*z,dpr*x,dpr*y);
-    paint(ctx,active?.stroke?[...strokes,active.stroke]:strokes);
+    const list=active?.preview?strokes.map((s,i)=>i===active.moving?active.preview:s):strokes;
+    paint(ctx,active?.stroke?[...list,active.stroke]:list);
+    if(tool===TRI){
+      const pts=active?.vertex?[...vertices,active.vertex]:vertices;
+      if(pts.length>1)paint(ctx,[{points:pts.length===3?[...pts,pts[0]]:pts,color,width}]);
+      ctx.fillStyle=colors[color];ctx.globalAlpha=1;
+      for(const p of pts){ctx.beginPath();ctx.arc(p.x,p.y,5/z,0,Math.PI*2);ctx.fill()}
+    }
   }
   function paint(ctx,list){
     ctx.lineJoin=ctx.lineCap='round';
@@ -201,7 +241,11 @@ export function openPad(id,title,figure){
     picker.setAttribute('aria-pressed',tool>=5);
     picker.innerHTML=tool>=5?svg(figures[tool-5][1]):icon;
     size.innerHTML='<i style="height:'+width*2+'px;background:currentColor"></i>';
-    undo.disabled=!history.length;repeat.disabled=!redo.length;
+    const hint=tool===TRI?'Отметьте вершину '+(vertices.length+1)+' из 3':
+      tool===PLANE?'Укажите начало координат':tool===LINE?'Укажите середину прямой':
+      tool===1&&strokes.some(isAxis)?'Тяните за ось или за свободное место на листе':'';
+    if(tip.textContent!==hint)tip.textContent=hint;
+    undo.disabled=!history.length&&!vertices.length;repeat.disabled=!redo.length;
   }
   const world=p=>({x:(p.x-x)/z,y:(p.y-y)/z});
   function scale(value,p,anchor=world(p)){
@@ -221,7 +265,11 @@ export function openPad(id,title,figure){
     }
     const pt=world(p);
     active={origin:pt,shape:tool,pen:e.pointerType==='pen',id:e.pointerId};
-    if(tool===1||space||e.button===1)active.pan=pt;
+    const hit=tool===1&&!space&&e.button===0?axisAt(pt):-1;
+    if(hit>=0)active.moving=hit;
+    else if(tool===1||space||e.button===1)active.pan=pt;
+    else if(tool===TRI)active.vertex=pt;
+    else if(tool===LINE||tool===PLANE)active.stroke=axes(tool===PLANE,pt);
     else if(tool===2){active.before=strokes;erase(pt)}
     else active.stroke={points:[pt],color,width:tool===4?width*6:width,marker:tool===4,line:tool===3};
     render();
@@ -236,7 +284,10 @@ export function openPad(id,title,figure){
     if(!active)return;
     const pt=world(p);
     if(active.pan)scale(z,p,active.pan);
+    else if(active.moving!==undefined)moveAxis(pt);
+    else if(active.vertex)active.vertex=pt;
     else if(active.before)erase(pt);
+    else if(active.shape===LINE||active.shape===PLANE)active.stroke=axes(active.shape===PLANE,pt);
     else if(active.shape>=5)active.stroke.points=outline(active.origin,pt,active.shape);
     else if(active.stroke.line)active.stroke.points[1]=pt;
     else active.stroke.points.push(pt);
@@ -246,11 +297,26 @@ export function openPad(id,title,figure){
     if(!pointers.delete(e.pointerId))return;
     if(pointers.size<2)gesture=null;
     if(active?.id===e.pointerId){
-      if(active.stroke)change([...strokes,active.stroke]);
+      if(e.type!=='pointerup'){
+        if(active.before)strokes=active.before;
+        active=null;render();return;
+      }
+      const pt=world(point(e));
+      if(active.moving!==undefined&&distance(pt,active.origin)*z>2){
+        moveAxis(pt);
+        change(strokes.map((s,i)=>i===active.moving?active.preview:s));
+      }
+      if(active.vertex)vertex(pt);
+      if(active.stroke){
+        if(active.shape===PLANE||active.shape===LINE){
+          active.stroke=axes(active.shape===PLANE,pt);choose(1);
+        }
+        change([...strokes,active.stroke]);
+      }
       if(active.before&&active.before.length!==strokes.length){
         const result=strokes;strokes=active.before;change(result);
       }
-      active=null;
+      active=null;render();
     }
     save();
   };
