@@ -1,0 +1,104 @@
+body.ax-one>header,body.ax-one main>:is(.lesson-heading,.toolbar,.stage-dock,.back,footer,.to-bank),body.ax-one #first-lesson [hidden],body.ax-one .practice-title h2{display:none!important}
+body.ax-one main{width:min(94%,1320px);padding:0 0 24px;margin:auto}
+.ax-top,.ax-bottom,.ax-top a,.ax-menu>div,.ax-condition,.ax-tools,.ax-zoom{display:flex;align-items:center;gap:12px}
+.ax-top{min-height:74px;font:600 16px Inter}
+.ax-top a{color:inherit;text-decoration:none;font-weight:750}
+.ax-top img{width:44px}
+.ax-top>span{border-left:1px solid #ccc9e2;padding-left:12px}
+.ax-top small{margin-left:auto;white-space:nowrap;font-size:14px}
+body.ax-one :is(.ax-top,.ax-bottom,.ax-menu,.ax-pad) button,body.ax-one #first-lesson button.ax-pencil,.ax-menu nav a{border:1px solid #ded9ef;color:#522999;background:white;min-width:44px;min-height:44px;padding:8px 13px;border-radius:12px;font:600 16px Inter;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin:0}
+body.ax-one :is(.ax-top,.ax-bottom,.ax-menu,.ax-pad) button:hover,body.ax-one #first-lesson button.ax-pencil:hover,.ax-menu nav a:hover,body.ax-one .ax-pad button[aria-pressed=true],body.ax-one .ax-menu section button[aria-current]{background:#eee9ff}
+body.ax-one :is(.ax-bottom,.ax-menu,.ax-pad) button:disabled{opacity:.42;cursor:default}
+body.ax-one #first-lesson{background:white;border:1px solid #e3e0f1;border-radius:24px;padding:clamp(16px,2.4vw,36px);margin:0}
+body.ax-one #first-lesson :is(section,.pair,.questions,.example,.panel,#practice,.practice-title){margin:0;min-width:0;outline:none}
+body.ax-one #first-lesson :is(.panel,.example){padding:0;border:none;box-shadow:none;background:none}
+body.ax-one #graph .pair{display:grid;grid-template-columns:1.16fr 1fr;gap:4%;align-items:center}
+body.ax-one #graph .exercise{display:block}
+body.ax-one #graph h2{margin:0 0 22px;font-size:clamp(24px,2.4vw,38px);line-height:1.15}
+body.ax-one #graph details{margin:12px 0 0;font:500 15px/1.5 Inter;color:#57516b}
+body.ax-one #graph summary{cursor:pointer}
+body.ax-one #graph .number{display:none}
+body.ax-one #first-lesson :is(label,h3) .ax-pencil{margin-left:auto;padding:8px}
+body.ax-one #first-lesson .ax-bottom{justify-content:space-between;margin-top:24px}
+body.ax-one .ax-bottom button:last-child,.ax-menu nav a[aria-current]{background:#6432b8;color:white;padding:12px 22px}
+body.ax-one #first-lesson .practice-title{justify-content:end;margin-bottom:12px}
+body.ax-one #first-lesson :is(.chart,.definition){margin-top:24px}
+body.ax-one #first-lesson .example h3{align-items:center}
+body.ax-one #first-lesson #parabola{max-width:900px;margin:20px auto}
+body.ax-one #first-lesson #parabola h2{margin-top:0}
+body.ax-one #first-lesson .symbols{display:flex;flex-wrap:wrap;gap:5px}
+body.ax-one #first-lesson .symbols button{width:41px;min-width:0}
+body:has(dialog.ax-pad[open],dialog.ax-menu[open]){overflow:hidden}
+body dialog.ax-menu,body dialog.ax-pad{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;background:white;color:#1c1832;border:0;border-radius:0;padding:0;font:500 16px Inter}
+body dialog.ax-menu{width:min(425px,100%);margin-left:auto;padding:22px;overflow:auto}
+.ax-menu>div,.ax-condition{justify-content:space-between;font-size:22px}
+.ax-menu nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:22px 0}
+body.ax-one .ax-menu section{margin:14px 0}
+body.ax-one .ax-menu section button{border:0;width:100%;justify-content:start;text-align:left;color:inherit;margin:2px 0}
+.ax-menu::backdrop{background:#1b143946}
+body dialog.ax-pad[open]{display:flex;flex-direction:column;overflow:hidden}
+.ax-condition{padding:10px 22px;border-bottom:1px solid #dedeee;min-height:66px}
+.ax-condition span{font-size:13px;color:#ab2934}
+.ax-paper{position:relative;overflow:hidden;flex:1;background-image:linear-gradient(#dce4f6 1px,transparent 1px),linear-gradient(90deg,#dce4f6 1px,transparent 1px)}
+.ax-paper.plain{background-image:none}
+.ax-paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
+.ax-source{position:absolute;width:480px;transform-origin:0 0;left:0;top:0;color:#242039}
+.ax-source svg{width:100%;display:block}
+.ax-source .curve{stroke:#6633b8;stroke-width:4;fill:none}
+.ax-source .axis{stroke:#525978;stroke-width:1.7;fill:none}
+.ax-source .zero{fill:#6633b8}
+.ax-tools,.ax-zoom{position:absolute;bottom:16px;background:white;border-radius:18px;border:1px solid #e0def0;box-shadow:0 4px 22px #24145218;padding:5px;gap:0;max-width:96%;overflow:auto}
+.ax-tools{left:50%;transform:translateX(-50%)}
+.ax-zoom{right:2%}
+body.ax-one .ax-pad button{padding:6px;border:0;font-size:21px;flex-shrink:0}
+body.ax-one .ax-pad .ax-zoom button:nth-child(2){font-size:14px}
+.ax-tools i{display:block;width:21px;height:21px;border-radius:100px}
+.ax-tools [aria-pressed=true] i{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:1220px){.ax-zoom{bottom:82px}}
+@media(max-width:800px){
+body.ax-one #graph .pair{grid-template-columns:100%;gap:18px}
+.ax-top{gap:5px;min-height:60px;font-size:14px}
+.ax-top a{gap:4px;line-height:1.1}
+.ax-top img{width:30px}
+.ax-top>span,.ax-top button span{display:none}
+body.ax-one .ax-top button{padding:6px;font-size:21px}
+.ax-condition{font-size:16px;padding:6px 12px}
+body.ax-one #graph h2{margin-bottom:10px}
+body.ax-one #first-lesson{padding:14px}
+body.ax-one #first-lesson .symbols button{width:36px}
+.ax-tools{bottom:max(10px,env(safe-area-inset-bottom))}
+.ax-zoom{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+body.ax-one #first-lesson form:not(.ax-typing) .symbols{display:none}
+body.ax-one #first-lesson #cases .sketch{max-height:clamp(110px,16vh,200px)}
+body.ax-one #first-lesson thead th{padding-block:7px}
+body.ax-one #first-lesson .case-controls{padding:10px}
+body.ax-one #first-lesson #solve .example .entry{grid-column:1/-1;max-width:680px}
+body.ax-one #first-lesson #solve .symbols{grid-column:1/-1}
+body.ax-one #first-lesson #solve .example .entry input{width:100%}
+body.ax-one #first-lesson .practice-title{float:right;margin-left:10px}
+body.ax-one #first-lesson .working{clear:both}
+body.ax-one #first-lesson #graph input[type=range]{accent-color:#6633b8}
+body.ax-one #first-lesson #graph .readout{margin-top:10px}
+body.ax-one #first-lesson .example strong{overflow-wrap:anywhere}
+body.ax-one #first-lesson .example h3{min-height:48px}
+body.ax-one #first-lesson h2{margin-top:0}
+body.ax-one #first-lesson .ax-pencil svg{width:22px;height:22px}
+.ax-condition strong{margin-right:auto}
+.ax-condition span:empty{display:none}
+.ax-condition svg{width:22px}
+@media(max-width:850px){body.ax-one #first-lesson .practice-title{float:none}}
+@media(max-height:800px) and (min-width:801px){
+ body.ax-one #first-lesson{padding:20px}
+ body.ax-one #first-lesson .ax-bottom{margin-top:12px}
+ body.ax-one #first-lesson .chart{margin-top:10px}
+ body.ax-one #first-lesson #cases .sketch{max-height:14vh}
+}
+@media(max-width:480px){
+ body.ax-one #graph .entry{display:flex;gap:6px}
+ body.ax-one #graph .entry input{min-width:0;flex:1}
+ body.ax-one #graph .entry button{padding-inline:10px}
+}
+body.ax-one .ax-menu>button{display:flex;margin-top:12px}
+body.ax-one .ax-menu section button{min-height:44px}
+body.ax-one .ax-menu nav button:disabled{opacity:.74}

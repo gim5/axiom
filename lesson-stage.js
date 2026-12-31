@@ -1,6 +1,7 @@
 // Navigate the existing lesson DOM without rebuilding exercises or changing their state.
 (() => {
   const main = document.querySelector('main');
+  const studio = () => document.body.classList.contains("ax-one");
   const heading = main.querySelector('.lesson-heading');
   const topic = document.body.dataset.topic;
 
@@ -97,6 +98,7 @@
     selected(i);
   }
   function go(i) {
+    if(studio()) return;
     const step=steps[i];
     if (!step) return;
     if (step.node.matches('summary')) step.node.parentElement.open=true;
@@ -148,6 +150,7 @@
   }
   window.addEventListener('resize',revealLesson);
   function refresh(){
+    if(studio()){dock.hidden=true;steps=[];current=-1;return;}
     revealLesson();
     if(dialog.open) dialog.close();
     const winter=topic==='dice' && !document.getElementById('unit-3').hidden;
@@ -182,6 +185,7 @@
     if((document.fullscreenElement===document.documentElement || document.documentElement.classList.contains('board-view')) && !dock.hidden) window.scrollTo(0,0);
   }));
   function realign(){
+    if(studio()) return;
     requestAnimationFrame(revealLesson);
     if (document.fullscreenElement && document.fullscreenElement!==document.documentElement) return;
     const index=current;
