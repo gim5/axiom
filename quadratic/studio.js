@@ -1,4 +1,4 @@
-import {openPad, pencil} from './pad.js?v=3';
+import {openPad, pencil} from './pad.js?v=4';
 
 const $ = s => document.querySelector(s);
 const root = $('#first-lesson');

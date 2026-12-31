@@ -93,6 +93,50 @@ export function openPad(id,title,figure){
   function choose(n){vertices=[];tool=n;render()}
   const modes=[['Перо',pencil],['Рука',svg('M7 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-7a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-13 4l-4-7q1-3 5 0Z')],['Ластик',svg('M3 14L14 3l7 7L10 21H9zM8 9l8 8M9 21h12')],['Отрезок',svg('M4 20L20 4')],['Маркер',svg('M3 18L15 6l4 4L7 22H3zM11 10l4 4M2 22h12')]];
   const modeBtns=modes.map(([label,icon],i)=>button(tools,label,icon,()=>choose(i)));
+  // Filter in canvas units with fixed endpoints. Store the finished polyline
+  // so hit testing, export and old pages use exactly the same geometry.
+  function smooth(points,amount,scale){
+    if(!amount||points.length<3)return points;
+    let result=points;
+    for(let n=0;n<7;n++){
+      const input=result;
+      result=input.map((p,i)=>{
+        if(!i||i===input.length-1)return p;
+        const a=input[i-1],b=input[i+1];
+        const w=Math.min(.245,4/(scale*Math.max(1,distance(a,p),distance(b,p))))*amount/100;
+        return {x:p.x+w*(a.x+b.x-2*p.x),y:p.y+w*(a.y+b.y-2*p.y)};
+      });
+    }
+    return result;
+  }
+  const pref='axiom:pad:smoothing';
+  const settings=document.createElement('div');
+  settings.className='ax-shapes ax-smooth';settings.hidden=true;
+  settings.innerHTML='<label>Сглаживание <output></output><input type="range" min="0" max="100" step="5" value="0" aria-label="Сглаживание карандаша"></label><svg viewBox="0 0 280 46" aria-hidden="true"><polyline fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  dlg.append(settings);
+  const slider=settings.querySelector('input');
+  try{slider.value=localStorage.getItem(pref)||'0'}catch{}
+  function sample(){
+    const pts=Array.from({length:69},(_,i)=>({x:4+4*i,y:23+12*Math.sin(i/5)+Math.sin(i*2)*4}));
+    const path=settings.querySelector('polyline');
+    path.setAttribute('stroke',colors[color]);
+    path.setAttribute('points',smooth(pts,+slider.value,1).map(p=>p.x+','+p.y).join(' '));
+    settings.querySelector('output').textContent=slider.value+'%';
+  }
+  slider.oninput=()=>{sample();try{localStorage.setItem(pref,slider.value)}catch{}};
+  const adjust=button(tools,'Сглаживание карандаша',svg('M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'),()=>showSettings(settings.hidden));
+  tools.insertBefore(adjust,modeBtns[1]);
+  function showSettings(open){
+    settings.hidden=!open;adjust.setAttribute('aria-expanded',open);
+    if(open){choose(0);toggle(false);sample();slider.focus({preventScroll:true})}
+  }
+  showSettings(false);
+  dlg.addEventListener('pointerdown',e=>{
+    if(!settings.contains(e.target)&&!adjust.contains(e.target))showSettings(false);
+  },true);
+  dlg.addEventListener('cancel',e=>{
+    if(!settings.hidden){e.preventDefault();showSettings(false);adjust.focus()}
+  });
   const size=button(tools,'Толщина линии','',()=>{width=width===3?5:width===5?1.5:3;render()});
   const swatches=colors.map((c,i)=>button(tools,palette[i],'<i style="background:'+c+'"></i>',()=>{color=i;if(tool===1||tool===2)tool=0;render()}));
   const undo=button(tools,'Отменить','↶',()=>{if(vertices.length){vertices.pop();render();return}if(history.length){redo.push(strokes);strokes=history.pop();save();render()}});
@@ -155,6 +199,43 @@ export function openPad(id,title,figure){
     const [a,b,,c]=s.points;
     return !!s.labels||(s.points.length===5&&s.color===0&&a.y===b.y&&b.x===c.x&&b.y===c.y);
   }
+  function ends(s){
+    const pts=s.points.slice(0,2);
+    return s.more?.length?pts.concat(s.more[0].slice(0,2)):pts;
+  }
+  function resize(s,side,delta){
+    const [left,right,bottom,top]=ends(s);
+    const d=grid?Math.round(delta/32)*32:delta;
+    const min=32;
+    const x0=top?.x, y0=left.y;
+    const l=side===0?Math.min((x0??right.x)-min,left.x+d):left.x;
+    const r=side===1?Math.max((x0??left.x)+min,right.x+d):right.x;
+    const shift=(p,x,y)=>({...p,x:p.x+x,y:p.y+y});
+    const result={...s,points:s.points.map((p,i)=>shift(p,i?r-right.x:l-left.x,0))};
+    if(s.labels)result.labels=s.labels.map(p=>p.text==='x'?shift(p,r-right.x,0):p);
+    if(!top)return result;
+    const b=side===2?Math.max(y0+min,bottom.y+d):bottom.y;
+    const t=side===3?Math.min(y0-min,top.y+d):top.y;
+    result.labels=result.labels.map(p=>p.text==='y'?shift(p,0,t-top.y):p);
+    result.more=[s.more[0].map((p,i)=>shift(p,0,i?t-top.y:b-bottom.y))];
+    const k=s.font/6;
+    for(const dir of [-1,1]){
+      for(let x=x0+32*dir;x>l&&x<r;x+=32*dir)result.more.push([{x,y:y0-k},{x,y:y0+k}]);
+      for(let y=y0+32*dir;y>t&&y<b;y+=32*dir)result.more.push([{x:x0-k,y},{x:x0+k,y}]);
+    }
+    return result;
+  }
+  function handleAt(pt){
+    let best=16/z,match=null;
+    for(let i=strokes.length-1;i>=0;i--){
+      if(!isAxis(strokes[i]))continue;
+      ends(strokes[i]).forEach((p,side)=>{
+        const d=distance(pt,p);
+        if(d<best){best=d;match={moving:i,side}}
+      });
+    }
+    return match;
+  }
   function axisAt(pt){
     for(let i=strokes.length-1;i>=0;i--){
       const s=strokes[i];
@@ -164,6 +245,10 @@ export function openPad(id,title,figure){
   }
   function moveAxis(pt){
     const s=strokes[active.moving],a=active.origin;
+    if(active.side!==undefined){
+      active.preview=resize(s,active.side,active.side<2?pt.x-a.x:pt.y-a.y);
+      return;
+    }
     const snap=v=>grid?Math.round(v/32)*32:v;
     const dx=snap(pt.x-a.x),dy=snap(pt.y-a.y);
     const shift=p=>({...p,x:p.x+dx,y:p.y+dy});
@@ -202,7 +287,16 @@ export function openPad(id,title,figure){
     ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.setTransform(dpr*z,0,0,dpr*z,dpr*x,dpr*y);
     const list=active?.preview?strokes.map((s,i)=>i===active.moving?active.preview:s):strokes;
-    paint(ctx,active?.stroke?[...list,active.stroke]:list);
+    const drawn=active?.stroke;
+    const preview=drawn&&active.smoothing?{...drawn,points:smooth(drawn.points,active.smoothing,z)}:drawn;
+    paint(ctx,preview?[...list,preview]:list);
+    if(tool===1){
+      ctx.save();ctx.globalAlpha=1;ctx.lineWidth=2/z;ctx.strokeStyle='#6633b8';ctx.fillStyle='white';
+      for(const s of list.filter(isAxis))for(const p of ends(s)){
+        ctx.beginPath();ctx.arc(p.x,p.y,5/z,0,Math.PI*2);ctx.fill();ctx.stroke();
+      }
+      ctx.restore();
+    }
     if(tool===TRI){
       const pts=active?.vertex?[...vertices,active.vertex]:vertices;
       if(pts.length>1)paint(ctx,[{points:pts.length===3?[...pts,pts[0]]:pts,color,width}]);
@@ -243,7 +337,7 @@ export function openPad(id,title,figure){
     size.innerHTML='<i style="height:'+width*2+'px;background:currentColor"></i>';
     const hint=tool===TRI?'Отметьте вершину '+(vertices.length+1)+' из 3':
       tool===PLANE?'Укажите начало координат':tool===LINE?'Укажите середину прямой':
-      tool===1&&strokes.some(isAxis)?'Тяните за ось или за свободное место на листе':'';
+      tool===1&&strokes.some(isAxis)?'За кружок меняйте длину, за ось перемещайте':'';
     if(tip.textContent!==hint)tip.textContent=hint;
     undo.disabled=!history.length&&!vertices.length;repeat.disabled=!redo.length;
   }
@@ -264,9 +358,12 @@ export function openPad(id,title,figure){
       gesture={anchor:world(middle(a,b)),distance:distance(a,b)||1,z};render();return;
     }
     const pt=world(p);
-    active={origin:pt,shape:tool,pen:e.pointerType==='pen',id:e.pointerId};
-    const hit=tool===1&&!space&&e.button===0?axisAt(pt):-1;
-    if(hit>=0)active.moving=hit;
+    active={origin:pt,shape:tool,smoothing:tool===0?+slider.value:0,pen:e.pointerType==='pen',id:e.pointerId};
+    const hand=tool===1&&!space&&e.button===0;
+    const handle=hand&&handleAt(pt);
+    const hit=hand?axisAt(pt):-1;
+    if(handle)Object.assign(active,handle);
+    else if(hit>=0)active.moving=hit;
     else if(tool===1||space||e.button===1)active.pan=pt;
     else if(tool===TRI)active.vertex=pt;
     else if(tool===LINE||tool===PLANE)active.stroke=axes(tool===PLANE,pt);
@@ -311,6 +408,11 @@ export function openPad(id,title,figure){
         if(active.shape===PLANE||active.shape===LINE){
           active.stroke=axes(active.shape===PLANE,pt);choose(1);
         }
+        if(active.smoothing){
+          const pts=active.stroke.points;
+          if(distance(pts[pts.length-1],pt)>.1/z)pts.push(pt);
+          active.stroke.points=smooth(pts,active.smoothing,z);
+        }
         change([...strokes,active.stroke]);
       }
       if(active.before&&active.before.length!==strokes.length){
@@ -328,6 +430,7 @@ export function openPad(id,title,figure){
     clearTimeout(timer);timer=setTimeout(save,200);
   },{passive:false});
   dlg.onkeydown=e=>{
+    if(e.target===slider)return;
     if(e.code==='Space'){e.preventDefault();space=true;render()}
     if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();(e.shiftKey?repeat:undo).click()}
   };
