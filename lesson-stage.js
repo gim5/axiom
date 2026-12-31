@@ -137,7 +137,18 @@
     dialog.showModal();
     list.querySelector('[aria-current=step]')?.focus();
   }
+  function revealLesson(){
+    const active=routeBar?.querySelector('a[aria-current]');
+    if (!active || !routeBar.clientWidth || routeBar.scrollWidth<=routeBar.clientWidth) return;
+    const rect=active.getBoundingClientRect();
+    const bounds=routeBar.getBoundingClientRect();
+    if (rect.left<bounds.left || rect.right>bounds.right) {
+      routeBar.scrollLeft += rect.left-bounds.left-(bounds.width-rect.width)/2;
+    }
+  }
+  window.addEventListener('resize',revealLesson);
   function refresh(){
+    revealLesson();
     if(dialog.open) dialog.close();
     const winter=topic==='dice' && !document.getElementById('unit-3').hidden;
     const catalog=topic==='triangle' && main.querySelector('.course-card');
@@ -168,9 +179,10 @@
   },{passive:true});
   window.addEventListener('hashchange',()=>requestAnimationFrame(()=>{
     refresh();
-    if(document.fullscreenElement===document.documentElement && !dock.hidden) window.scrollTo(0,0);
+    if((document.fullscreenElement===document.documentElement || document.documentElement.classList.contains('board-view')) && !dock.hidden) window.scrollTo(0,0);
   }));
   function realign(){
+    requestAnimationFrame(revealLesson);
     if (document.fullscreenElement && document.fullscreenElement!==document.documentElement) return;
     const index=current;
     requestAnimationFrame(()=>{

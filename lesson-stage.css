@@ -119,3 +119,40 @@ body[data-topic] main .stage-dock .screen-tools .screen-size[aria-pressed=false]
   }
   body[data-topic] main .stage-dock .stage-picker {padding-inline:4px}
 }
+
+/* Keep the lesson selector in a single row without moving the document. */
+@media screen {
+  :root:not(:fullscreen):not(.board-view) body[data-topic] :is(main#course,main):not(:has(#unit-3:not([hidden]))) > nav:is(.chapters,.toolbar)[aria-label="Уроки темы"]:not([hidden]) {
+    display:flex; flex-flow:row nowrap; align-items:center; justify-content:flex-start;
+    width:100%; min-width:0; max-width:100%; box-sizing:border-box;
+    overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin;
+    scrollbar-color:#cfc5ea transparent; scroll-snap-type:x proximity;
+    margin:10px 0 12px; padding:4px; gap:6px;
+  }
+  body[data-topic] :is(main#course,main):not(:has(#unit-3:not([hidden]))) > nav:is(.chapters,.toolbar)[aria-label="Уроки темы"] > :is(a,button,span) {
+    display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+    border-radius:12px; white-space:nowrap; padding:8px 14px; gap:6px;
+    font:600 15px/1.3 var(--sans); scroll-snap-align:start;
+  }
+  body[data-topic] :is(main#course,main):not(:has(#unit-3:not([hidden]))) > nav:is(.chapters,.toolbar) > :is([aria-disabled=true],button:disabled) {
+    background:#f0f0f7; border:1px solid transparent; color:#56546b; opacity:1;
+  }
+  body[data-topic] :is(main#course,main):not(:has(#unit-3:not([hidden]))) > nav:is(.chapters,.toolbar) > a[aria-current] {
+    background:#6231b3; color:white; border:1px solid #6231b3;
+  }
+}
+@media screen and (max-width:720px) {
+  body[data-topic] :is(main#course,main):not(:has(#unit-3:not([hidden]))) > nav:is(.chapters,.toolbar)[aria-label="Уроки темы"] > :is(a,button,span) {
+    padding:8px 11px; font-size:14px;
+  }
+  body[data-topic] main > .stage-dock {margin:8px 0 16px}
+  body[data-topic] main > .back {font:550 14px/1.35 var(--sans)}
+}
+@media screen and (max-width:800px) {
+  body[data-topic] .course :is(.course-back,.course-text-link) {
+    display:flex; align-items:center; min-height:44px; max-width:100%;
+  }
+  body[data-topic] .course .course-back {margin-bottom:6px}
+  body[data-topic] .course .course-choices label {min-height:44px;box-sizing:border-box;padding-block:10px}
+  body[data-topic] .course .course-choices input[type=radio] {width:18px;height:18px;flex:none;accent-color:#6633b8}
+}

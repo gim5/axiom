@@ -13,7 +13,7 @@ const subjects = [
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [
     { title: 'Испытания Бернулли', url: 'bernoulli.html', icon: 'dice',
-      detail: 'Открыты все 5 уроков. От первого успеха до формулы Бернулли' }
+      detail: '5 уроков от первого успеха до формулы Бернулли' }
   ] }
 ];
 
@@ -43,6 +43,15 @@ function showLessons() {
   const selected = Number(new URL(location.href).searchParams.get('grade'));
   filter.replaceChildren(new Option('Все классы', ''), ...options.map(n => new Option(n + ' класс', n)));
   if (options.includes(selected)) filter.value = selected;
+  // Keep the selected grade on compatible subject links, including after Back.
+  for (const link of document.querySelectorAll('.tabs a')) {
+    const target = new URL(link.href);
+    const group = subjects.find(g => '#' + g.id === target.hash);
+    const compatible = !group || group.lessons.some(row => grades(row).includes(selected));
+    if (filter.value && compatible) target.searchParams.set('grade', filter.value);
+    else target.searchParams.delete('grade');
+    link.href = target.href;
+  }
   filter.onchange = () => {
     const url = new URL(location.href);
     if (filter.value) url.searchParams.set('grade', filter.value);
@@ -61,7 +70,7 @@ function showLessons() {
 
 addEventListener('popstate', showLessons);
 addEventListener('hashchange', showLessons);
-document.querySelectorAll('.tabs a').forEach(link => link.href = location.pathname + link.hash);
+
 showLessons();
 
 document.querySelector('.to-top').onclick = () => { document.querySelector('.brand').focus(); window.scrollTo(0,0); };

@@ -135,3 +135,19 @@ main #practice h2 {margin-top:0;font-size:clamp(30px,3.35vw,48px);font-weight:69
  .activities .activity img {width:62px;height:62px;right:8px}
 }
 #practice {scroll-margin-top:160px}
+
+/* Compact catalogue controls on narrow screens. */
+@media(max-width:800px){
+  body.light main {padding-block:24px 36px}
+  .library .catalog-filters {gap:10px}
+  .library .tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+  .library .tabs a {display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:6px 8px;line-height:1.2;font-size:14px;border:1px solid #e1dfee;background:white}
+  .library .tabs a[aria-current] {background:var(--accent);border-color:var(--accent);color:white}
+  .library .grade:not([hidden]),.library .grade select {width:100%}
+  .library .grade select {font-size:16px}
+  .library .planned {padding:14px;gap:4px;font-size:16px;line-height:1.35}
+  .library .planned span {width:100%;font-size:14px;margin:0}
+  .library .lesson img {width:clamp(44px,14vw,64px);height:auto}
+  .library .lesson p {line-height:1.4}
+}
