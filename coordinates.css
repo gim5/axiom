@@ -199,3 +199,12 @@ main .row button {min-width:44px;min-height:44px}
   max-height:calc((100dvh - 230px) / var(--lesson-scale,1));
   min-height:280px;width:auto;max-width:100%;margin-inline:auto;
 }
+@media print{
+  .geo-studio :is(header,.ax-top,.ax-bottom,.ax-pencil,.lesson-heading,.chapters,.back,#to-top,.work-link){display:none!important}
+  .geo-studio .geo-assignment{break-inside:avoid}
+  .geo-studio .geo-stage{box-shadow:none;border:0}
+  body.geo-studio:has(.site-nav){min-height:0;background:white}
+  body.geo-studio main{margin:0 auto}
+  .geo-studio .geo-stage details,.geo-studio .geo-stage .row,.geo-studio .geo-stage button,.geo-studio .geo-stage output{display:none!important}
+  .geo-studio .geo-stage .geo-title h3{margin-top:0}
+}

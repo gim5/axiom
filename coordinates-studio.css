@@ -1,0 +1,222 @@
+/* Shared controls and the pad come from quadratic/studio.css. These rules
+   only affect the geometry page and its original interactive diagrams. */
+body.geo-studio{--math:Cambria,"Times New Roman",serif;--muted:#54536c;--violet:#6432b8}
+.geo-studio .chapters,.geo-studio main>article>h2,.geo-studio #to-top{display:none}
+body.geo-studio main{font-size:clamp(18px,1.52vw,23px);line-height:1.48}
+:root:fullscreen body.geo-studio main{margin:0 auto;width:min(94%,1560px)}
+:root:fullscreen body.geo-studio main>:is(article,.ax-top){zoom:1}
+:root.board-view body.geo-studio main{width:96%;max-width:1560px}
+.geo-studio .ax-top img{object-fit:contain}
+.geo-studio .ax-top .lesson-screen{padding:8px}
+.geo-studio .ax-menu section{padding:0;border:0;box-shadow:none}
+.geo-studio .ax-menu nav :is(a,button){padding-inline:6px;gap:6px}
+.geo-studio .ax-menu section button,.geo-options button{gap:12px;line-height:1.4}
+.geo-studio .ax-menu section button span,.geo-options button span{align-self:flex-start;min-width:28px;color:var(--blue)}
+.geo-studio .ax-menu section button span{align-self:center}
+.geo-studio .ax-menu .lesson-links{font-size:16px}
+.geo-studio .ax-menu a{color:var(--blue);text-decoration:none;font-weight:600}
+.geo-studio .ax-menu .work-link{margin:6px 0}
+.geo-studio .ax-menu nav [aria-current]{background:var(--violet);color:white;opacity:1}
+.geo-studio .ax-menu #about-coordinates{padding:4px}
+.geo-studio .ax-pad output{margin:0}
+.geo-studio .ax-pad .ax-condition .frac{font:1em/1.2 var(--math);color:inherit}
+.geo-studio .ax-pad .ax-condition .frac>span{font:inherit;color:inherit}
+.geo-studio .ax-pad .ax-source{pointer-events:none}
+.geo-studio .ax-pad .ax-condition{max-height:34dvh;overflow-y:auto;align-items:flex-start}
+.geo-studio .ax-pad .ax-condition strong{margin-block:auto;text-wrap:pretty;font-size:clamp(18px,1.75vw,28px)}
+.geo-studio :is(.ax-menu,.ax-pad,.ax-top) button:hover{box-shadow:none}
+.geo-studio .ax-pad button:disabled{opacity:.42}
+.geo-studio main .geo-stage{
+  margin:0;padding:clamp(22px,2.4vw,36px);min-height:calc(100svh - 98px);
+  display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+  background:white;border:1px solid var(--line);border-radius:24px;
+  box-shadow:none;outline:none;overflow-wrap:break-word
+}
+.geo-stage>*{min-width:0}
+.geo-stage .geo-title,.geo-example{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.geo-stage .geo-title,.geo-stage>h3{margin:0 0 20px}
+.geo-studio .geo-stage h3{
+  font-size:clamp(26px,2.45vw,38px);font-weight:770;line-height:1.16;
+  color:var(--ink);letter-spacing:-.043em;text-wrap:balance
+}
+.geo-stage .geo-title h3{margin:0}
+.geo-stage .geo-title.geo-number{margin-bottom:6px}
+.geo-stage .geo-title.geo-number h3{color:var(--blue);font-size:clamp(22px,1.92vw,30px)}
+.geo-stage p{margin:10px 0;text-wrap:pretty}
+.geo-stage .math,.geo-stage .geo-prompt>h4{font:clamp(22px,2.05vw,31px)/1.44 var(--math)}
+.geo-stage .math:empty{display:none}
+.geo-stage .math .frac{line-height:1.14;margin:.14em 0}
+.geo-stage .root>span{min-width:0}
+.geo-stage .root>svg{width:.76em;height:auto;min-height:1.25em}
+.geo-stage .final,.geo-stage .line-note{color:var(--ink);padding:16px 22px;background:#f6f3ff;border-radius:16px;border:0}
+.geo-stage .formulas{gap:18px 38px}
+.geo-stage h4{margin:12px 0 6px}
+.geo-stage .attempt{color:#45405e;border:0;background:#f6f4fd;font:520 clamp(16px,1.2vw,19px)/1.5 var(--sans);padding:12px 16px}
+.geo-stage .attempt b{color:#592fa0}
+.geo-stage li{padding-block:.32em}
+.geo-stage li:before{font-weight:620}
+.geo-stage details{border-top:1px solid var(--line);margin:12px 0 0;padding-top:4px;font-size:clamp(16px,1.32vw,20px)}
+.geo-stage summary{font-weight:620;line-height:1.38;color:#56299f}
+.geo-stage details[open]>summary{margin-bottom:6px}
+.geo-stage details+details{margin-top:5px}
+.geo-stage :is(.row,.line-choice,.choice-set){gap:8px}
+.geo-stage .row:empty{display:none}
+.geo-stage :is(button,.work-link){
+  font:600 16px/1.26 var(--sans);min-width:44px;min-height:44px;
+  border:1px solid #dcd7ed;border-radius:12px;background:white;color:#56299f;
+  padding:10px 14px;cursor:pointer
+}
+.geo-stage button:disabled{opacity:.46;cursor:default}
+.geo-stage button:is([aria-pressed=true],.primary){background:#f0eaff;color:#522198;border-color:#b9a2e8}
+.geo-stage button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #8456c7}
+.geo-stage button:hover:not(:disabled),body.geo-studio .ax-bottom button:hover:not(:disabled){
+  background:#f6f2ff;color:#512594;box-shadow:inset 0 0 0 1px #baa4e2
+}
+.geo-stage .ax-bottom{justify-content:space-between;margin-top:clamp(18px,3vh,36px);gap:8px}
+body.geo-studio .ax-bottom button:last-child:hover{background:#50239e;color:white;box-shadow:none}
+.geo-stage .ax-pencil{flex:none;padding:8px;width:44px;display:inline-grid;place-items:center}
+.geo-stage .work-link{margin:16px 0 0;align-self:start;display:inline-flex}
+.geo-stage .geo-side>.work-link{margin-top:14px}
+.geo-stage .board{background:#f5f6fe;border:0;border-radius:16px;display:block;margin:auto;max-height:min(65svh,575px)}
+.geo-stage .board text{stroke:#f5f6fe;fill:#48506c;stroke-width:3px}
+.geo-stage .board .label{font:italic 600 21px var(--math);fill:var(--tone,#482590)}
+.geo-stage .pair{margin:0;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:4%}
+.geo-stage .geo-side{min-width:0}
+.geo-stage .geo-prompt>p:first-of-type{margin-top:0}
+.geo-stage .geo-prompt>.row{margin-bottom:16px}
+.geo-stage .geo-prompt>p:not(.attempt):only-of-type{font-size:clamp(19px,1.65vw,26px);line-height:1.38}
+.geo-stage .geo-side>.math{margin:12px 0}
+.geo-stage .geo-side label input[type=range]{width:100%;margin:0;min-height:44px;accent-color:var(--blue)}
+.geo-stage .geo-side .math+.row{margin-top:18px}
+.geo-stage .geo-side .facts>div{margin:4px 0}
+.geo-stage .geo-side .geo-extra{margin-top:14px}
+.geo-stage #readout{font:600 26px var(--math);color:var(--blue)}
+.geo-stage #triangles{gap:18px}
+.geo-stage #triangles>div{min-width:min(235px,100%);padding:20px;align-self:stretch}
+.geo-stage #triangles svg{height:auto;max-height:32vh}
+.geo-stage #triangles .row{justify-content:center}
+.geo-stage .task{margin:0;border:0}
+.geo-stage .task .board{max-height:42svh}
+.geo-stage #proof .math{font-size:clamp(20px,1.84vw,29px)}
+.geo-stage #proof .final{padding:10px}
+.geo-stage #slots button{padding:4px}
+.geo-stage #tan-table button{padding-inline:6px}
+.geo-stage .geo-prompt:has(#cases){margin-bottom:8px}
+.geo-stage :is(#warm,#lab) svg{touch-action:pan-y}
+.geo-stage .line-feedback:empty{display:none}
+.geo-stage .mid-table{font-size:clamp(16px,1.9vw,27px)}
+.geo-stage .checks{margin:8px 0}
+.geo-stage .variant{font-size:clamp(18px,1.5vw,25px);color:var(--muted);margin:0 0 12px}
+.geo-stage .variant+.geo-title{margin-bottom:0}
+.geo-stage .geo-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.geo-stage .geo-options button{display:flex;align-items:baseline;text-align:left;min-height:64px;color:var(--ink);font-size:clamp(17px,1.4vw,22px);padding:18px}
+.geo-stage.geo-note{text-align:center}
+.geo-note h3{margin:0}
+.geo-note .geo-title h3{flex:1;padding-left:56px}
+.geo-note :is(p,.line-note){text-wrap:balance;font-size:clamp(19px,1.7vw,26px)}
+.geo-note .math{font-size:clamp(26px,2.55vw,40px);margin:18px auto}
+.geo-note .final{width:fit-content;max-width:100%;padding:20px 34px}
+.geo-note .line-note .math{color:#54229e}
+.geo-note ol,.geo-note details{text-align:left}
+.geo-stage .geo-homework{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%;margin-top:12px}
+.geo-assignment{border-top:1px solid var(--line);padding:16px 0;font-size:clamp(17px,1.36vw,22px);min-width:0}
+.geo-assignment h4{margin:0 0 8px;line-height:1.8;color:var(--blue)}
+.geo-assignment .math{margin-top:6px;font-size:1.12em}
+.geo-assignment .ax-pencil{float:right;margin-left:10px}
+.geo-assignment>p{margin-top:0}
+.geo-assignment ol{display:block}
+.geo-studio main .geo-stage:has(.geo-homework),.geo-studio main .geo-stage.has-examples{justify-content:flex-start;padding-top:clamp(24px,5vh,52px)}
+.geo-stage .geo-practice{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4%;margin:18px 0}
+.geo-stage .geo-workspace{border-left:1px solid var(--line);padding-left:6%;scroll-margin:20px}
+body.geo-studio .geo-stage .ax-problems{position:static}
+body.geo-studio .geo-stage .ax-pick{min-width:0;box-shadow:none}
+body.geo-studio .geo-stage .ax-pick b{font:clamp(20px,1.85vw,30px)/1.32 var(--math)}
+body.geo-studio .geo-stage .ax-pick span:not(:first-child),body.geo-studio .geo-stage .ax-pick b span{font:inherit;color:inherit}
+.geo-stage .geo-example{margin:4px 0 14px}
+.geo-stage .geo-example b{font:clamp(24px,2.4vw,38px)/1.28 var(--math)}
+.geo-stage .geo-example-panel details{font-size:clamp(18px,1.5vw,23px)}
+.geo-stage :is(.geo-example-panel,.geo-extra) .pair{margin-block:14px}
+.geo-example-panel .choice-set .pair{display:block}
+.geo-stage #fig397{grid-template-columns:1fr 1fr}
+.geo-stage .geo-extra .board{max-height:42svh}
+@media(min-width:801px) and (max-height:800px){
+ .geo-studio main .geo-stage{padding:20px}
+ .geo-stage .ax-bottom{margin-top:16px}
+ .geo-stage .geo-title{margin-bottom:12px}
+ .geo-stage .geo-side .math{line-height:1.35}
+}
+@media(max-width:1050px){
+ .geo-stage .pair{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:3%}
+ .geo-stage button{padding:9px 10px;font-size:15px}
+}
+@media(max-width:800px){
+ body.geo-studio main{font-size:17px}
+ .geo-studio .ax-top img{height:32px}
+ .geo-studio .ax-top a{min-width:0}
+ .geo-studio .ax-top small{font-size:13px}
+ .geo-studio main .geo-stage,.geo-studio main .geo-stage:has(.geo-homework),.geo-studio main .geo-stage.has-examples{
+    min-height:calc(100svh - 84px);padding:15px;border-radius:20px
+ }
+ .geo-stage :is(.pair,#fig397,.geo-practice,.geo-homework,.geo-options){grid-template-columns:minmax(0,1fr);gap:16px}
+ .geo-stage .geo-options,.geo-stage .geo-homework{gap:8px}
+ .geo-stage .board{max-height:min(51svh,435px);width:100%}
+ .geo-stage .geo-title,.geo-stage>h3{margin:0 0 10px;gap:8px}
+ .geo-stage h3,.geo-studio .geo-stage h3{font-size:clamp(22px,5.7vw,27px)}
+ .geo-studio .geo-title.geo-number h3{font-size:21px}
+ .geo-stage .geo-prompt>p:not(.attempt):only-of-type{font-size:18px}
+ .geo-stage .math,.geo-stage .geo-prompt>h4,.geo-stage #proof .math{font-size:clamp(18px,5.2vw,24px)}
+ .geo-stage .row{gap:6px}
+ .geo-stage .row button{font-size:14px;padding:8px}
+ .geo-stage .geo-side .math{margin:8px 0}
+ .geo-stage .checks{gap:10px}
+ .geo-stage .mid-table{font-size:clamp(13px,3.8vw,16px)}
+ .geo-stage .mid-table button{font-size:inherit;padding:1px}
+ .geo-stage .geo-workspace{border:0;border-top:1px solid var(--line);padding:16px 0 0}
+ .geo-stage .geo-example b{font-size:clamp(21px,5vw,26px)}
+ .geo-stage .geo-example .ax-pencil{margin-left:auto}
+ body.geo-studio .geo-stage .ax-problems>div{margin:2px 0;padding:3px 4px}
+ body.geo-studio .geo-stage .ax-pick b{font-size:clamp(17px,4.8vw,24px)}
+ .geo-note .final{padding:14px}
+ .geo-stage .geo-homework{margin-top:8px}
+ .geo-stage .geo-assignment{padding:12px 0}
+ .geo-stage .ax-bottom{margin-top:18px}
+ body.geo-studio .ax-bottom button{font-size:15px;padding:10px 12px}
+ .geo-stage #triangles>div{min-width:min(190px,100%)}
+ .geo-stage #triangles svg{max-height:165px}
+ .geo-studio .ax-pad .ax-condition strong{font-size:16px}
+ .geo-studio .ax-pad .ax-condition{padding:8px}
+}
+@media(max-width:400px){
+ .geo-studio .ax-top img{width:25px}
+ .geo-studio .ax-top a{font-size:13px}
+ .geo-studio .ax-top small{font-size:12px}
+ .geo-studio main .geo-stage{padding:12px}
+ .geo-stage #proof .final{padding:8px 2px}
+ .geo-stage #proof .final,.geo-stage #slots{font-size:16px}
+ .geo-stage #slots button{min-width:35px;font-size:15px}
+ .geo-stage .mid-table button{min-width:38px}
+ body.geo-studio .geo-stage .ax-pick{gap:5px;padding:3px}
+ .geo-stage .geo-side .root{font-size:.92em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .geo-stage:not([hidden]){animation:geo-enter .17s ease-out}
+ @keyframes geo-enter{from{opacity:.55;transform:translateY(3px)}}
+}
+.geo-stage #fig397 .ax-pencil{float:right;margin-left:10px}
+.geo-stage #fig397 svg{margin-top:16px;max-height:43svh}
+.geo-stage #fig397>div{font-size:clamp(16px,1.3vw,20px)}
+.geo-stage .geo-title+.attempt{margin-top:0}
+.geo-studio .geo-stage[data-card="zero1"] .variant{font-size:clamp(17px,1.5vw,25px);color:var(--muted)}
+.geo-stage #read-slope{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));column-gap:5%;margin-top:10px}
+.geo-stage #read-slope details{margin-top:8px;font:clamp(20px,1.7vw,25px) var(--math)}
+.geo-stage .geo-side .math .root{max-width:100%}
+.geo-stage .geo-side .math .root>span{white-space:normal}
+.geo-stage .geo-title+.work-link{margin-top:0}
+.geo-studio :is(#work-view,#return-lesson){margin-top:16px}
+@media(min-width:801px) and (max-height:800px){
+ .geo-studio main .geo-stage.has-examples{padding:20px}
+ .geo-stage.has-examples>p{margin:5px 0}
+ .geo-stage.has-examples .geo-practice{margin:8px 0}
+ .geo-stage.has-examples>h3{margin-bottom:10px}
+ .geo-stage .geo-side .geo-extra details{margin-top:4px}
+}

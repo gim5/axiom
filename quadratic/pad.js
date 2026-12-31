@@ -11,7 +11,10 @@ function near(p,points,r){
     return distance(p,{x:a.x+t*dx,y:a.y+t*dy})<r;
   });
 }
-export function openPad(id,title,figure){
+export function openPad(id,title,figure,{geometry=false}={}){
+  // The algebra graph is 480 × 288. Geometry boards keep their own aspect ratio.
+  const box=figure?.viewBox.baseVal;
+  const figureHeight=geometry&&box?.width?480*box.height/box.width:288;
   const dlg=document.createElement('dialog');
   dlg.className='ax-pad';
   dlg.setAttribute('aria-label','Черновик');
@@ -52,19 +55,32 @@ export function openPad(id,title,figure){
   }
   async function exportImage(){
     // Render in world coordinates, including marks outside the current viewport.
-    let left=0,top=0,right=figure?480:0,bottom=figure?288:0;
+    let left=0,top=0,right=figure?480:0,bottom=figure?figureHeight:0;
     for(const s of strokes)for(const path of [s.points,...(s.more||[])])for(const p of path){
       left=Math.min(left,p.x);top=Math.min(top,p.y);
       right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);
     }
-    const w=Math.max(700,right-left+80),h=Math.max(400,bottom-top+144);
+    const w=Math.max(700,right-left+80);
+    const lines=[''];
+    if(geometry){
+      const measure=document.createElement('canvas').getContext('2d');
+      measure.font='bold 22px Arial';
+      for(const word of title.split(/\s+/)){
+        const line=(lines.at(-1)+' '+word).trim();
+        if(measure.measureText(line).width>w-60)lines.push(word);
+        else lines[lines.length-1]=line;
+      }
+    }else lines[0]=title;
+    const extra=(lines.length-1)*30;
+    const h=Math.max(400,bottom-top+144+extra);
     const ratio=Math.min(2,3800/w,3800/h);
     const out=document.createElement('canvas');
     out.width=Math.ceil(w*ratio);out.height=Math.ceil(h*ratio);
     const ctx=out.getContext('2d');
     ctx.scale(ratio,ratio);ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
-    ctx.font='bold 22px Arial';ctx.fillStyle='#191632';ctx.fillText(title,30,40,w-60);
-    ctx.translate(40-left,100-top);
+    ctx.font='bold 22px Arial';ctx.fillStyle='#191632';
+    lines.forEach((line,i)=>ctx.fillText(line,30,40+i*30,w-60));
+    ctx.translate(40-left,100+extra-top);
     if(grid){
       ctx.fillStyle='#dce4f6';
       for(let i=Math.floor((left-40)/32)*32;i<left+w;i+=32)ctx.fillRect(i,top-32,1,h);
@@ -72,10 +88,10 @@ export function openPad(id,title,figure){
     }
     if(figure){
       const graph=source.firstChild.cloneNode(true);
-      graph.setAttribute('width',480);graph.setAttribute('height',288);
+      graph.setAttribute('width',480);graph.setAttribute('height',figureHeight);
       const style=document.createElementNS(graph.namespaceURI,'style');
       style.textContent='svg{--blue:#6633b8}.axis,.curve{fill:none;stroke:#515674;stroke-width:1.75}.curve{stroke:#6633b8;stroke-width:4}.zero{fill:#6633b8}text{font:18px serif}';
-      graph.prepend(style);
+      if(!geometry)graph.prepend(style);
       const img=new Image();
       img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(graph));
       await img.decode();ctx.drawImage(img,0,0);
@@ -439,5 +455,10 @@ export function openPad(id,title,figure){
   const close=()=>dlg.close();
   window.addEventListener('hashchange',close);
   dlg.onclose=()=>{clearTimeout(timer);save();observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('hashchange',close);dlg.remove()};
-  dlg.showModal();if(figure&&x===0&&y===0&&z===1)z=Math.min(1,canvas.clientWidth/480);observer.observe(paper);render();
+  dlg.showModal();
+  if(figure&&x===0&&y===0&&z===1){
+    const fit=geometry?Math.max(.25,(canvas.clientHeight-145)/figureHeight):1;
+    z=Math.min(1,canvas.clientWidth/480,fit);
+  }
+  observer.observe(paper);render();
 }

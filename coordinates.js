@@ -1,3 +1,5 @@
+import {startStudio} from './coordinates-studio.js?v=1'
+
 const $=id=>document.getElementById(id)
 const num=n=>String(n).replaceAll('-','−')
 const pt=p=>'('+p.map(num).join('; ')+')'
@@ -23,12 +25,15 @@ function plane(id,P,{focus=-1,legs=false,values=false,symbol=false,limit=6}={}){
     const [x,y]=xy([i,i])
     s+=line([x,12],[x,h-12])+line([12,y],[w-12,y])
     if(!symbol && i%(limit>10?3:1)===0){
-      if(focus<0||P[focus][0]!==i)s+=label(x-(i?0:12),239,num(i))
-      if(i && (focus<0||P[focus][1]!==i) && !(legs && y===xy(P[1])[1]))s+=label(242,y+5,num(i))
+      const onSegment=P.length===2
+      const coversX=onSegment&&P[0][0]===i&&P[1][0]===i&&P[0][1]*P[1][1]<=0
+      const coversY=onSegment&&P[0][1]===i&&P[1][1]===i&&P[0][0]*P[1][0]<=0
+      if(!coversX&&(focus<0||P[focus][0]!==i))s+=label(x-(i?0:10),239,num(i))
+      if(i && !coversY && (focus<0||P[focus][1]!==i) && !(legs && y===xy(P[1])[1]))s+=label(242,y+5,num(i))
     }
   }
-  s+=line([10,220],[509,220],'#626c88',2)+line([260,430],[260,9],'#626c88',2)
-  s+='<path d="M498 214l11 6-11 6M254 20l6-11 6 11" fill="none" stroke="#626c88" stroke-width="2"/>'
+  s+=line([10,220],[509,220],'#5f6581',2)+line([260,430],[260,9],'#5f6581',2)
+  s+='<path d="M498 214l11 6-11 6M254 20l6-11 6 11" fill="none" stroke="#5f6581" stroke-width="2"/>'
   s+=label(502,205,'x','label')+label(280,21,'y','label')
   const [A,B]=P.map(xy),[a,b]=A,[c,d]=B
   if(symbol){
@@ -57,7 +62,7 @@ function plane(id,P,{focus=-1,legs=false,values=false,symbol=false,limit=6}={}){
     const [x,y]=xy(p),name=(id==='warm'?'ABCD':'AB')[i],interactive=id==='warm'||id==='lab'
     const dx=P.length===2?(i?1:-1)*(c<a?-1:1)*17:(x<260?-17:17)
     s+=label(x+dx,y+(symbol&&i?29:y<45?26:-13),symbol?['A (x<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">&#8203;</tspan>; y<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">&#8203;</tspan>)','B (x<tspan dy="5" font-size="13">2</tspan><tspan dy="-5">&#8203;</tspan>; y<tspan dy="5" font-size="13">2</tspan><tspan dy="-5">&#8203;</tspan>)'][i]:name,'label')
-    s+=`<g ${interactive?'class="handle" tabindex="0" role="button" aria-label="'+name+' '+pt(p)+'" data-i="'+i+'"':''}><circle cx="${x}" cy="${y}" r="8" fill="${i===focus?'#ad4b04':'#5641c7'}" stroke="white" stroke-width="2"/><circle cx="${x}" cy="${y}" r="20" fill="transparent"/></g>`
+    s+=`<g ${interactive?'class="handle" tabindex="0" role="button" aria-label="'+name+' '+pt(p)+'" data-i="'+i+'"':''}><circle cx="${x}" cy="${y}" r="8" fill="${i===focus?'#ad4b04':'#6633b8'}" stroke="white" stroke-width="2"/><circle cx="${x}" cy="${y}" r="20" fill="transparent"/></g>`
   })
   host.innerHTML=`<svg class="board" viewBox="0 0 520 440" aria-label="Координатная плоскость">${s}</svg>`
 }
@@ -110,6 +115,7 @@ $('triangles').innerHTML=[[3,4],[6,8],[2,3]].map(([a,b],i)=>`<div><svg viewBox="
 $('triangles').querySelectorAll('button').forEach(b=>b.onclick=()=>b.nextElementSibling.hidden=!b.nextElementSibling.hidden)
 const cases=[...$('cases').querySelectorAll('button:not([data-reset])')]
 function setMode(m){
+  $('cases').dataset.item=m+1
   mode=m;step=0;points=structuredClone(start)
   if(m<2)points[1][1-m]=points[0][1-m]
   drawLab()
@@ -173,6 +179,7 @@ function place(i,j){
   slots[j]=i;chosen=null;render()
 }
 function render(){
+  $('given').dataset.item=example+1
   $('feedback').textContent=''
   $('given').textContent=(example%2+1)+') A '+pt(nums.slice(0,2))+', B '+pt(nums.slice(2))+(example%2?'.':';')
   const box=j=>`<button aria-label="Ячейка ${j+1}, ${slots[j]===null?'пусто':nums[slots[j]]}" data-j="${j}">${slots[j]===null?'?':term(nums[slots[j]])}</button>`
@@ -234,6 +241,7 @@ const attempts=['(1 − 2)² + (2 − 1)²','(1 − 2)² + (2 − (−1))²','(1
 let index=0
 function quiz(){
   const q=$('quiz')
+  q.dataset.item=index+1
   q.innerHTML='<div class="math">'+(index+1)+') MK = '+root(attempts[index])+'</div><div class="row"><button>Верно</button><button>Неверно</button></div><output></output>'
   q.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{
     const ok=(j===0)===(index===1)
@@ -299,7 +307,7 @@ const decimal=v=>num(v).replace('.',',')
 const pairText=p=>'('+p.map(decimal).join('; ')+')'
 const middle=(a,b)=>a.map((v,i)=>(v+b[i])/2)
 const fraction=s=>'<span class="frac"><span>'+s+'</span><span>2</span></span>'
-const purple='#5942be'
+const purple='#6633b8'
 function grid(xMin=-6,yMax=5,scale=1){
   const X=x=>28+(x-xMin)*36,Y=y=>30+(yMax-y)*36
   const lines=[],ticks=[],dots=[]
@@ -311,9 +319,9 @@ function grid(xMin=-6,yMax=5,scale=1){
   }
   for(let i=0;i<=12;i++)segment([xMin+i,yMax],[xMin+i,yMax-10])
   for(let i=0;i<=10;i++)segment([xMin,yMax-i],[xMin+12,yMax-i])
-  segment([xMin-.4,0],[xMin+12.5,0],'#646b8a',2)
-  segment([0,yMax-10.4],[0,yMax+.5],'#646b8a',2)
-  lines.push(`<path d="M468 ${Y(0)-5}l10 5-10 5M${X(0)-5} 22l5-10 5 10" fill="none" stroke="#646b8a" stroke-width="2"/>`)
+  segment([xMin-.4,0],[xMin+12.5,0],'#5f6581',2)
+  segment([0,yMax-10.4],[0,yMax+.5],'#5f6581',2)
+  lines.push(`<path d="M468 ${Y(0)-5}l10 5-10 5M${X(0)-5} 22l5-10 5 10" fill="none" stroke="#5f6581" stroke-width="2"/>`)
   for(let x=xMin;x<=xMin+12;x++)textAt(X(x)-(x?0:12),Y(0)+19,num(x*scale))
   for(let y=yMax-10;y<=yMax;y++)if(y)textAt(X(0)+(xMin===-7&&scale===2?17:-16),Y(y)+5,num(y*scale))
   textAt(476,Y(0)-12,'x',purple);textAt(X(0)+17,21,'y',purple)
@@ -343,6 +351,7 @@ function lab(id,title,initial,buttons,paint,range){
     const examples=[{A:[-3,-2],B:[4,3]},{A:[-4,2],B:[4,2]},{A:[2,-3],B:[2,4]},initial]
     let next=0
     swap.onclick=()=>{
+      host.dataset.item=next===3?'':next+1
       data=structuredClone(examples[next])
       next=(next+1)%examples.length
       level=0
@@ -354,6 +363,12 @@ function lab(id,title,initial,buttons,paint,range){
     chart=grid(...(initial.bounds||[]))
     const facts=paint(chart,data,level)
     svg.innerHTML=chart.svg()
+    if(id==='mid')for(const handle of svg.querySelectorAll('[data-drag]')){
+      const name=handle.dataset.drag
+      handle.setAttribute('tabindex','0')
+      handle.setAttribute('role','button')
+      handle.setAttribute('aria-label',name+' '+pt(data[name]))
+    }
     host.querySelector('.facts').innerHTML=facts.filter(Boolean).map(s=>'<div>'+s+'</div>').join('')
     if(slider)slider.value=data.x
     previous.disabled=!level
@@ -361,7 +376,7 @@ function lab(id,title,initial,buttons,paint,range){
   }
   advance.onclick=()=>{level=(level+1)%(buttons.length+1);redraw()}
   previous.onclick=()=>{level=Math.max(0,level-1);redraw()}
-  host.querySelector('.reset').onclick=()=>{data=structuredClone(initial);level=0;redraw()}
+  host.querySelector('.reset').onclick=()=>{delete host.dataset.item;data=structuredClone(initial);level=0;redraw()}
   if(slider)slider.oninput=()=>{data.x=+slider.value;redraw()}
   svg.onpointerdown=e=>{
     drag=e.target.closest('[data-drag]')?.dataset.drag
@@ -380,6 +395,20 @@ function lab(id,title,initial,buttons,paint,range){
     redraw()
   }
   svg.onlostpointercapture=()=>drag=null
+  if(id==='mid'){
+    svg.addEventListener('keydown',e=>{
+      const name=e.target.dataset.drag
+      const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
+      if(!name||!delta)return
+      e.preventDefault()
+      const [x,y]=data[name].map((v,i)=>v+delta[i])
+      const other=data[name==='A'?'B':'A']
+      if(Math.abs(x)>5||Math.abs(y)>4||(x===other[0]&&y===other[1]))return
+      data[name]=[x,y]
+      redraw()
+      svg.querySelector('[data-drag="'+name+'"]').focus()
+    })
+  }
   redraw()
 }
 
@@ -524,6 +553,7 @@ const tabs=samples.map((_,i)=>{
   return button
 })
 function selectSample(i,attempt){
+  $('point-name').dataset.item=i+1
   activeSample=i
   const p=samples[i],name=tabs[i].textContent
   const d=(p[0]+6)**2+(p[1]-1)**2
@@ -705,6 +735,7 @@ const axisCases=[
   [[0,1,0],'y = 0','Ось абсцисс.']
 ]
 lab('line-cases','Прямые и координатные оси',{},['Другой пример','Другой пример','Другой пример'],(g,_,k)=>{
+  $('line-cases').dataset.item=k+1
   const [coeff,eq,description]=axisCases[k]
   plotLine(g,coeff,undefined,coeff[0]?yColor:xColor)
   return [eq,description]
@@ -729,6 +760,7 @@ function lineQuiz(){
   const note=host.querySelector('.line-feedback')
   function show(i,answer){
     const [eq,coeff,why]=tasks[i],g=grid()
+    host.dataset.item=i+1
     choices.forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i))
     host.querySelector('.math').textContent=(i+1)+') '+eq+(i===7?'?':';')
     note.className='line-feedback'
@@ -844,6 +876,7 @@ panelPlot('guess-line','Назовите уравнение прямой',[],{
   'Следующая':()=>{warmIndex=(warmIndex+1)%warmLines.length;warmAnswer=false},
   'Сначала':()=>{warmIndex=0;warmAnswer=false}
 },()=>{
+  $('guess-line').dataset.item=warmIndex+1
   const g=grid(),[coeff,p,eq]=warmLines[warmIndex]
   plotLine(g,coeff)
   if(p)pointLabel(g,p,'A')
@@ -1071,6 +1104,7 @@ panelPlot('slope-391','Прямая через A с заданным углов�
   '1)':chooseSlope(0),'2)':chooseSlope(1),'3)':chooseSlope(2),
   'Подстановка':()=>slopeStage=1,'Чертёж и ответ':()=>slopeStage=2,'Сброс':chooseSlope(0)
 },()=>{
+  $('slope-391').dataset.item=slopeTask+1
   const k=[4,-3,0][slopeTask],b=7+3*k,bounds=[-6,7,2],g=grid(...bounds)
   if(slopeStage===2)plotLine(g,[-k,1,b],bounds)
   g.point('A',[-3,7],green)
@@ -1105,6 +1139,7 @@ lab('parallel-proof','Параллелограмм OABC',{},['Четырёхуг
       'Следующий':()=>{i=(i+1)%items.length;visible=false},
       'Сначала':()=>{i=0;visible=false}
     },()=>{
+      $(id).dataset.item=i+1
       const [question,answer]=items[i]
       return [draw(i),question+(visible?'<div class="result">'+answer+'</div>':'')]
     })
@@ -1322,3 +1357,17 @@ historyDialog.onclick = event => {
   if (event.target === historyDialog) historyDialog.close()
 }
 window.addEventListener('hashchange', () => historyDialog.close())
+
+// Only the figures specified by the problem. Auxiliary constructions remain up to the student.
+function problemFigure([bounds,points,edges],title){
+  const g=grid(...bounds)
+  for(const [a,b] of edges)g.segment(points[a],points[b],purple,3)
+  for(const [name,p] of Object.entries(points)){
+    const [left,top,scale=1]=bounds
+    const dx=p[0]>(left+6)*scale?16:-16
+    const dy=p[1]>=(top-1)*scale||p[1]===-scale?23:-12
+    g.point(name,p,purple,dx,dy)
+  }
+  return boardMarkup(g,title+' – '+Object.entries(points).map(([name,p])=>name+pt(p)).join(', '))
+}
+startStudio(problemFigure)
