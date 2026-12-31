@@ -1,5 +1,5 @@
-@font-face{font-family:Inter;src:url(/it/fonts/inter.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
-@font-face{font-family:Inter;src:url(/it/fonts/inter-core.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0300-036F,U+0400-052F,U+2000-206F,U+20A0-20CF,U+2100-22FF,U+25A0-25FF}
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/inter-core.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0300-036F,U+0400-052F,U+2000-206F,U+20A0-20CF,U+2100-22FF,U+25A0-25FF}
 :root:root{--sans:Inter,Arial,sans-serif;--ink:#17152b;--accent:#6633b8;--line:#e2e0ed;--wrap:min(88%,1280px)}
 *{box-sizing:border-box}
 body.light{margin:0;background:#fafbfe;color:var(--ink);font:500 16px/1.45 var(--sans)}

@@ -18,7 +18,8 @@ test('Специальные форматы', () => {
   for (const strict of [false,true]) {
     const part = {answer:'23'};
     assert.equal(evaluate(19,part,'32',strict).correct,true);
-    assert.equal(evaluate(19,part,'2',strict).correct,false);
+    assert.ok(evaluate(19,part,'2',strict).error);
+    assert.equal(evaluate(19,part,'12',strict).correct,false);
     for (const raw of ['', 'false', '22', '4', '2 3', '2,3']) assert.ok(evaluate(19,part,raw,strict).error);
   }
   assert.equal(evaluate(21,{label:'а:б',answer:'4:3'},'8:6').correct,true);

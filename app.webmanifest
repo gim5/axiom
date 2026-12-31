@@ -2,7 +2,7 @@
   "name": "Аксиома",
   "short_name": "Аксиома",
   "lang": "ru",
-  "id": "/axiom/",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
