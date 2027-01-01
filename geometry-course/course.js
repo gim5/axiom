@@ -1,14 +1,25 @@
 import { referenceFigures } from './reference-figures.js';
-import { examples } from './examples.js';
+import { examples, bookExamples } from './examples.js?v=dec21';
 import { figures } from './diagrams.js';
-import { appendText, searchable } from './math.js';
+import { appendText, searchable } from './math.js?v=dec21';
 import { checks } from './checks.js';
-import { challenges, lessons } from './lessons.js';
-import { methods } from './methods.js';
-import { references } from './reference.js';
+import {units, edition, appendixPages} from './edition.js?v=dec21';
+import { challenges, lessons as warmups } from './lessons.js?v=dec21';
+import { methods } from './methods.js?v=dec21';
+import { references } from './reference.js?v=dec21';
 
-import {mountShell,padButton} from './studio.js?v=1';
+import {mountShell,padButton} from './studio.js?v=dec21';
 import {practiceFigure} from './practice-figures.js?v=1';
+
+const lessons=warmups.map(item=>({...item,...units[item.id]}));
+let book;
+async function loadBook(){
+  const [{workbookStage},{drills},{tasks},{workbookFigure}]=await Promise.all([
+    import('./workbook.js?v=dec21'),import('./workbook-drills.js?v=dec21'),
+    import('./workbook-tasks.js?v=dec21'),import('./workbook-figures.js?v=dec21')
+  ]);
+  return {workbookStage,drills,tasks,workbookFigure};
+}
 
 const content = document.querySelector('#course-content');
 const shell = mountShell();
@@ -16,8 +27,8 @@ const progressKey = 'pixel.planimetry-course.v1';
 const saved = readProgress();
 const sections = [
   { id: 'methods', title: 'Методы', description: 'Как выбрать построение, уравнение или теорему.' },
-  { id: 'grade-8', title: '8 класс', description: 'Девять занятий для освоения основных приёмов.' },
-  { id: 'grade-9', title: '9 класс', description: 'Семь занятий для подготовки к заданию № 25.' },
+  { id: 'grade-8', title: '8 класс', description: '9 занятий. Площади, трапеции, касание и подобие.' },
+  { id: 'grade-9', title: '9 класс', description: '7 занятий. Окружности, высоты и биссектрисы.' },
   { id: 'reference', title: 'Справочник', description: 'Формулы, признаки, свойства и теоремы.' }
 ];
 
@@ -116,9 +127,9 @@ function home() {
   const credit = element('p', '', 'course-credit');
   const author = element('a', 'Андрея Яковличева');
   author.href = 'https://yakovlichev.ru/p/workbooks/';
-  credit.append('Методический источник – задачник ', author, ' по геометрии для ОГЭ № 25.');
+  credit.append('По задачнику ',author,' для ОГЭ № 25, редакция от '+edition+'.');
   content.append(
-    intro('Сложная планиметрия', 'Научись выбирать первый ход и обосновывать решение геометрической задачи.', 'ОГЭ № 25'),
+    intro('Сложная планиметрия', '16 занятий, 60 подводящих упражнений и 158 задач ОГЭ.', 'ОГЭ № 25'),
     cards, credit
   );
 }
@@ -128,9 +139,9 @@ function catalog(section) {
   const items = listFor(section.id);
   const grade = section.id.startsWith('grade-');
   for (const item of items) {
-    const label = grade ? 'Занятие ' + lessonNumber(item.id) +
+    const label = grade ? 'Занятие ' + item.id.replace('-','.') + '　с. '+item.pages +
       (saved.has(item.id) ? ' – пройдено' : '') : '';
-    grid.append(card(section.id, item.id, item.title, item.cue ?? item.idea ?? item.intro, label));
+    grid.append(card(section.id, item.id, item.title, item.cue ?? item.lead ?? item.intro, label));
   }
   content.append(link('← Все разделы','','','course-back'),intro(section.title, section.description));
   if (grade) {
@@ -190,7 +201,7 @@ function practice(task, id, extra=false) {
   const lessonId = extra?'':id;
   const key = id+(extra?'-extra':'');
   const figure = practiceFigure(key,task.task);
-  const block = panel(lessonId ? 'Реши самостоятельно' : 'Задача на несколько шагов');
+  const block = panel(lessonId ? 'Разминка' : 'Задача на несколько шагов');
   const fieldId = lessonId ? 'course-answer' : 'course-challenge-answer';
   block.classList.add('with-figure');
   block.querySelector('h2').append(padButton('task-'+key,task.task,figure));
@@ -218,7 +229,6 @@ function practice(task, id, extra=false) {
     output.classList.toggle('bad', !correct);
     input.setAttribute('aria-invalid',String(!correct));
     output.textContent = correct?'Верно':'Пока неверно';
-    if(correct && lessonId)finish(lessonId);
     output.hidden = false;
   });
   const work = element('div','','course-work');
@@ -233,7 +243,9 @@ const oldRoutes = {
   '#page-1': route(),
   '#page-21': route('methods', 'areas'),
   '#page-45': route('grade-8', '8-1'),
-  '#page-94': route('grade-9', '9-1')
+  '#page-94': route('grade-9', '9-1'),
+  '#page-50': route('grade-8', '8-1'),
+  '#page-100': route('grade-9', '9-1')
 };
 
 function stage(key,node,legacy) {
@@ -294,7 +306,15 @@ function methodPage(method) {
   const work = element('div');
   const more = element('p',method.example);
   more.append(padButton('method-more-'+method.id,method.example));
-  work.append(task,proof,details('Ещё один пример',more));
+  work.append(task,proof);
+  const extra = bookExamples[method.id];
+  if(extra){
+    const prompt = element('p',extra.task);
+    prompt.append(padButton('method-book-'+method.id,extra.task));
+    work.append(details('Пример № '+extra.number+' из задачника, с. '+extra.page,
+      prompt,details('Разбор примера',ordered(extra.steps))));
+  }
+  work.append(details('Ещё один пример',more));
   const hasDrawing = method.id!=='trapezoid' && drawings.childElementCount;
   if(hasDrawing) {
     if(drawings.childElementCount===1)worked.classList.add('with-figure');
@@ -308,11 +328,11 @@ function methodPage(method) {
   const related = panel('Связанные темы');
   const ref = references.find(item=>item.id===method.reference);
   related.append(link(ref.title,'reference',ref.id,'course-text-link'));
-  for(const l of lessons.filter(item=>item.method===method.id)){
+  for(const l of lessons.filter(item=>item.methods.includes(method.id))){
     related.append(link(l.id[0]+' класс, занятие '+lessonNumber(l.id)+' – '+l.title,
       'grade-'+l.id[0],l.id,'course-text-link'));
   }
-  related.append(element('p','По материалам задачника А. Ю. Яковличева по ОГЭ № 25 (02.12.2026), с. '+
+  related.append(element('p','По материалам задачника А. Ю. Яковличева по ОГЭ № 25 ('+edition+'), с. '+
     example.pages+'. Задачи и решения адаптированы и дополнены.','course-credit'));
   const stages = [stage('steps',steps,1),stage('example',worked,2)];
   if(method.model)stages.push(areaModel());
@@ -322,11 +342,14 @@ function methodPage(method) {
 }
 
 function lessonPage(section,lesson) {
-  const method = methods.find(m=>m.id===lesson.method);
-  const ref = references.find(r=>r.id===method.reference);
   const related = panel('Что повторить');
-  related.append(link(method.title,'methods',method.id,'course-text-link'),
-    link(ref.title,'reference',ref.id,'course-text-link'));
+  const relevant=lesson.methods.map(id=>methods.find(m=>m.id===id));
+  for(const method of relevant)related.append(link(method.title,'methods',method.id,'course-text-link'));
+  const refs=new Set(relevant.map(m=>m.reference));
+  for(const ref of references.filter(r=>refs.has(r.id))){
+    related.append(link('Справочник. '+ref.title,'reference',ref.id,'course-text-link'));
+  }
+  related.append(element('p','А. Ю. Яковличев, задачник по № 25 ОГЭ, '+edition+', с. '+lesson.pages+'.','course-credit'));
   const items = listFor(section.id), i = items.indexOf(lesson);
   const next = element('nav','','course-neighbors');
   next.setAttribute('aria-label','Соседние занятия');
@@ -339,7 +362,12 @@ function lessonPage(section,lesson) {
   const pages = [stage('quiz',quiz(model,lesson.id,figure),1),stage('task',practice(lesson,lesson.id),2)];
   const challenge = challenges[lesson.id];
   if(challenge)pages.push(stage('challenge',practice(challenge,lesson.id,true),3));
-  pages.push(stage('related',related,pages.length+1));
+  const relatedPage=stage('related',related,pages.length+1);
+  pages.push(
+    book.workbookStage(lesson.id,'exercise',book.drills[lesson.id],null,finish),
+    book.workbookStage(lesson.id,'variant',book.tasks[lesson.id],book.workbookFigure,finish),
+    relatedPage
+  );
   return pages;
 }
 
@@ -367,6 +395,7 @@ function referencePage(ref) {
     addFigurePads(diagrams,'reference-'+ref.id+'-'+entry.figures.join('-'));
     const block = panel(entry.title);
     block.append(diagrams,...entry.lines.map(s=>element('p',s)));
+    block.append(element('p','А. Ю. Яковличев, '+edition+', с. '+appendixPages[ref.id][i]+'.','course-credit'));
     work.append(block);
     const page = stage('entry-'+(i+1),block);
     page.pick = pick;
@@ -393,13 +422,28 @@ function referencePage(ref) {
 
 // Keep forms and open explanations alive when following a cross-reference.
 const cache = new Map();
-function render(focus=false) {
+let renderId=0;
+async function render(focus=false) {
+  const request=++renderId;
   const current = oldRoutes[location.hash] ?? (location.hash || route());
   if(oldRoutes[location.hash])history.replaceState(null,'',current);
   const [,id,itemId] = current.match(/^#\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/u) ?? [];
   const section = sections.find(entry=>entry.id===id);
   const item = itemId && section ? listFor(id).find(entry=>entry.id===itemId) : undefined;
   const grade = id?.startsWith('grade-');
+  if(grade && item && !book){
+    content.setAttribute('aria-busy','true');
+    try{book=await loadBook();}
+    catch{
+      if(request===renderId){
+        content.replaceChildren(intro('Не удалось загрузить занятие'),link('К занятиям',id,'','btn'));
+        content.removeAttribute('aria-busy');
+      }
+      return;
+    }
+    if(request!==renderId)return;
+  }
+  content.removeAttribute('aria-busy');
   const nav = [link('Курс',''),...sections.map(s=>link(s.title,s.id))];
   nav.find(a=>a.hash===route(section?.id))?.setAttribute('aria-current','page');
   content.replaceChildren();
@@ -435,7 +479,12 @@ function render(focus=false) {
   }
   const label = item && grade ? section.title+', урок '+lessonNumber(itemId) : item?section.title:'';
   shell({label,title:item?.title??section?.title??'Планиметрия',nav,items,stages,
-    url:i=>url(current,item?i:undefined),end,id:itemId||id||'home'});
+    url:i=>{
+      const target=url(current,item?i:undefined);
+      const query=stages[i-1]?.query?.();
+      if(query)target.searchParams.set(...query);
+      return target;
+    },end,id:itemId||id||'home'});
   const heading = content.querySelector('h1');
   document.title = heading.textContent+' – Аксиома';
   if(focus){

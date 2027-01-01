@@ -1,5 +1,5 @@
 import {openPad, pencil} from '../quadratic/pad.js?v=6';
-import {appendText} from './math.js';
+import {appendText} from './math.js?v=dec21';
 
 const $ = selector => document.querySelector(selector);
 const embedded = Boolean($('#diagram')) && new URLSearchParams(location.search).get('embed') === '1';
@@ -156,7 +156,9 @@ export function mountShell() {
     $('#course-content').append(bottom);
     const params = new URLSearchParams(location.search);
     let initial = Number(params.get('card'))-1;
-    if(params.has('stage'))initial = pages.findIndex(p=>p.legacy===Number(params.get('stage')));
+    const workbook=pages.findIndex(p=>p.query && params.has(p.key));
+    if(workbook>=0)initial=workbook;
+    else if(params.has('stage'))initial = pages.findIndex(p=>p.legacy===Number(params.get('stage')));
     else if(!params.has('card')){
       try { initial = pages.findIndex(p=>p.key===sessionStorage.getItem(storage)); }catch{}
     }

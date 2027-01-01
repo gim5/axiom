@@ -149,3 +149,63 @@ body.ax-one .ax-menu>button{margin:0;width:100%}
   header,.lesson-heading,.ax-top,.ax-bottom,.ax-pencil,.ax-menu,.ax-pad,.course-answer,.course-fold:not([open]){display:none!important}
   #course-content{border:none;min-height:0;padding:0}
 }
+
+/* Яковличев, 21.12.2026. A whole set shares one stage and a single drawing surface. */
+#course-content:has(.wb-stage:not([hidden])){justify-content:flex-start}
+#course-content:has(.wb-stage:not([hidden])) .ax-bottom{margin-top:auto;padding-top:24px}
+#course-content .wb-stage{gap:22px}
+.wb-header,.wb-select,.wb-meta,.wb-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-header{gap:12px 24px;padding-bottom:16px;border-bottom:1px solid var(--line);justify-content:space-between}
+.wb-select button,.wb-tools button{position:relative;padding:0 6px;height:44px;background:white;font-size:18px}
+.wb-select [aria-pressed=true],.wb-select [aria-pressed=true]:hover{background:#6432b8;border-color:#6432b8;color:white}
+.wb-select .wb-done::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:4px;border:solid #08765e;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.wb-select .wb-done[aria-pressed=true]::after{border-color:white}
+.wb-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4%;align-items:start;scroll-margin-top:12px}
+.wb-layout.wb-final{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+.wb-layout>*{min-width:0}
+.wb-question{overflow-wrap:anywhere}
+.wb-note{background:#f6f2ff;padding:clamp(16px,2.1vw,30px);border-radius:18px;font-size:clamp(18px,1.5vw,24px)}
+.wb-note h3,.wb-meta h3{font-size:clamp(19px,1.6vw,24px);color:var(--accent);font-weight:680}
+.wb-note h3{margin-bottom:12px}
+.wb-meta{gap:14px;margin-bottom:12px}
+.wb-meta span{color:var(--muted);font-size:16px}
+.wb-meta .ax-pencil{margin-left:auto}
+.wb-question .course-task,.wb-question .wb-proof p,.course .ax-condition strong{white-space:pre-line}
+#course-content .wb-question .course-task{font-size:clamp(20px,1.65vw,27px);line-height:1.45}
+.wb-tools{gap:5px;margin-top:8px}
+.wb-tools button{font:600 19px var(--math)}
+.wb-tools button math{font-size:14px}
+.wb-key{color:#08765e;font-weight:650}
+.wb-proof{margin-top:12px;font-size:clamp(18px,1.4vw,22px)}
+.workbook-figure{position:sticky;top:18px}
+.course .wb-final .practice-figure{width:100%;height:auto;max-height:52svh}
+@media(max-width:800px){
+  #course-content .wb-stage{gap:14px}
+  .wb-layout,.wb-layout.wb-final{grid-template-columns:100%;gap:16px}
+  .workbook-figure{position:static}
+  .course .wb-final .practice-figure{max-height:37svh}
+  .wb-header{align-items:flex-start;flex-direction:column;padding-bottom:12px}
+  .wb-meta{margin-bottom:8px}
+  .wb-select{gap:5px}
+  .wb-tools{gap:4px}
+}
+@media print{
+  .wb-select,.wb-tools,.wb-response form{display:none}
+}
+.wb-response form{margin-bottom:0}
+.wb-question .course-answer button{flex:none}
+@media(min-width:801px) and (max-height:850px){
+  #course-content:has(.wb-stage:not([hidden])){padding-block:18px}
+  #course-content:has(.wb-stage:not([hidden])) .course-intro{margin-bottom:14px}
+  #course-content:has(.wb-stage:not([hidden])) .ax-bottom{padding-top:14px}
+  #course-content .wb-stage{gap:14px}
+  .wb-header{padding-bottom:10px}
+  .wb-question .course-task{margin-bottom:14px}
+  .course .wb-final .practice-figure{max-height:49svh}
+}
+@media(max-width:410px){
+  .wb-question .course-answer input{flex-basis:100%}
+  .wb-question .course-answer button{width:100%}
+  .wb-tools:has(:nth-child(6)){display:grid;grid-template-columns:repeat(6,1fr)}
+  .wb-tools button{min-width:0;padding:0}
+}
