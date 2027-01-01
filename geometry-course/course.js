@@ -127,15 +127,6 @@ function sectionDrawing(id) {
       <path d="M100 18V7M89 43L46 120 40 127 43 114 87 30M111 43L154 120 160 127 157 114 113 30" fill="${fill}"/>
       <path d="M64 65Q100 88 136 65M100 67V84"/>
       <circle cx="100" cy="31" r="15" fill="${fill}"/>${dot(100,31)}${dot(40,129)}${dot(160,129)}`,
-    'grade-8':`<path d="M15 127L61 29H137L185 127Z" fill="${fill}"/>
-      <path d="M15 127L137 29M61 29L185 127" stroke-width="1.8"/>
-      <path d="M61 29V127M38 78H161" stroke-dasharray="5 6" stroke-width="1.6"/>
-      <path d="M61 115H73V127"/>${dot(15,127)}${dot(61,29)}${dot(137,29)}${dot(185,127)}`,
-    'grade-9':`<circle cx="100" cy="77" r="62" fill="${fill}"/>
-      <path d="M44.2 104L115 17L155.8 50Z" fill="white" fill-opacity=".72"/>
-      <path d="M100 77L115 17M100 77L130 131" stroke-dasharray="4 5" stroke-width="1.8"/>
-      <path d="M107.4 26.3L116.7 33.9 124.3 24.6"/>
-      ${dot(44.2,104)}${dot(115,17)}${dot(155.8,50)}${dot(100,77)}`,
     reference:`<path d="M100 47Q60 23 19 36V124Q62 111 100 134Q138 111 181 124V36Q140 23 100 47Z" fill="${fill}"/>
       <path d="M100 39Q68 16 28 24V112Q68 104 100 127Q132 104 172 112V24Q132 16 100 39V127" fill="white"/>
       <path d="M43 87V46L83 87ZM43 79H51V87" fill="${fill}"/>
@@ -150,45 +141,109 @@ function sectionDrawing(id) {
   return art;
 }
 
-function home() {
-  const cards = element('div', '', 'cards course-hub');
-  const captions={
-    methods:'Построения и способы решения задач',
-    'grade-8':'Площади, трапеции, касание и подобие',
-    'grade-9':'Окружности, высоты и биссектрисы',
-    reference:'Формулы, признаки, свойства и теоремы'
+const lastTopic = new Map();
+let lastGrade='grade-8';
+function rememberTopic(id){
+  lastGrade='grade-'+id[0];
+  lastTopic.set(lastGrade,id);
+}
+
+function home(grade=lastGrade) {
+  const lessons=listFor(grade);
+  const controls=element('nav','','course-tools');
+  controls.setAttribute('aria-label','Классы и материалы');
+  const tabs=element('div','','class-picks');
+  for(const section of sections.filter(s=>s.id.startsWith('grade-'))){
+    const tab=link(section.title,section.id);
+    if(grade===section.id)tab.setAttribute('aria-current','page');
+    tabs.append(tab);
+  }
+  controls.append(tabs);
+  for(const section of sections.filter(s=>!s.id.startsWith('grade-'))){
+    const resource=link('',section.id,'','course-resource');
+    resource.append(sectionDrawing(section.id),element('span',section.title));
+    controls.append(resource);
+  }
+
+  const layout=element('div','','course-browser');
+  const list=element('div','','lesson-picks');
+  list.id='lesson-choices';
+  const select=element('button','','lesson-toggle');
+  select.setAttribute('aria-controls',list.id);
+  select.setAttribute('aria-expanded','false');
+  select.onclick=()=>select.setAttribute('aria-expanded',String(select.getAttribute('aria-expanded')!=='true'));
+  list.onkeydown=e=>{
+    if(e.key==='Escape' && select.offsetWidth){
+      select.setAttribute('aria-expanded','false');
+      select.focus();
+    }
   };
-  sections.forEach(section => {
-    const tile=card(section.id,'',section.title,captions[section.id]);
-    tile.dataset.section=section.id;
-    tile.append(sectionDrawing(section.id));
-    cards.append(tile);
+  const preview=element('article','','lesson-preview');
+  preview.setAttribute('aria-live','polite');
+  const buttons=lessons.map((lesson,i)=>{
+    const number=lesson.id.replace('-','.');
+    const done=saved.has(lesson.id);
+    const button=element('button');
+    button.append(element('span',number),element('strong',lesson.title));
+    if(done){
+      const tick=element('span','✓','lesson-tick');
+      tick.setAttribute('aria-label','Пройдено');
+      button.append(tick);
+    }
+    button.onclick=()=>choose(i,true);
+    list.append(button);
+    return button;
   });
-  const credit = element('p', '', 'course-credit');
-  const author = element('a', 'Андрея Яковличева');
-  author.href = 'https://yakovlichev.ru/p/workbooks/';
+  function choose(i,save=false){
+    const lesson=lessons[i];
+    rememberTopic(lesson.id);
+    select.replaceChildren(element('span','Занятие '+lesson.id.replace('-','.')),element('span','Выбрать тему'));
+    select.setAttribute('aria-expanded','false');
+    if(save && select.offsetWidth)select.focus();
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    const meta=element('p','Занятие '+lesson.id.replace('-','.')+'　с. '+lesson.pages,'meta');
+    const actions=element('div','','lesson-actions');
+    const start=link('К занятию',grade,lesson.id);
+    start.href=url(start.hash,1);
+    actions.append(start);
+    for(const [key,title,count] of [
+      ['exercise','Упражнения',book.drills[lesson.id].length],
+      ['variant','Задачи № 25',book.tasks[lesson.id].length]
+    ]){
+      const a=link(title+' ('+count+')',grade,lesson.id);
+      const target=new URL(a.href);
+      target.searchParams.set(key,1);
+      a.href=target;
+      actions.append(a);
+    }
+    preview.replaceChildren(meta,element('h2',lesson.title),element('p',lesson.lead),
+      book.workbookFigure(lesson.id,0),actions);
+    if(save)history.replaceState(history.state,'',topicURL());
+  }
+  function topicURL(){
+    const target=url(route(grade));
+    target.searchParams.set('topic',lastTopic.get(grade));
+    return target;
+  }
+  const requested=new URLSearchParams(location.search).get('topic');
+  const index=lessons.findIndex(l=>l.id===(requested||lastTopic.get(grade)));
+  choose(Math.max(index,0));
+  layout.append(select,list,preview);
+  const credit=element('p','','course-credit');
+  const author=element('a','Андрея Яковличева');
+  author.href='https://yakovlichev.ru/p/workbooks/';
   credit.append('По задачнику ',author,' для ОГЭ № 25, редакция от '+edition+'.');
-  content.append(
-    intro('Сложная планиметрия', '', 'ОГЭ № 25'),
-    cards, credit
-  );
+  content.classList.add('course-home');
+  content.append(intro('Сложная планиметрия','','ОГЭ № 25'),controls,layout,credit);
+  return topicURL;
 }
 
 function catalog(section) {
-  const grid = element('div', '', 'cards course-list');
-  const items = listFor(section.id);
-  const grade = section.id.startsWith('grade-');
-  for (const item of items) {
-    const label = grade ? 'Занятие ' + item.id.replace('-','.') + '　с. '+item.pages +
-      (saved.has(item.id) ? ' – пройдено' : '') : '';
-    grid.append(card(section.id, item.id, item.title, item.cue ?? item.lead ?? item.intro, label));
+  const grid=element('div','','cards course-list');
+  for(const item of listFor(section.id)){
+    grid.append(card(section.id,item.id,item.title,item.cue??item.intro));
   }
-  content.append(link('← Все разделы','','','course-back'),intro(section.title, section.description));
-  if (grade) {
-    const count = items.filter(item => saved.has(item.id)).length;
-    content.append(element('p', 'Пройдено ' + count + ' из ' + items.length, 'course-count meta'));
-  }
-  content.append(grid);
+  content.append(link('← К занятиям','','','course-back'),intro(section.title,section.description),grid);
 }
 
 function back(section, item = '', title = section.title) {
@@ -471,7 +526,8 @@ async function render(focus=false) {
   const section = sections.find(entry=>entry.id===id);
   const item = itemId && section ? listFor(id).find(entry=>entry.id===itemId) : undefined;
   const grade = id?.startsWith('grade-');
-  if(grade && item && !book){
+  const browsing=current===route() || (grade && section && !itemId);
+  if((browsing || (grade && item)) && !book){
     content.setAttribute('aria-busy','true');
     try{book=await loadBook();}
     catch{
@@ -490,10 +546,12 @@ async function render(focus=false) {
   content.className = item?'reading':'catalog';
   const items = [], end = section?back(section,'','К урокам'):null;
   let stages = [];
-  if(current===route())home();
+  let topicURL;
+  if(browsing)topicURL=home(id);
   else if(!section||(itemId&&!item))content.append(intro('Страница не найдена'),link('К разделам курса','','','btn'));
   else if(!item)catalog(section);
   else {
+    if(grade)rememberTopic(item.id);
     const heading = intro(item.title);
     content.append(heading);
     if(id==='reference'){
@@ -520,6 +578,7 @@ async function render(focus=false) {
   const label = item && grade ? section.title+', урок '+lessonNumber(itemId) : item?section.title:'';
   shell({label,title:item?.title??section?.title??'Планиметрия',nav,items,stages,
     url:i=>{
+      if(topicURL)return topicURL();
       const target=url(current,item?i:undefined);
       const query=stages[i-1]?.query?.();
       if(query)target.searchParams.set(...query);
