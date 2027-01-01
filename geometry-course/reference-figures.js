@@ -265,3 +265,7 @@ export function referenceFigures(keys) {
   for (const key of keys) block.append(drawing(...figures[key]));
   return block;
 }
+
+export function referenceCaptions(keys) {
+  return keys.map(key=>figures[key][0]);
+}

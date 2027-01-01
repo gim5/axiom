@@ -1,5 +1,5 @@
 import {appendText} from './math.js?v=dec21';
-import {padButton} from './studio.js?v=dec21';
+import {padButton} from './studio.js?v=resources1';
 import {units} from './edition.js?v=dec21';
 import {checkAnswer} from './workbook-answer.js?v=dec21';
 

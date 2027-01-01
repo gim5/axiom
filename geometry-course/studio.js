@@ -112,7 +112,7 @@ export function mountShell() {
       history.replaceState(history.state,'',getURL(i+1));
       page.node.tabIndex = -1;
       page.node.focus({preventScroll:true});
-      if(page.pick && matchMedia('(max-width:800px)').matches)page.node.scrollIntoView({block:'start'});
+      if(page.pick && !page.pick.closest(".method-tabs") && matchMedia('(max-width:800px)').matches)page.node.scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
     }
   }
