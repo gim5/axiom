@@ -1,0 +1,234 @@
+/* Quadratic course only. The shared studio sheet and pad also serve geometry. */
+body.ax-one [hidden]{display:none!important}
+body.ax-one{--math:Cambria,"Times New Roman",serif;--muted:#54536c}
+:root:fullscreen body.ax-one main{width:min(94%,1320px);margin:0 auto}
+:root:fullscreen body.ax-one main>:is(.ax-top,#first-lesson,.ax-course){zoom:1}
+:root:fullscreen,:root.board-view{overflow-y:auto;background:#fafbfe}
+body.ax-one .ax-top button,.ax-one .ax-menu nav>*{gap:6px}
+body.ax-one .ax-menu nav a[aria-current]{background:#6432b8;color:white}
+body.ax-one .ax-menu section button{line-height:1.35}
+body.ax-one .ax-menu section button[aria-current]{color:#522999}
+body.ax-one .ax-menu>button{margin:14px 0}
+body.ax-one .ax-condition strong{min-width:0;max-height:30svh;overflow:auto;text-wrap:pretty}
+.ax-condition strong :is(span,b){color:inherit;font:inherit}
+body.ax-one .ax-condition strong:has(b,math){font-family:var(--math);font-weight:500}
+.ax-condition button{flex:none}
+body.ax-one .q-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.ax-one .ax-course{margin:0;padding:0}
+body.ax-one .q-page{
+  margin:0;padding:clamp(16px,2.4vw,36px);border:1px solid var(--line);border-radius:24px;
+  min-height:calc(100svh - 98px);display:flex;flex-direction:column;justify-content:center;
+  outline:none;background:white;color:var(--ink);font:500 clamp(18px,1.52vw,24px)/1.45 var(--sans);
+}
+body.ax-one .q-page :is(.panel,.pair){margin:0;padding:0;border:none;background:none;box-shadow:none;min-width:0}
+body.ax-one .q-page h2{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 24px;
+  color:var(--ink);font:740 clamp(24px,2.4vw,38px)/1.18 var(--sans);letter-spacing:-.032em;
+}
+body.ax-one .q-page h3{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 clamp(21px,2vw,30px)/1.35 var(--sans)}
+body.ax-one .q-page .ax-bottom{justify-content:space-between;margin-top:clamp(22px,4vh,46px)}
+body.ax-one .ax-bottom button:last-child,body.ax-one .q-page button.primary{background:#6432b8;color:white}
+body.ax-one .q-page p{max-width:none;color:inherit;text-wrap:pretty}
+body.ax-one .q-page .q-prompt{margin:0 0 22px;font:500 clamp(18px,1.65vw,25px)/1.45 var(--sans)}
+body.ax-one .q-page .panel{font:inherit;overflow-wrap:normal}
+body.ax-one .q-page button{min-height:44px;min-width:44px;font-family:var(--sans);cursor:pointer}
+body.ax-one .q-page button:disabled{cursor:default}
+body.ax-one .q-page .ax-pencil{
+  padding:0;width:44px;height:44px;display:inline-grid;place-items:center;flex:none;
+  color:#522999;background:white;border:1px solid #ded9ef;border-radius:12px;
+}
+body.ax-one .q-page .ax-pencil svg{margin:0;width:22px;height:22px;fill:none}
+body.ax-one .q-page .ax-pencil:hover{background:#eee9ff}
+body.ax-one .q-page .ax-pick:hover b{color:var(--accent)}
+body.ax-one .q-page details{font:clamp(21px,1.9vw,28px)/1.45 var(--math);color:var(--ink)}
+body.ax-one .q-page summary{
+  cursor:pointer;font:630 clamp(17px,1.4vw,21px)/1.4 var(--sans);color:#582ca1;min-height:44px;padding:12px 0;
+  list-style:inside disclosure-closed;
+}
+body.ax-one .q-page details[open]>summary{list-style-type:disclosure-open}
+body.ax-one .q-page summary::-webkit-details-marker{display:inline}
+body.ax-one .q-page details>div{color:inherit;padding:0 0 10px}
+body.ax-one .q-page .result p{margin:12px 0}
+body.ax-one .q-page .q-task{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}
+body.ax-one .q-page .q-task>b{font:clamp(26px,2.65vw,42px)/1.3 var(--math);min-width:0;text-wrap:pretty}
+body.ax-one .q-page .q-task>b.q-long{font-size:clamp(23px,2.15vw,34px)}
+body.ax-one .q-page math{font:1em var(--math);math-style:normal;vertical-align:middle}
+body.ax-one .q-page :is(.q-task,.ax-pick) math:has(mfrac){margin:.18em 0}
+body.ax-one .q-page .q-system{display:inline-flex;align-items:center;gap:.35em}
+body.ax-one .q-page .ax-pick b span{font:inherit;color:inherit}
+body.ax-one .q-page .q-system svg{width:.6em;height:2.9em;flex:none}
+body.ax-one .q-page :is(.q-formula,.q-system){font-family:var(--math)}
+/* Practice lists stay at the top even when the solution is expanded. */
+body.ax-one .q-practice-page{justify-content:flex-start;padding-top:clamp(24px,6vh,60px)}
+.q-pair{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;gap:12px 4%}
+.q-pair>*{min-width:0}
+body.ax-one .q-page .ax-problems>div:first-child{margin-top:0}
+body.ax-one .q-page .ax-problems>div{padding:4px 8px;gap:4px}
+body.ax-one .q-page .ax-pick{min-width:0;min-height:48px;line-height:1.24}
+body.ax-one .q-page .ax-pick b{font:clamp(22px,2vw,32px)/1.26 var(--math);text-wrap:pretty}
+body.ax-one .q-page .ax-pick b.q-long{font-size:clamp(20px,1.65vw,26px)}
+body.ax-one .q-page .q-work{border-left:1px solid var(--line);padding-left:6%;min-height:148px}
+body.ax-one .q-page .q-active{padding-top:7px;scroll-margin-top:12px}
+body.ax-one .q-active>details,body.ax-one .q-page .exercise>details{border-top:1px solid var(--line);margin-top:20px}
+body.ax-one .q-page .entry{display:flex;gap:10px;align-items:stretch}
+body.ax-one .q-page .entry input{min-width:0;flex:1;font:20px var(--math);border-radius:12px}
+body.ax-one .q-page .entry button{border-radius:12px;font:620 17px var(--sans)}
+body.ax-one .q-page form:not(.ax-typing) .symbols{display:none}
+body.ax-one .q-page .symbols{display:flex;flex-wrap:wrap;gap:5px}
+body.ax-one .q-page .symbols button{flex:0 0 44px;padding:0;font:600 19px var(--math)}
+body.ax-one .q-page .message{font:650 17px var(--sans)}
+body.ax-one .q-page .exercise details p{font:500 17px/1.45 var(--sans)}
+body.ax-one .q-page .q-final label{font:600 clamp(18px,1.6vw,24px) var(--sans)}
+body.ax-one .q-page .number{display:inline;width:auto;min-width:0;height:auto;background:none;font:650 17px var(--sans)}
+body.ax-one .q-page .number:after{content:')'}
+body.ax-one .q-page .q-set{display:block}
+body.ax-one .q-page .q-set svg{margin:0;width:100%;max-width:570px}
+body.ax-one .q-page .q-set+.q-set{margin-top:.4em}
+/* Function reader, comparisons and guided diagrams. */
+body.ax-one #second-lesson .plot-reader .pair,body.ax-one .q-page[data-card=compare] [data-step]{
+  display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:4%;align-items:center;
+}
+body.ax-one .q-page .plot-reader .pair{margin-top:16px}
+body.ax-one #plot .sketch{max-width:none;width:100%;margin:0}
+body.ax-one #function-name{font:clamp(26px,2.5vw,39px) var(--math)}
+body.ax-one #plots button,body.ax-one .q-page .switches button{
+  margin:0;padding:9px 14px;border:1px solid #ded9ef;border-radius:12px;background:white;color:#522999;font:600 16px/1.3 var(--sans);
+}
+body.ax-one #operators button{padding:6px;font:600 26px var(--math)}
+body.ax-one #plots button[aria-pressed=true],body.ax-one .q-page .switches button:is([aria-pressed=true],.primary){background:#6432b8;color:white;border-color:#6432b8}
+body.ax-one .q-page .switches{gap:7px;display:flex;flex-wrap:wrap;font:560 16px var(--sans)}
+body.ax-one .q-page .q-steps{padding:0;background:none;margin:0}
+body.ax-one .q-page .q-caption{font:650 clamp(20px,2vw,30px)/1.3 var(--sans);color:var(--ink)}
+body.ax-one .q-page figure{margin:0}
+body.ax-one .q-page figure svg{background:white}
+body.ax-one .q-page figure text{stroke:white}
+body.ax-one .q-page figcaption{font:24px var(--math)}
+body.ax-one .q-step-buttons{justify-content:flex-end}
+body.ax-one .q-page[data-card=compare] figure svg{max-width:100%}
+body.ax-one .q-page[data-card=compare] .panel>details{margin-top:14px}
+body.ax-one .q-page .q-ask{font:clamp(23px,2.1vw,34px)/1.35 var(--math)}
+body.ax-one .q-page[data-card=ex412] .q-steps{text-align:center}
+body.ax-one .q-page[data-card=ex412] figure svg{max-height:43vh}
+body.ax-one .q-page[data-card=ex412] .pair{align-items:center}
+body.ax-one .q-page[data-card=pair] .pair>div,.ax-one .q-page .rule{font:clamp(26px,2.6vw,42px)/1.4 var(--math)}
+body.ax-one .q-page[data-card=pair] .pair>div{padding:24px;background:#f6f2ff;border-radius:16px;text-align:center}
+/* Sign charts, notebook algorithms and homework. */
+body.ax-one .q-page .sign-grid{margin:18px auto;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+body.ax-one .q-page .sign-grid :is(th,td){border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+body.ax-one .q-page .sign-grid tr>*:last-child{border-right:none}
+body.ax-one .q-page .sign-grid tbody tr:last-child>*{border-bottom:none}
+body.ax-one .q-page .sign-grid tbody th{padding:4px}
+body.ax-one .q-page .sign-grid button{border-radius:9px;font:inherit}
+body.ax-one .q-page .sign-grid thead th{padding:9px 2px;color:var(--muted)}
+body.ax-one .q-page .sign-axis button{padding:8px}
+body.ax-one .q-page .sign-axis output{font:clamp(20px,2vw,29px) var(--math)}
+body.ax-one .q-page .track{align-items:center}
+body.ax-one .q-page .track:after{margin-right:12px}
+body.ax-one .q-page .track:before{content:'x';order:2;font:italic 18px var(--math);margin-left:-10px}
+body.ax-one .q-page .comparison strong{color:var(--accent);background:#f6f2ff}
+body.ax-one .q-page :is(.comparison,.probe) .primary{padding:12px 18px;font:600 17px var(--sans);border-radius:12px}
+body.ax-one .q-page .probe output{margin-bottom:16px}
+body.ax-one .q-page ol{font:500 clamp(17px,1.65vw,25px)/1.5 var(--sans)}
+body.ax-one .q-page li::marker{content:counter(list-item) ')  ';color:var(--accent);font-weight:660}
+body.ax-one .q-page[data-card=algorithm] h2{justify-content:center;text-align:center}
+body.ax-one .q-page[data-card=algorithm] li+li{margin-top:20px}
+body.ax-one .q-page[data-card=home]:not(.q-practice-page) .panel{font:clamp(22px,2.4vw,35px)/1.55 var(--math)}
+body.ax-one .q-page .oge-choice button{font:clamp(20px,2vw,30px) var(--math)}
+body.ax-one .q-page .oge-choice .rule{width:100%}
+body.ax-one .q-page .oge-choice output{font:650 17px var(--sans);min-height:22px}
+body.ax-one #second-lesson .options button{font-family:var(--math);border-radius:12px}
+body.ax-one #second-lesson .options{margin-top:20px}
+@media(min-width:801px){
+ body.ax-one .q-page .q-work{position:sticky;top:14px}
+}
+@media(max-width:800px){
+ body.ax-one main{padding-bottom:16px}
+ body.ax-one .q-page{min-height:calc(100svh - 80px);padding:16px}
+ body.ax-one .q-page h2{margin-bottom:18px;font-size:clamp(21px,5.8vw,28px)}
+ body.ax-one .q-page h3{font-size:19px}
+ body.ax-one .q-page .q-prompt{font-size:18px;margin-bottom:16px}
+ body.ax-one .q-page .q-task{gap:6px}
+ body.ax-one .q-page .q-task>b,body.ax-one #function-name{font-size:clamp(21px,5.8vw,28px)}
+ body.ax-one .q-page .q-task>b.q-long{font-size:clamp(19px,5.2vw,25px)}
+ body.ax-one .q-page .ax-pick b,body.ax-one .q-page .ax-pick b.q-long{font-size:clamp(17px,5.3vw,23px)}
+ body.ax-one .q-page .ax-problems>div{padding:4px}
+ body.ax-one .q-page .ax-pick{gap:6px;padding:4px}
+ body.ax-one .q-page .ax-pick>span{font-size:15px}
+ body.ax-one .q-page .q-work{padding:14px 0 0;border:0;border-top:1px solid var(--line);min-height:0}
+ body.ax-one .q-pair,body.ax-one .q-page .pair,body.ax-one #second-lesson .plot-reader .pair,
+ body.ax-one .q-page[data-card=compare] [data-step]{grid-template-columns:100%;gap:16px}
+ body.ax-one .q-page .entry{flex-wrap:wrap;gap:6px}
+ body.ax-one .q-page .entry input{padding:9px;font-size:18px}
+ body.ax-one .q-page .entry button{font-size:15px;padding:10px}
+ body.ax-one .q-page .q-steps .switches{justify-content:center;gap:6px}
+ body.ax-one .q-page .switches button,body.ax-one #plots button{font-size:15px;padding:6px 9px}
+ body.ax-one .q-page .sign-axis .switches button{padding:5px;font-size:14px}
+ body.ax-one .q-page .q-formula{font-size:1em}
+ body.ax-one .q-page details{font-size:19px}
+ body.ax-one .q-page .rule{font-size:clamp(21px,5.6vw,29px)}
+ body.ax-one .q-page .sign-grid thead th{padding:8px 0}
+ body.ax-one .q-page .sign-grid tbody th{padding:2px}
+ body.ax-one .q-page .comparison .rule{font-size:21px}
+ body.ax-one .q-page .q-caption{font-size:20px}
+ body.ax-one .q-page .ax-bottom{margin-top:20px}
+ body.ax-one .q-page .q-key{font-size:clamp(15px,4.7vw,22px)}
+}
+@media(max-width:370px){
+ body.ax-one .ax-bottom{gap:4px}
+ body.ax-one .ax-bottom button,body.ax-one .ax-bottom button:last-child{padding:9px;font-size:15px}
+ body.ax-one .ax-menu{padding:14px}
+ body.ax-one .q-page .sign-grid{font-size:12px}
+ body.ax-one .q-page .sign-grid button{padding:2px}
+}
+@media print{
+ body.ax-one :is(header,.toolbar,.lesson-heading,.ax-top,.ax-bottom,.ax-pencil,.back,footer,.to-bank,.symbols){display:none!important}
+ .q-page{min-height:auto!important;border:none!important}
+ .q-active details:not([open])>:not(summary){display:none!important}
+}
+body.ax-one .q-page .sign-grid tr>:first-child{width:21%}
+body.ax-one .q-page[data-card=multiplicity] .sign-grid tr>:first-child{width:32%}
+body.ax-one .q-page .sign-grid th{font-size:inherit}
+body.ax-one .q-page .cut>span{white-space:nowrap}
+body.ax-one .ax-condition strong{padding-block:3px}
+body.ax-one .ax-condition strong:focus{outline:none}
+body.ax-one .ax-condition strong:focus-visible{outline:2px solid #6633b8;outline-offset:1px}
+body.ax-one .ax-condition strong .q-system{display:inline-flex;align-items:center;vertical-align:middle;gap:.32em}
+body.ax-one .ax-condition .q-system svg{width:.6em;height:2.9em}
+body.ax-one .ax-condition strong math{font-family:var(--math);math-style:normal;vertical-align:middle;margin-block:.18em}
+body.ax-one .ax-condition strong .q-prompt{margin:0}
+@media (max-width:480px){
+  body.ax-one .ax-condition{display:grid;grid-template-columns:1fr 44px 44px}
+  body.ax-one .ax-condition strong{grid-column:1;grid-row:1}
+  body.ax-one .ax-condition span[role=status]{grid-row:2;grid-column:1/-1}
+  body.ax-one .ax-condition:has(strong math,strong .q-system) strong{font-size:17px}
+}
+body.ax-one .q-page button.q-paper{
+  display:block;margin-top:20px;padding:0;width:100%;border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;background-color:#fff;cursor:crosshair;
+}
+.q-paper:not(.plain){
+  background-image:linear-gradient(#e9edf8 1px,transparent 1px),linear-gradient(90deg,#e9edf8 1px,transparent 1px);
+  background-size:24px 24px;
+}
+body.ax-one .q-page button.q-paper:hover{border-color:var(--accent);filter:none}
+.q-paper canvas{display:block;width:100%;aspect-ratio:5/2}
+body.ax-one #second-lesson .q-pair{margin:0}
+@media(min-height:540px){
+  body.ax-one .ax-menu[open]{display:flex;flex-direction:column}
+  body.ax-one .ax-menu section{overflow-y:auto;overscroll-behavior:contain;padding:5px}
+  body.ax-one .ax-menu>button{margin-bottom:0}
+}
+@media(max-width:800px){
+  body.ax-one .ax-top{display:grid;grid-template-columns:1fr auto auto auto;gap:2px 6px}
+  body.ax-one .ax-top :is(a,button){grid-row:1/3}
+  body.ax-one .ax-top>span,body.ax-one .ax-top small{
+    display:block;grid-column:2;padding:0;border:0;white-space:nowrap;font-size:13px;
+    justify-self:center;margin:0;
+  }
+  body.ax-one .ax-top>span{grid-row:1;align-self:end}
+  body.ax-one .ax-top small{grid-row:2;align-self:start;color:var(--muted)}
+}
+@media(max-width:360px){
+  body.ax-one .ax-top{gap:2px 4px;font-size:13px}
+  body.ax-one .ax-top>span,body.ax-one .ax-top small{font-size:12px}
+}

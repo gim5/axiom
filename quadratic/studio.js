@@ -1,12 +1,21 @@
-import {openPad, pencil} from './pad.js?v=4';
+import {lessons,selectLesson} from './lesson.js?v=studio1';
+import {openPad,pencil} from './pad.js?v=6';
+import {coursePages} from './course-studio.js?v=1';
 
 const $ = s => document.querySelector(s);
-const root = $('#first-lesson');
+const root = lessons[0];
 const forms = [...root.querySelectorAll('.exercise')];
 const examples = [...root.querySelectorAll('.example')];
 if (forms.length === 8 && examples.length === 6) setup();
 
 function setup(){
+  const decks=lessons.map((lesson,i)=>i?coursePages(lesson,i+1,save):firstPages(save));
+  const links=[...$('.toolbar').children];
+  const cleanURL=()=>{
+    const url=new URL(location.pathname,location.origin);
+    if(new URLSearchParams(location.search).get('guest')==='1')url.searchParams.set('guest','1');
+    return url;
+  };
   const shell = document.createElement('div');
   shell.className='ax-top';
   shell.innerHTML='<a href="lessons.html#algebra" aria-label="Уроки алгебры"><img src="assets/topics/parabola.webp" alt="">Квадратные неравенства</a><span>Урок 1</span><small></small><button aria-label="Содержание" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg><span>Содержание</span></button><button aria-label="На весь экран">⛶</button>';
@@ -18,20 +27,51 @@ function setup(){
   document.body.append(drawer);
   drawer.querySelector('button').onclick=()=>drawer.close();
   drawer.onclick=e=>{if(e.clientX<drawer.getBoundingClientRect().left && e.detail)drawer.close()};
-  for(const node of $('.toolbar').children){
+  const tabs=links.map((node,i)=>{
     const link=node.cloneNode(true);
-    link.textContent=node.textContent.trim().split(' ').pop()+(node.disabled?' 🔒':'');
+    link.removeAttribute('aria-current');
+    link.textContent=i+1;
     link.setAttribute('aria-label',node.textContent);
-    link.onclick=()=>drawer.close();
+    link.title=lessons[i].dataset.topicTitle||node.textContent;
+    if(node.disabled){
+      link.innerHTML+='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3"/></svg>';
+    }else{
+      const url=cleanURL();
+      url.hash=node.hash;
+      url.searchParams.set('card','1');
+      link.href=url.href;
+      link.onclick=e=>{
+        if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+        e.preventDefault();
+        drawer.close();
+        if(i===lesson)return;
+        history.pushState(null,'',link.href);
+        route();
+        window.scrollTo(0,0);
+      };
+    }
     drawer.querySelector('nav').append(link);
+    return link;
+  });
+  let lesson,index,steps,pages;
+  const bottom=document.createElement('div');
+  bottom.className='ax-bottom';
+  bottom.innerHTML='<button>‹　Назад</button><button>Далее　→</button>';
+  const [back,next]=bottom.children;
+  function urlForPage(){
+    const url=cleanURL();
+    url.hash=links[lesson].hash;
+    url.searchParams.set('card',index+1);
+    pages[index].write?.(url.searchParams);
+    return url;
+  }
+  function save(){
+    history.replaceState(history.state,'',urlForPage());
   }
   const copy=document.createElement('button');
   copy.textContent='Скопировать ссылку';
   copy.onclick=async()=>{
-    const url=new URL(location.href);
-    url.searchParams.delete('stage');
-    url.searchParams.set('card',index+1);
-    if(index===4)url.searchParams.set('example',selected+1);
+    const url=urlForPage();
     try{await navigator.clipboard.writeText(url.href);copy.textContent='Ссылка скопирована'}
     catch{prompt('Ссылка на задание',url.href)}
   };
@@ -41,12 +81,86 @@ function setup(){
   screen.onclick=()=>$('.lesson-screen:not(.screen-size)').click();
   function sync(){
     const on=document.fullscreenElement || document.documentElement.classList.contains('board-view');
-    screen.textContent=on?'↙':'⛶';
+    screen.replaceChildren($('.lesson-screen:not(.screen-size) svg').cloneNode(true));
     screen.title=on?'Выйти из полноэкранного режима':'На весь экран';
     screen.setAttribute('aria-label',screen.title);
   }
   document.addEventListener('fullscreenchange',sync);
   document.addEventListener('boardchange',sync);
+
+  function go(i,params){
+    if(!pages[i])return;
+    index=i;
+    try{sessionStorage.setItem('ax:q'+(lesson+1),index)}catch{}
+    const page=pages[i];
+    for(const entry of pages)entry.section.hidden=entry.section!==page.section;
+    document.querySelectorAll('.ax-typing').forEach(el=>el.classList.remove('ax-typing'));
+    page.show?.(params);
+    steps.forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+    shell.querySelector('small').textContent=(i+1)+' из '+pages.length;
+    back.disabled=!i;
+    next.textContent=i===pages.length-1?'К урокам　→':'Далее　→';
+    (page.target||page.section).append(bottom);
+    if(!params){
+      save();
+      window.scrollTo(0,0);
+      page.section.tabIndex=-1;
+      page.section.focus({preventScroll:true});
+    }
+  }
+  back.onclick=()=>go(index-1);
+  next.onclick=()=>index===pages.length-1?location.assign('lessons.html#algebra'):go(index+1);
+  document.addEventListener('focusin',e=>{
+    if(e.target.matches('form.exercise input'))e.target.form.classList.add('ax-typing');
+  });
+  // Wait for the click to land before hiding symbols or the control below
+  // the input could move between pointerdown and pointerup.
+  document.addEventListener('click',e=>{
+    document.querySelectorAll('.ax-typing').forEach(form=>{
+      if(!form.contains(e.target))form.classList.remove('ax-typing');
+    });
+  });
+  document.addEventListener('keydown',e=>{
+    if($('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable=true],[role=slider]')||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented)return;
+    const keys=e.altKey?['PageUp','PageDown']:['ArrowLeft','ArrowRight'];
+    if(keys.includes(e.key)){e.preventDefault();go(index+(e.key===keys[0]?-1:1))}
+  });
+  function route(){
+    selectLesson();
+    if(drawer.open)drawer.close();
+    lesson=lessons.findIndex(el=>!el.hidden);
+    pages=decks[lesson];
+    shell.querySelector(':scope > span').textContent='Урок '+(lesson+1);
+    const title=lessons[lesson].dataset.topicTitle;
+    drawer.querySelector('strong').textContent='Урок '+(lesson+1)+(title?' – '+title:'');
+    tabs.forEach((b,j)=>j===lesson?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+    steps=pages.map(({title},i)=>{
+      const b=document.createElement('button');
+      b.textContent=(i+1)+')　'+title;
+      b.onclick=()=>{drawer.close();go(i)};
+      return b;
+    });
+    drawer.querySelector('section').replaceChildren(...steps);
+    const params=new URLSearchParams(location.search);
+    let initial=Number(params.get('card'))-1;
+    if(params.has('stage')){
+      const legacy=Number(params.get('stage'));
+      initial=lesson?pages.findIndex(p=>p.legacy===legacy):[0,2,3,4][legacy-1];
+    }
+    if(!lesson&&Number.isInteger(initial)&&initial>=5&&initial<=9)initial=4;
+    if(!params.has('stage')&&!params.has('card')){
+      try{initial=Number(sessionStorage.getItem('ax:q'+(lesson+1)))}catch{}
+    }
+    go(pages[initial]?initial:0,params);
+    sync();
+  }
+  document.body.classList.add('ax-one');
+  window.addEventListener('hashchange',route);
+  window.addEventListener('popstate',route);
+  route();
+}
+
+function firstPages(changed){
   const graph=$('#graph'), theory=$('#parabola'), practice=$('#solve');
   const chart=document.createElement('section');
   chart.append(...[...theory.children].slice(3));
@@ -73,18 +187,10 @@ function setup(){
       list.querySelectorAll('.ax-pick')[n].setAttribute('aria-pressed',j===n);
     });
     if(save){
-      const url=new URL(location.href);
-      url.searchParams.set('card','5');
-      url.searchParams.set('example',j+1);
-      history.replaceState(history.state,'',url);
+      changed();
       if(matchMedia("(max-width:800px)").matches) examples[j].scrollIntoView({block:"start"});else window.scrollTo(0,0);
     }
   }
-  const bottom=document.createElement('div');
-  bottom.className='ax-bottom';
-  bottom.innerHTML='<button>‹　Назад</button><button>Далее　→</button>';
-  const [back,next]=bottom.children;
-  let index=0;
   forms.forEach((f,i)=>{
     const launch=document.createElement('button');
     launch.type='button';
@@ -127,66 +233,18 @@ function setup(){
       detail.querySelector('.step-controls').append(show);
       detail.addEventListener('click',()=>{show.textContent=detail.querySelector('li[hidden]')?'Все шаги':'Сначала'});
     }
-    f.querySelector('input').addEventListener('focus',()=>f.classList.add('ax-typing'));
-    const msg=f.querySelector('.message');
-    new MutationObserver(()=>{
-      if(msg.textContent && !['Верно','Пока неверно'].includes(msg.textContent))
-        msg.textContent=f.dataset.state==='correct'?'Верно':'Пока неверно';
-    }).observe(msg,{childList:true});
   });
-  const steps=titles.map((title,i)=>{
-    const b=document.createElement('button');
-    b.textContent=(i+1)+')　'+title;
-    b.onclick=()=>{drawer.close();go(i)};
-    drawer.querySelector('section').append(b);
-    return b;
+  return titles.map((title,i)=>{
+    const section=[graph,graph,theory,chart,practice][i];
+    return {title,section,target:i<2?$('#warmup'):section,
+      show(params){
+        forms.slice(0,2).forEach((el,j)=>el.hidden=i!==j);
+        if(i!==4)return;
+        const old=Number(params?.get('card'));
+        const n=old>5 && old<=10 ? old-5 : Number(params?.get('example'))-1;
+        selectExample(Number.isInteger(n)&&n>=0&&n<examples.length?n:selected,false);
+      },
+      write(params){if(i===4)params.set('example',selected+1)}
+    };
   });
-  function go(i,save=true){
-    if(i<0||i>=titles.length)return;
-    index=i;
-    forms.forEach(f=>f.classList.remove("ax-typing"));
-    const section=[graph,graph,theory,chart][i]||practice;
-    for(const el of [graph,theory,chart,practice])el.hidden=el!==section;
-    forms.slice(0,2).forEach((el,j)=>el.hidden=i!==j);
-    if(i===4)selectExample(selected,false);
-    steps.forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
-    shell.querySelector('small').textContent=(i+1)+' из '+titles.length;
-    back.disabled=!i;
-    next.textContent=i===4?'К урокам　→':'Далее　→';
-    (i<2?$("#warmup"):section).append(bottom);
-    if(save){
-      const url=new URL(location.href);
-      url.searchParams.set('card',i+1);
-      if(i===4)url.searchParams.set('example',selected+1);else url.searchParams.delete('example');
-      history.replaceState(history.state,'',url);
-      try{sessionStorage.setItem('ax:q1',i)}catch{}
-      window.scrollTo(0,0);
-      section.tabIndex=-1;
-      section.focus({preventScroll:true});
-    }
-  }
-  back.onclick=()=>go(index-1);
-  next.onclick=()=>index===4?location.assign('lessons.html#algebra'):go(index+1);
-  document.addEventListener('keydown',e=>{
-    if(root.hidden||$('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable=true]')||e.ctrlKey||e.metaKey||e.shiftKey)return;
-    const keys=e.altKey?['PageUp','PageDown']:['ArrowLeft','ArrowRight'];
-    if(keys.includes(e.key)){e.preventDefault();go(index+(e.key===keys[0]?-1:1))}
-  },true);
-  function route(){
-    document.body.classList.toggle('ax-one',!root.hidden);
-    shell.hidden=root.hidden;
-    if(drawer.open)drawer.close();
-    if(root.hidden)return;
-    const params=new URLSearchParams(location.search);
-    let initial=Number(params.get('card'))-1;
-    if(params.has('stage'))initial=[0,2,3,4][Number(params.get('stage'))-1]??0;
-    if(!Number.isInteger(initial)||initial<0||initial>9){
-      try{initial=Number(sessionStorage.getItem('ax:q1'))||0}catch{initial=0}
-    }
-    const j=initial>4?initial-4:Number(params.get('example'))-1;
-    selected=Number.isInteger(j)&&j>=0&&j<6?j:0;
-    go(Math.min(initial,4),false);sync();
-  }
-  window.addEventListener('hashchange',route);
-  route();
 }

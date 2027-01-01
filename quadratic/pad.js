@@ -11,7 +11,61 @@ function near(p,points,r){
     return distance(p,{x:a.x+t*dx,y:a.y+t*dy})<r;
   });
 }
-export function openPad(id,title,figure,{geometry=false}={}){
+// Canvas cannot draw MathML directly. Keep each fraction together while
+// wrapping the caption, including fractions nested in a longer question.
+function layoutCaption(heading,width){
+  const copy=heading.cloneNode(true);
+  copy.querySelectorAll('msqrt').forEach(root=>root.replaceWith('√('+root.textContent+')'));
+  copy.querySelectorAll('br').forEach(br=>br.replaceWith(' '));
+  copy.querySelector('.q-formula')?.before(' \n ');
+  const parts=[];
+  copy.querySelectorAll('mfrac').forEach(f=>{
+    parts.push([...f.children].map(c=>c.textContent));
+    f.replaceWith(' §'+parts.length+' ');
+  });
+  const measure=document.createElement('canvas').getContext('2d');
+  const font='bold 22px Arial';
+  measure.font=font;
+  const rows=[];
+  let row;
+  for(const word of copy.textContent.trim().replace(/ *\n */g,' ¶ ').split(/\s+/)){
+    if(word==='¶'){row=null;continue}
+    const pair=word.startsWith('§')&&parts[Number(word.slice(1))-1];
+    const w=pair?Math.max(...pair.map(t=>measure.measureText(t).width))+8:measure.measureText(word).width;
+    if(!row||row.w+w>width){
+      row={w:0,h:30,items:[]};
+      rows.push(row);
+    }
+    if(pair)row.h=62;
+    row.items.push({x:30+row.w,w,pair,word});
+    row.w+=w+6;
+  }
+  return {
+    height:rows.reduce((sum,r)=>sum+r.h,0),
+    draw(ctx){
+      ctx.save();
+      ctx.font=font;ctx.fillStyle='#191632';ctx.textBaseline='middle';
+      let y=18;
+      for(const row of rows){
+        const mid=y+row.h/2;
+        for(const {x,w,pair,word} of row.items){
+          if(!pair)ctx.fillText(word,x,mid,width);
+          else{
+            ctx.textAlign='center';
+            ctx.fillText(pair[0],x+w/2,mid-15);
+            ctx.fillRect(x,mid-1,w,2);
+            ctx.fillText(pair[1],x+w/2,mid+15);
+            ctx.textAlign='start';
+          }
+        }
+        y+=row.h;
+      }
+      ctx.restore();
+    }
+  };
+}
+
+export function openPad(id,title,figure,{geometry=false,preview}={}){
   // The algebra graph is 480 × 288. Geometry boards keep their own aspect ratio.
   const box=figure?.viewBox.baseVal;
   const figureHeight=geometry&&box?.width?480*box.height/box.width:288;
@@ -21,7 +75,8 @@ export function openPad(id,title,figure,{geometry=false}={}){
   dlg.innerHTML='<div class="ax-condition"><strong></strong><span role="status"></span></div><div class="ax-paper"><div class="ax-source"></div><canvas aria-label="Полотно для решения"></canvas></div><div class="ax-tools"></div><div class="ax-zoom"></div>';
   document.body.append(dlg);
   const [head,paper,tools,zoom]=dlg.children;
-  head.firstChild.textContent=title;
+  if(typeof title==='string')head.firstChild.textContent=title;
+  else head.firstChild.append(...title.childNodes);
   const [source,canvas]=paper.children;
   if(figure){
     const copy=figure.cloneNode(true);
@@ -35,7 +90,7 @@ export function openPad(id,title,figure,{geometry=false}={}){
   let strokes=[],x=0,y=0,z=1,grid=true,tool=0,color=1,width=3,space=false;
   const history=[],redo=[],pointers=new Map();
   let active=null,gesture=null,frame=0;
-  const warning=()=>head.querySelector('span').textContent='Не удалось сохранить на устройстве';
+  const warning=()=>head.querySelector('[role=status]').textContent='Не удалось сохранить на устройстве';
   try{
     const data=JSON.parse(localStorage.getItem(key));
     if(data){({strokes,x,y,z,grid}=data)}
@@ -53,33 +108,27 @@ export function openPad(id,title,figure,{geometry=false}={}){
     b.type='button';b.title=label;b.setAttribute('aria-label',label);
     b.innerHTML=content;b.onclick=fn;parent.append(b);return b;
   }
-  async function exportImage(){
+  function bounds(){
     // Render in world coordinates, including marks outside the current viewport.
     let left=0,top=0,right=figure?480:0,bottom=figure?figureHeight:0;
     for(const s of strokes)for(const path of [s.points,...(s.more||[])])for(const p of path){
       left=Math.min(left,p.x);top=Math.min(top,p.y);
       right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);
     }
+    return {left,top,right,bottom};
+  }
+  async function exportImage(){
+    const {left,top,right,bottom}=bounds();
     const w=Math.max(700,right-left+80);
-    const lines=[''];
-    if(geometry){
-      const measure=document.createElement('canvas').getContext('2d');
-      measure.font='bold 22px Arial';
-      for(const word of title.split(/\s+/)){
-        const line=(lines.at(-1)+' '+word).trim();
-        if(measure.measureText(line).width>w-60)lines.push(word);
-        else lines[lines.length-1]=line;
-      }
-    }else lines[0]=title;
-    const extra=(lines.length-1)*30;
+    const caption=layoutCaption(head.firstChild,w-60);
+    const extra=Math.max(0,caption.height-30);
     const h=Math.max(400,bottom-top+144+extra);
     const ratio=Math.min(2,3800/w,3800/h);
     const out=document.createElement('canvas');
     out.width=Math.ceil(w*ratio);out.height=Math.ceil(h*ratio);
     const ctx=out.getContext('2d');
     ctx.scale(ratio,ratio);ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
-    ctx.font='bold 22px Arial';ctx.fillStyle='#191632';
-    lines.forEach((line,i)=>ctx.fillText(line,30,40+i*30,w-60));
+    caption.draw(ctx);
     ctx.translate(40-left,100+extra-top);
     if(grid){
       ctx.fillStyle='#dce4f6';
@@ -100,7 +149,7 @@ export function openPad(id,title,figure,{geometry=false}={}){
     const a=document.createElement('a');
     a.download=id+'.png';a.href=out.toDataURL();a.click();
   }
-  button(head,'Сохранить PNG',svg('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'),()=>exportImage().catch(()=>head.querySelector('span').textContent='Ошибка экспорта'));
+  button(head,'Сохранить PNG',svg('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'),()=>exportImage().catch(()=>head.querySelector('[role=status]').textContent='Ошибка экспорта'));
   button(head,'Закрыть черновик','×',()=>dlg.close());
   const tip=document.createElement('div');
   tip.className='ax-tip';tip.setAttribute('role','status');paper.append(tip);
@@ -454,11 +503,25 @@ export function openPad(id,title,figure,{geometry=false}={}){
   const observer=new ResizeObserver(render);
   const close=()=>dlg.close();
   window.addEventListener('hashchange',close);
-  dlg.onclose=()=>{clearTimeout(timer);save();observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('hashchange',close);dlg.remove()};
+  dlg.onclose=()=>{
+    clearTimeout(timer);save();observer.disconnect();cancelAnimationFrame(frame);
+    window.removeEventListener('hashchange',close);
+    if(preview){
+      const ctx=preview.getContext('2d');
+      preview.width=960;preview.height=384;
+      const {left,top,right,bottom}=bounds();
+      const scale=Math.min(1,920/(right-left||1),344/(bottom-top||1));
+      ctx.translate(480-(right+left)*scale/2,192-(bottom+top)*scale/2);
+      ctx.scale(scale,scale);
+      paint(ctx,strokes);
+      preview.parentElement.classList.toggle('plain',!grid);
+    }
+    dlg.remove();
+  };
   dlg.showModal();
   if(figure&&x===0&&y===0&&z===1){
     const fit=geometry?Math.max(.25,(canvas.clientHeight-145)/figureHeight):1;
     z=Math.min(1,canvas.clientWidth/480,fit);
   }
-  observer.observe(paper);render();
+  observer.observe(paper);controls();render();
 }

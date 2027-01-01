@@ -1,5 +1,5 @@
-import {buildLessons} from './course.js?v=interval14';
-import {setupSecondLesson} from './second.js?v=practice3';
+import {buildLessons} from './course.js?v=studio1';
+import {setupSecondLesson} from './second.js?v=studio1';
 import {diagnose} from './check.js?v=intervals6';
 
 const $ = selector => document.querySelector(selector);
@@ -49,8 +49,13 @@ function question(problem, i, practice = false) {
     <div class="message" id="message-${i}" role="status"></div>`;
   const input = form.querySelector('input');
   const message = form.querySelector('.message');
+  const hint = document.createElement('details');
+  hint.hidden = true;
+  hint.innerHTML = '<summary>Подсказка</summary><p></p>';
+  if (practice && !problem.final) form.append(hint);
   function feedback(result) {
-
+    hint.hidden = true;
+    hint.open = false;
     form.dataset.state = result;
     input.setAttribute('aria-invalid', String(Boolean(result && result !== 'correct')));
     if (practice) {
@@ -116,7 +121,13 @@ function question(problem, i, practice = false) {
   }
   form.onsubmit = event => {
     event.preventDefault();
-    feedback(diagnose(problem,input.value,true));
+    const result = diagnose(problem,input.value,true);
+    feedback(result);
+    if (result !== 'correct' && message.textContent && !problem.final && practice) {
+      hint.querySelector('p').textContent = message.textContent;
+      hint.hidden = false;
+    }
+    message.textContent = result === 'correct' ? 'Верно' : 'Пока неверно';
   };
   return form;
 }
@@ -385,9 +396,9 @@ $('#practice').addEventListener('click', event => {
 });
 
 setupSecondLesson({question, sketch, frac});
-const lessons = [$('#first-lesson'), $('#second-lesson'), ...buildLessons(question, frac, sketch)];
+export const lessons = [$('#first-lesson'), $('#second-lesson'), ...buildLessons(question, frac, sketch)];
 const links = [...document.querySelectorAll('.toolbar a')];
-function selectLesson() {
+export function selectLesson() {
   const index = Math.max(0, links.findIndex(link => link.hash === location.hash));
   lessons.forEach((lesson,i) => {
     lesson.hidden = i !== index;
@@ -403,5 +414,4 @@ for (const link of [...links, $('footer a:last-child')]) {
     if (link.hash === location.hash) window.scrollTo(0,0);
   });
 }
-window.addEventListener('hashchange', selectLesson);
 selectLesson();

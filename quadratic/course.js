@@ -1,4 +1,4 @@
-import {thirdLesson,bindThird} from './third.js?v=41';
+import {thirdLesson,bindThird} from './third.js?v=studio1';
 const root = value => `<math><msqrt><mtext>${value}</mtext></msqrt></math>`;
 const quotient = (a,b) => `<math display="inline"><mstyle displaystyle="true"><mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac></mstyle></math>`;
 const fraction = (a,b) => quotient(`<mtext>${a}</mtext>`,`<mtext>${b}</mtext>`);
@@ -143,13 +143,13 @@ function bindIntervals(lesson) {
       const ok=button.value===box.dataset.key;
       box.querySelectorAll('button').forEach(b=>b.removeAttribute('data-result'));
       button.dataset.result=ok?'correct':'wrong';
-      box.querySelector('output').textContent=ok?'Верно!':'Проверьте нули, границы и знак между нулями.';
+      box.querySelector('output').textContent=ok?'Верно':'Пока неверно';
     };
   });
 }
 
 export function buildLessons(question,frac,sketch) {
-  const training = (title='Самопроверка') => section(title,'<div class="pair"></div>');
+  const training = (title='Самопроверка') => section(title,'<div class="pair training"></div>');
   // Coefficients describe the equivalent quadratic on the full real line.
   const practice = {
     3: [],
@@ -396,7 +396,7 @@ export function buildLessons(question,frac,sketch) {
     if (i===0) bindThird(lesson,question);
     practice[i+3].forEach(([label,a,b,c,op],j)=>{
       const data = Array.isArray(a) ? {roots:a,op:b,poles:c} : {a,b,c,op};
-      lesson.querySelector('.pair').append(question({...data,label,number:j+1},`${i+3}-${j+1}`,true));
+      lesson.querySelector('.training').append(question({...data,label,number:j+1},`${i+3}-${j+1}`,true));
     });
     for (const group of lesson.querySelectorAll('.switcher')) {
       const buttons = group.querySelectorAll(':scope > .switches > button');

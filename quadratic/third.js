@@ -2,8 +2,8 @@
 function stages(items) {
   return `<div class="q-steps">${items.map(([name,body],i)=>`<div ${i?'hidden':''} data-step>
     <div class="q-caption">${name}</div>${body}</div>`).join('')}
-    <div class="switches"><button type="button" disabled>Назад</button>
-    <span aria-live="polite">1 из ${items.length}</span><button type="button" class="primary">Далее</button></div></div>`;
+    <div class="switches"><button type="button" disabled>Шаг назад</button>
+    <span aria-live="polite">1 из ${items.length}</span><button type="button" class="primary">Следующий шаг</button></div></div>`;
 }
 
 function compare(simple,step) {
@@ -102,7 +102,7 @@ export function bindThird(lesson,question) {
       slides[i].hidden = false;
       index = i;
       prev.disabled = i === 0;
-      next.textContent = i === slides.length-1 ? 'Сначала' : 'Далее';
+      next.textContent = i === slides.length-1 ? 'Сначала' : 'Следующий шаг';
       box.querySelector('[aria-live]').textContent = `${i+1} из ${slides.length}`;
     }
     prev.onclick = () => show(index-1);
@@ -123,14 +123,15 @@ export function bindThird(lesson,question) {
     <div class="entry"><input id="q-count" inputmode="numeric" autocomplete="off" placeholder="Введи число">
     <button class="primary">Проверить</button></div><div class="message" role="status"></div>`;
   const input = count.querySelector('input'), msg = count.querySelector('.message');
-  input.oninput = () => {count.dataset.state = ''; msg.textContent = '';};
+  input.oninput = () => {count.dataset.state = ''; msg.textContent = ''; input.removeAttribute('aria-invalid');};
   count.onsubmit = event => {
     event.preventDefault();
     const s = input.value.trim();
     const valid = /^[0-9]+$/.test(s);
     const ok = valid && Number(s) === 5;
     count.dataset.state = ok?'correct':'wrong';
-    msg.textContent = ok?'Верно!':!valid?'Введи целое неотрицательное число.':'Перечисли целые точки. Проверь обе границы.';
+    msg.textContent = ok ? 'Верно' : 'Пока неверно';
+    input.setAttribute('aria-invalid',String(!ok));
   };
   lesson.querySelector('.q-final').append(question({a:1,b:-4,c:0,op:'≤',label:'Множество решений',number:1,final:true},'3-final',true),count);
 }

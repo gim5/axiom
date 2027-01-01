@@ -143,7 +143,7 @@ function options(id, choices, correct) {
     button.onclick = () => {
       for (const item of box.querySelectorAll('button')) item.removeAttribute('data-state');
       button.dataset.state = i === correct ? 'correct' : 'wrong';
-      status.textContent = i === correct ? 'Верно!' : 'Пока неверно.';
+      status.textContent = i === correct ? 'Верно' : 'Пока неверно';
     };
     box.append(button);
   });
