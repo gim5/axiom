@@ -1,0 +1,46 @@
+.build-graph {
+  --parabola:#6633b8;
+  --straight:#007e76;
+  --crossing:#ad2947;
+  gap:clamp(16px,2.4vw,36px);
+}
+.build-graph .given {gap:8px}
+.build-graph figcaption {display:none}
+.build-graph .values th:first-child {width:29%;white-space:nowrap}
+.build-graph .values tbody th {background:none}
+.build-graph .values tbody tr:first-child th {color:var(--parabola)}
+.build-graph .values tbody tr:last-child th {color:var(--straight)}
+.build-graph input[aria-invalid=true] {border-color:#b13327;background:#fff2eb}
+.build-graph .build-tools {display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.build-tools [data-value="1"] {--curve:var(--parabola)}
+.build-tools [data-value="2"] {--curve:var(--straight)}
+.build-tools [data-value="points"] {--curve:var(--crossing)}
+#sheet .build-tools button {padding:8px 12px;color:var(--curve)}
+#sheet .build-tools button[aria-pressed=true] {
+  background:var(--curve);
+  border-color:var(--curve);
+  color:white;
+  box-shadow:none;
+}
+.build-status {display:grid;gap:10px}
+.build-status:not(:has(>div)) {display:none}
+.build-proof .math {display:grid;grid-template-columns:4.5em 1fr}
+.build-proof .math:last-child {margin-bottom:5px}
+@media(max-width:1000px){
+  #sheet .build-tools button {padding:7px 8px;font-size:15px}
+}
+@media(max-width:800px){
+  .build-graph {gap:13px}
+  .build-graph .plane {max-height:clamp(230px,32svh,350px)}
+  .build-graph .values th,.build-graph .values td {height:46px}
+  .build-graph .values thead th {height:34px}
+  .build-graph .values input {min-height:42px}
+  .build-graph .task {gap:10px}
+}
+@media(max-width:420px){
+  .build-graph .values {font-size:18px}
+  #sheet .build-tools button {padding:6px 7px;font-size:14px}
+  .build-proof .math {font-size:18px}
+}
+
+.build-graph .crossings tr>:is(:nth-child(3),:nth-child(6)){background:#fff0f3;color:#99223f}

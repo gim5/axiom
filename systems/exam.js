@@ -61,6 +61,17 @@ function score(tasks,answers) {
       equal(a.v.bound,0)&&a.counts.every((count,k)=>count===tasks[i].counts[k]);
   });
 }
+function diagnosis(task,answer,i,result) {
+  if(result==null)return 'Задание пропущено. Выполни его в повторной тренировке.';
+  if(result)return i===2?'Граница и число решений во всех случаях верны.':'Найдены все решения.';
+  if(i<2)return checkPairs(task.spec,answer.rows,answer.none).text;
+  if(!equal(answer.v.bound,0))return 'Пересмотри границу. При каком положении прямой получается ровно одна общая точка?';
+  const k=task.counts.findIndex((count,k)=>count!==answer.counts[k]);
+  return ['Проверь случай ниже границы.','Проверь саму границу.','Проверь случай выше границы.'][k]+
+    ' Сравни положение прямой с вершиной и направлением ветвей параболы.';
+}
+const practice=[['Повторить подстановку','l1-c07'],['Повторить выбор знаков','l3-c05'],['Повторить пересечения','l2-c01']];
+
 function boardTask(t,i,j) {
   return `<section><div>${esc(t.title)}${padButton(i+'-'+j)}</div>${problem(t.lines)}
     </section>`;
@@ -98,12 +109,12 @@ export function examView(db,d) {
   const left=`<h2>${esc(set[j].title)}</h2>${problem(set[j].lines)}${padButton(i+'-'+j)}`;
   if(run.done){
     const results=score(set,run.answers);
-    const review=results[j]==null?'Задание пропущено. Выполни его в повторной тренировке.':
-      (results[j]?'Верно. ':'Пока неверно. ');
+    const review=diagnosis(set[j],a,j,results[j]);
+    const [label,target]=practice[j];
     return nav+two(left,`<h2>${run.repeat?'Повторная тренировка':'Первая попытка'}</h2>
-      <p>Полностью верно ${results.filter(Boolean).length} из 3. Способ решения проверь в тетради.</p>
+      <p>Верно выполнено заданий ${results.filter(Boolean).length} из 3. Способ решения проверь в тетради.</p>
       <div class="feedback ${results[j]?'yes':'neutral'}">${fmt(review)}</div>
-      <div class="actions">${primary('again','Повторить') }${run.repeat?btn('exam-first','Первая попытка'):''}</div>`);
+      <div class="actions">${results[j]?'':btn('retry',label,target)}${primary('again','Новая попытка')}${run.repeat?btn('exam-first','Первая попытка'):''}</div>`);
   }
   return nav+two(left,`<h2>${j<2?'Запиши все решения.':'Когда меняется число решений?'}</h2>
     ${j===2?parameter(a):pairRows(a)}

@@ -1,0 +1,65 @@
+.first-lesson .inspector{margin-top:8px;width:100%}
+.first-lesson .holds{color:var(--green)}
+.first-lesson .fails{color:#9e321d}
+.first-lesson .derivation,.first-chain,.first-review{display:grid;gap:10px}
+.first-lesson .derivation{justify-items:start}
+.first-lesson .derivation strong{color:var(--accent);background:var(--soft);border-radius:10px;padding:8px 12px;font-weight:500}
+.first-lesson .derivation p{max-width:36em}
+.first-lesson .first-chain{color:#462581;border-top:1px solid #dcd7ed;padding-top:16px;justify-items:center}
+.first-lesson .first-stages{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.first-lesson .matching{max-width:100%}
+#work.first-lesson .match .given{background:none;padding:0;min-height:0}
+#work.first-lesson .match .feedback{text-align:left}
+#sheet .first-lesson .first-options button{font:clamp(22px,1.8vw,30px)/1.2 var(--math)}
+#sheet .first-lesson .first-options button[aria-pressed=true]{color:#522595}
+.first-lesson .exercise{flex-wrap:wrap;row-gap:6px;padding:16px 8px}
+.first-lesson .exercise small{flex:0 0 100%;text-align:left;padding-left:9px;color:#5a4783}
+.first-lesson .exercise:has(.system) b{align-self:center}
+.first-lesson .exercise .system{padding-right:7px}
+.first-lesson .first-review p{font-size:1.15em}
+@media(min-width:801px) and (max-height:820px){
+  #sheet .first-lesson .first-options button{padding-block:8px}
+  .first-lesson .given:has(.inspector),.first-lesson .given:has(.first-chain){padding:20px 10px}
+  .first-lesson .derivation{gap:7px}
+  .first-lesson .exercise{padding-block:10px}
+  .first-lesson .matching{gap:8px}
+  .first-lesson .match .given{gap:9px}
+}
+@media(max-width:800px){
+  .first-lesson .given:has(.inspector){padding-inline:6px}
+  .first-lesson .match .given{gap:10px}
+  .first-lesson .match .feedback,.first-lesson .match .actions{grid-column:1/-1}
+  #sheet .first-lesson .first-stages button{padding:7px 8px;font-size:14px;min-width:0}
+  .first-lesson .first-stages{gap:4px}
+  .first-lesson .derivation .math{font-size:21px}
+  .first-lesson .first-chain{gap:5px;padding-top:10px}
+  #sheet .first-lesson .inspector .options button{padding:5px;font-size:18px}
+  .first-lesson .exact-graph .plane{max-height:31svh}
+  .first-lesson .exercise{padding:10px}
+  #sheet .first-lesson .first-options button{font-size:21px;padding-block:9px}
+}
+
+#sheet [data-act=first-rule]{padding:6px;border-radius:50%;font-size:21px}
+#info .first-rule h3{margin:18px 0 4px;font-size:1.04em;color:var(--accent)}
+#info .first-rule p,#info .first-rule ol{margin:0}
+#info .first-rule ol{padding-left:1.4em}
+#info .first-rule li+li{margin-top:5px}
+#sheet [data-act=paper-done]{font-size:15px}
+@media(min-width:801px) and (max-height:820px){
+  #work.first-lesson:has(.worksheet){gap:8px}
+  .first-lesson .worksheet{gap:12px}
+  .first-lesson .exercise{padding-block:8px}
+}
+@media(max-width:800px){
+  #heading:has([data-act=first-rule]) h1{min-width:120px}
+  .first-lesson .with-graph .compact{display:none}
+  .first-lesson .with-graph .plane{max-height:30svh}
+  .first-lesson .with-graph{gap:12px}
+  .first-lesson .task{gap:10px}
+  #sheet .first-lesson .options.first-options{gap:7px}
+  #sheet .first-lesson .matching button{padding-inline:6px}
+  #sheet .first-lesson .first-options button{padding-block:6px}
+  #sheet .first-lesson .match .feedback{padding:10px}
+  #sheet .first-lesson .first-stages button{padding-inline:6px}
+  .first-lesson .match .thumbnail svg{max-height:12vh}
+}

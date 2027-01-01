@@ -16,9 +16,10 @@ export const coordinate = ([x,y]) =>
     `≈ (${decimal(x)}; ${decimal(y)})` : `(${decimal(x)}; ${decimal(y)})`;
 const purple='#6633b8', teal='#007e76', ink='#464562', coral='#bd3d54';
 const limits = f => f==='solve' ? [-3,6,-2,10] :
-  ['a','radius','horizontal','mini'].includes(f) ? [-5,5,-5,5] :
+  f==='horizontal'?[-4,4,-4,5]:
+  ['a','radius','worksheet','mini'].includes(f) ? [-5,5,-5,5] :
   f==='c' ? [-3,4,-4,6] : [-3,4,-3,7];
-function plane(f) {
+export function plane(f) {
   const [l,r,b,t] = limits(f);
   const w=420,h=410,pad=f==='mini'?28:32;
   const scale=Math.min((w-2*pad)/(r-l),(h-2*pad)/(t-b));
@@ -74,7 +75,7 @@ export function graph(f, {k=0,points=[],parts=3,mini,marks=[],active=-1,labels=t
     curves.push(circle(f==='radius'?Math.abs(k):3));
     tags.push([f==='radius'?'x² + y² = '+k*k:'x² + y² = 9',purple]);
     if(f==='a') draw(()=>k/10,teal,'y = '+decimal(k/10));
-  } else if(f!=='blank'){
+  } else if(f!=='blank'&&f!=='worksheet'){
     if(parts&1) draw(f==='solve'?x=>x*x-2*x:x=>x*x,purple,f==='solve'?'y = x² − 2x':'y = x²');
     if(parts&2) {
       if(f==='horizontal') draw(()=>k,teal,'y = '+decimal(k));

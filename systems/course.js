@@ -1,26 +1,17 @@
-import {tasks} from './tasks.js';
+import {guidedView,guidedStatus,guidedDraft,ruleFor,labStage} from './guided.js';
+import {labAction,labInput,checkLab} from './labs.js';
 import {exercise} from './exercises.js';
 import {lessons,lookup,assignment} from './content.js';
 import {store} from './state.js';
-import {pastePair,equal} from './check.js';
-import {graph,graphPoint,coordinate,decimal} from './graphs.js';
-import {init,render,evaluate,complete,btn,padButton,esc,fmt,problem} from './view.js';
+import {pastePair} from './check.js';
+import {graph} from './graphs.js';
+import {init,evaluate,complete,btn,padButton,esc,fmt,problem} from './view.js';
 import {openPad} from '../quadratic/pad.js?v=systems2';
 import {readPaper,examView,examAction,examInput} from './exam.js';
 
-const titles={
-  'l1-c03':'Решите систему графически','l1-c07':'Метод подстановки',
-  'l1-c10':'Приближённый или точный ответ?','l2-c03':'Число общих точек','l2-c09':'Одна общая точка?',
-  'l3-c02':'Знаки координат','l3-c04':'Равносильны ли условия?','l3-c10':'Исключение переменной',
-  'l4-c05':'Возвращаемся к x и y','l4-c10':'Какие пары допустимы?','l5-c05':'Сравните два уравнения','l5-c08':'Задача на выходе'
-};
-for(const lesson of lessons)for(const c of lesson.cards){
-  if(!tasks[c.id])continue;
-  c.title=titles[c.id]||c.title;
-  const first=c.stages[0],last=c.stages.at(-1);
-  c.stages=[first.kind==='lab'||c.id==='l1-c01'?first:last.kind==='pairs'&&!last.combine?
-    {kind:'pairs',spec:last.spec}:{kind:'written'}];
-}
+import {firstDraft,firstStatus,firstView} from './first-lesson.js';
+import {buildAction,buildInput} from './build-graph.js';
+
 const $=sel=>document.querySelector(sel);
 const work=$('#work'), drawer=$('.ax-menu'), info=$('#info');
 const warn=text=>$('#warning').textContent=text;
@@ -39,13 +30,7 @@ function save() {
   db.write(card.id,state);
 }
 function getStatus(c,x) {
-  if(!Array.isArray(x.data)||tasks[c.id]&&!x.notebook) return '';
-  if(c.exam) return x.done?'Завершена':'В работе';
-  if(x.data.some(item=>item?.result && item.result.kind!=='ok')) return 'Исправить';
-
-  if(c.stages.every((st,i)=>complete(st,x.data[i]))) return c.stages.at(-1).kind==='explain'||c.stages.at(-1).kind==='talk'?'Изучено':'Решено';
-  if(x.touched) return 'В работе';
-  return 'Открыта';
+  return c.lessonId===1?firstStatus(c,x):guidedStatus(c,x);
 }
 function resetDialog() {
   if(drawer.open) drawer.close();
@@ -75,16 +60,12 @@ function load() {
   history.replaceState(null,'',url);
   lesson=lessons[card.lessonId-1];
   state=db.read(card.id);
-  if(card.id==='l1-c01'&&!state.oral)state={stage:0,data:[],oral:true,notebook:true};
   if(!Array.isArray(state.data))state={stage:0,data:[]};
-  if(tasks[card.id]&&!state.notebook){
-    const old=state.data;
-    const saved=card.stages[0].kind==='pairs'?old.at(-1):card.stages[0].kind==='lab'?old[0]:null;
-    state={stage:0,notebook:true,data:[saved||{}]};
-  }
   if(!card.stages[state.stage])state.stage=0;
   db.visit(card);
   document.title=card.title+' | Урок '+card.lessonId+' | Аксиома';
+  work.classList.toggle('first-lesson',card.lessonId===1||card.stages[0].kind==='book');
+  work.classList.toggle('guided',card.lessonId>1);
   $('#lesson').textContent='Урок '+card.lessonId;
   $('#counter').textContent=(card.index+1)+' из '+lesson.cards.length;
 
@@ -92,9 +73,12 @@ function load() {
   $('#prev').disabled=!card.index&&![2,4].includes(card.lessonId);
   $('#next').textContent=continues()?'К уроку '+(card.lessonId+1)+' →':card.index===lesson.cards.length-1?'К урокам →':'Далее →';
   $('#return').hidden=!backTo||backTo===card.id;
-  try {paint();} catch(err) {
+  try {
+    state=card.lessonId===1?firstDraft(card,state):guidedDraft(card,state);
+    paint();
+  } catch(err) {
     if(!state.data.length) throw err;
-    state={stage:0,data:[]};
+    state={stage:0,data:[],guided:card.lessonId===1?1:2};
     paint();
     warn('Не удалось прочитать этот черновик. Остальные карточки сохранены.');
   }
@@ -103,22 +87,21 @@ function load() {
 }
 function paint(focus) {
   s=card.stages[state.stage];
-
   d=state.data[state.stage]??={};
-
-
   init(s,d);
-  if(s.kind==='lab'&&!d.visited.includes(d.k))d.visited.push(d.k);
+
 
   const old=document.activeElement;
   const target=old?.dataset?.act;
   const val=old?.dataset?.value;
   const last=state.stage===card.stages.length-1;
   $('#tools').innerHTML=([3,5].includes(card.lessonId)&&card.index===0?btn('previousHW','Прошлое ДЗ'):'')+
+    (!card.exam&&s.kind!=='home'?btn('first-rule','?',null,null,'','aria-label="Памятка по системам" title="Памятка по системам" aria-haspopup="dialog"'):'')+
     (db.demo?btn('demo','Выйти из показа',null,true):'')+
     (['book','home','exam'].includes(s.kind)?'':padButton());
-  work.innerHTML=card.exam?examView(db,d):render(card,lesson,{...state,board:db.demo},s,d,db.read('done'+card.lessonId).done);
-  $('#next').classList.toggle('ready',last&&complete(s,d));
+  work.innerHTML=card.lessonId===1?firstView(card,lesson,state,s,d,db.demo):
+    card.exam?examView(db,d):guidedView(card,lesson,state,s,d,db.demo,db.read('done'+card.lessonId).done);
+  $('#next').classList.toggle('ready',last&&(complete(s,d)||s.kind==='explain'&&d.read));
   if(focus) $(focus)?.focus({preventScroll:true});
   else if(target && !old.isConnected) Array.from(document.querySelectorAll('button[data-act]')).find(el=>el.dataset.act===target&&el.dataset.value===val)?.focus({preventScroll:true});
   save();
@@ -132,7 +115,7 @@ function menu(n=card.lessonId) {
   const part=lessons[n-1];
   const items=part.cards.map(c=>{
     const status=getStatus(c,db.read(c.id));
-    const mark={'Открыта':'○','Решено':'✓','Изучено':'✓','Исправить':'!','В работе':'◐','Завершена':'✓'}[status]||'';
+    const mark={'В тетради':'✎','Открыта':'○','Решено':'✓','Изучено':'✓','Исправить':'!','В работе':'◐','Завершена':'✓'}[status]||'';
     return btn('go',`<span>${c.index+1}. ${esc(c.title)}</span><small>${mark} ${status}</small>`,c.id,null,'',card===c?'aria-current="step"':'');
   });
   drawer.innerHTML=`<div><b>Содержание</b>${btn('close','×','',null,'','aria-label="Закрыть"')}</div>
@@ -161,13 +144,18 @@ async function copy(text,node) {
 }
 function pad(target,node) {
   const c=card, prefix=c.padId+'-'+target;
-  let title=tasks[c.id]?.[1]||s.problem||c.problem;
+  let title=s.problem||c.problem;
+  if(s.figure==='radius')title='x² + y² = a²     x² + y² = a';
   if(Array.isArray(title?.[0]))title=title.map(v=>v.join(', ')).join('     ');
   let id=prefix;
   let svg=s.kind==='match'?null:work.querySelector('figure svg');
   if(s.kind==='book'){
     const item=lesson.queue.find(item=>target==='n'+item.n+'-p'+item.p);
     title=exercise(item.n,item.p).lines;
+    // Keep an existing notebook page in its original coordinate system.
+    if(item.n===449&&!db.pad.getItem('axiom:pad:v1:'+prefix+'-v2')){
+      svg=new DOMParser().parseFromString(graph('worksheet'),'text/html').querySelector('svg');
+    }
   }
   if(target==='homework'){title=lessons[c.lessonId-2].home[0];svg=null;}
   if(card.exam){
@@ -176,15 +164,18 @@ function pad(target,node) {
     title=task.lines;
     id+='-'+db.paper.id;
   }
-  if(s.compare || s.problem && s.problem!==card.problem) id+='-s'+state.stage;
-  if(c.id==='l1-c03'&&target==='main')svg=new DOMParser().parseFromString(graph('blank'),'text/html').querySelector('svg');
+  if(state.stage&&s.problem&&s.problem!==card.problem)id+='-s'+state.stage;
+  // Keep the original blank sheet available and isolate overlays for each construction.
+  if(s.kind==='construction'){
+    id+='-written-0-0'+(d.parts?'-'+d.parts+(d.showPoints?'-points':''):'');
+  }
   if(svg) {
     const level=s.kind==='intervals' ? d.boundary??10*d.selected[1] : d.k;
-    id+='-'+(s.figure||s.kind)+'-'+level+'-'+(s.figure==='build'?d.parts:0);
+    if(s.kind!=='construction')id+='-'+(s.figure||s.kind)+'-'+level+'-'+(s.figure==='exact'?d.step:0);
     svg=svg.cloneNode(true);
     svg.setAttribute('width','480');svg.setAttribute('height',String(480*410/420));
     svg.removeAttribute('class');
-    if(!['l1-c03','l1-c10'].includes(c.id))title=svg.getAttribute('aria-label');
+    if(c.lessonId!==1&&s.figure!=='radius'&&s.kind!=='book')title=svg.getAttribute('aria-label');
   }
 
   const caption=document.createElement('span');
@@ -202,19 +193,16 @@ function editing(){
   delete d.review;
   $('#next').classList.remove('ready');
 }
-function setParam(k) {
-  d.k=k;
-  if(!d.visited.includes(k))d.visited.push(k);
-}
 function action(node) {
   const {act,value}=node.dataset, n=Number(value);
-  if(node.closest('details.answer'))d.enter=true;
   if(card.exam && (act.startsWith('exam-')||['add','delete','none'].includes(act))){
     if(examAction(db,d,state,node,openInfo)) paint();
     return;
   }
   switch(act){
     case 'menu':return menu();
+    case 'first-rule':return openInfo(lesson.title,ruleFor(card.lessonId));
+    case 'paper-done':state.paperDone=!state.paperDone;break;
     case 'close':return node.closest('dialog').close();
     case 'lesson':return menu(n);
     case 'go':return move(value);
@@ -236,16 +224,36 @@ function action(node) {
       document.body.classList.toggle('demo',db.demo);
       load();return;
     case 'finish':{
-      const missing=lesson.cards.filter(c=>{
+      const block=[2,4].includes(card.lessonId)?[lessons[card.lessonId-2],lesson]:[lesson];
+      const missing=block.flatMap(l=>l.cards).filter(c=>{
         const x=db.read(c.id);
-        return c.exam?!x.done:c.stages.some((stage,i)=>['choice','fields','pairs','table','match','grid','intervals','lab'].includes(stage.kind)&&!complete(stage,x.data?.[i]));
+        return c.exam?!x.done:c.stages.some((stage,i)=>['choice','fields','pairs','match','grid','intervals','lab'].includes(stage.kind)&&stage.answer!=='any'&&!complete(stage,x.data?.[i]));
       });
-      return openInfo('Завершить урок?', '<p>'+(missing.length?'Остались задания в карточках '+missing.map(c=>c.index+1).join(', ')+'. Ответы сохранятся, можно будет вернуться.':'Все проверяемые задания выполнены.')+'</p><div class="actions">'+btn('close','Вернуться')+btn('end','Завершить','',null,'primary')+'</div>');
+      return openInfo('Завершить урок?', '<p>'+(missing.length?'Остались задания в карточках '+missing.map(c=>c.lessonId+'.'+(c.index+1)).join(', ')+'. Ответы сохранятся, можно будет вернуться.':'Все проверяемые задания выполнены.')+'</p><div class="actions">'+btn('close','Вернуться')+btn('end','Завершить','',null,'primary')+'</div>');
     }
-    case 'end':db.visit(card,true);db.write('done'+card.lessonId,{done:true});info.close();break;
+    case 'end':
+      if([2,4].includes(card.lessonId))db.visit(lessons[card.lessonId-2].cards.at(-1),true);
+      db.visit(card,true);db.write('done'+card.lessonId,{done:true});info.close();break;
     case 'retry':backTo=card.id;return move(value.startsWith('l')?value:lesson.cards[n-1].id);
-    case 'variables':d.original=!d.original;break;
-    case 'stage':state.stage=n;break;
+    case 'lab':labAction(s,d,value);break;
+    case 'reveal':d.reveal=!d.reveal;d.read=true;break;
+    case 'show-graph':d.showGraph=!d.showGraph;break;
+    case 'combine':
+      editing();
+      d.rows=s.combine.flatMap(i=>state.data[i].rows.filter(r=>r.some(Boolean)).map(r=>[...r]));
+      d.none=false;
+      break;
+    case 'build':
+      state.touched=true;
+      buildAction(d,value);
+      return paint(d.result?.key?'[data-build="'+d.result.key+'"]':null);
+    case 'hint':d.hint=!d.hint;break;
+    case 'review':d.review=d.review==null?0:null;break;
+    case 'solution':d.review=n;break;
+    case 'step':d.step=n;if(n===s.steps.length-1)d.read=true;break;
+    case 'stage':
+      state.stage=n;
+      break;
     case 'inspect':d.inspect=n;break;
     case 'formula':d.formula=n;break;
     case 'match':{
@@ -258,34 +266,23 @@ function action(node) {
       break;
     }
     case 'choice':
-      if(card.stages[1]?.alternativeSteps && state.stage===0 && d.selected[0]!==n) state.data.length=1;
-      editing();d.last=n;d.selected=Array.isArray(s.answer)||s.kind==='grid'?toggle(d.selected,n):[n];break;
+      if(card.stages[state.stage+1]?.alternativeSteps&&d.selected[0]!==n)state.data.length=state.stage+1;
+      editing();delete d.inspect;d.last=n;d.selected=Array.isArray(s.answer)||s.kind==='grid'?toggle(d.selected,n):[n];break;
     case 'add':editing();d.rows.push(['','']);return paint('[data-field="p'+(d.rows.length-1)+'-0"]');
     case 'delete':editing();d.rows.splice(n,1);if(!d.rows.length)d.rows.push(['','']);break;
     case 'none':editing();d.none=!d.none;break;
-    case 'plot':d.parts^=n;break;
-    case 'predict':d.predictions[d.k]=n;break;
-    case 'points':d.showPoints=true;setParam(d.k);break;
-    case 'preset':setParam(n);break;
-    case 'resetLab':
-      if(!confirm('Сбросить только этот эксперимент?'))return;
-      state.data[state.stage]={};break;
-    case 'cut':editing();d.selected=toggle(d.selected,n);if(d.selected.length>2)d.selected=[n];d.v={};delete d.boundary;break;
-    case 'boundary':d.boundary=n;break;
-    default:
-      if(act.startsWith('interval')){editing();d.v[act.slice(8)]=n;}
-      else return;
+    default:return;
   }
   state.touched=true;
   paint();
-  if(act==='stage'||act==='step') {
-    live.textContent=s.q+' '+(s.steps?.[d.step]||'');
+  if(['stage','step','review','solution'].includes(act)) {
+    live.textContent=d.review!=null?s.solution[d.review]:[s.q,...(s.steps?.[d.step]||[])].join(' ');
     if(document.activeElement===document.body){
-      const target=work.querySelector('[data-act=step].primary,[data-act=stage].primary') ||
+      const target=work.querySelector('[data-act=step].primary,[data-act=stage].primary,[data-act=solution].primary') ||
         work.querySelector('button:not(:disabled),input,select');
       target?.focus({preventScroll:true});
     }
-    if(innerWidth<=800) work.scrollIntoView({block:'start'});
+    if(innerWidth<=800) (work.querySelector('.task')||work).scrollIntoView({block:'nearest'});
   }
 }
 function applyValue(node){
@@ -306,8 +303,19 @@ work.onchange=async e=>{
     if($('#file-error'))$('#file-error').textContent='Не удалось открыть варианты. Выбери исходный текстовый файл к этому уроку.';
   }
 };
+work.onkeydown=e=>{
+  if(e.key==='Enter'&&e.target.hasAttribute('data-build')){
+    e.preventDefault();
+    work.querySelector('[data-act=build][data-value=check]')?.click();
+  }
+};
 work.oninput=e=>{
   const node=e.target;
+  if(node.hasAttribute('data-build')){
+    editing();
+    buildInput(d,node.dataset.build,node.value);
+    clearTimeout(timer);timer=setTimeout(save,160);return;
+  }
   if(card.exam){
     if(!node.hasAttribute('data-field'))return;
     examInput(db,d,node);
@@ -320,34 +328,27 @@ work.oninput=e=>{
     $('#exam-message').textContent='';
     clearTimeout(timer);timer=setTimeout(save,160);return;
   }
-  if(node.matches('.slider')){
+  if(node.hasAttribute('data-lab')){
     state.touched=true;
-    setParam(Number(node.value));
-    // Keep pointer capture on the original range input while updating the drawing.
-    const host=document.createElement('div');
-    host.innerHTML=render(card,lesson,state,s,d);
-    node.setAttribute('aria-valuetext',host.querySelector('.slider').getAttribute('aria-valuetext'));
-    for(const selector of ['figure','.readout','.presets','.cases','.feedback.neutral','.task>.actions']){
-      const old=work.querySelector(selector),fresh=host.querySelector(selector);
-      if(old&&fresh) old.replaceWith(fresh);
+    const key=node.dataset.lab;
+    labInput(s,d,key,node.value);
+    if(key==='k'){
+      // Preserve pointer capture and the unsubmitted forecast controls.
+      const host=document.createElement('div');
+      host.innerHTML=guidedView(card,lesson,state,s,d,db.demo);
+      node.setAttribute('aria-valuetext',host.querySelector('.slider').getAttribute('aria-valuetext'));
+      for(const selector of ['figure','.lab-readout','.lab-presets']){
+        const next=host.querySelector(selector);
+        if(next)work.querySelector(selector)?.replaceWith(next);
+      }
+    }else{
+      work.querySelector('.feedback')?.remove();
+      work.querySelector('.actions:has([data-act=stage])')?.remove();
+      work.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
+      $('#next').classList.remove('ready');
+      work.querySelector('.first-stages [aria-pressed=true]')?.classList.remove('done');
     }
-    $('#next').classList.toggle('ready',complete(s,d));
-    clearTimeout(timer);timer=setTimeout(save,180);return;
-  }
-  if(node.hasAttribute('data-count')){
-    editing();
-    setParam(Number(node.dataset.count));
-    if(node.value==='')delete d.predictions[node.dataset.count];
-    else d.predictions[node.dataset.count]=Number(node.value);
-    return paint('[data-count="'+node.dataset.count+'"]');
-  }
-  if(node.hasAttribute('data-limit')){
-    editing();
-    const i=Number(node.dataset.limit);
-    d.selected[i]=node.value===''?null:Number(node.value);
-    d.selected=[...new Set(d.selected.filter(v=>v!=null))].sort((a,b)=>a-b);
-    d.v={}; delete d.boundary;
-    return paint('[data-limit="'+i+'"]');
+    clearTimeout(timer);timer=setTimeout(save,160);return;
   }
   if(!node.hasAttribute('data-field'))return;
   const refresh=!!d.result||d.review!=null;
@@ -356,15 +357,9 @@ work.oninput=e=>{
     const pos=node.selectionStart;
     paint('[data-field="'+node.dataset.field+'"]');
     document.activeElement.setSelectionRange(pos,pos);
-  }else if(s.figure==='mark')work.querySelector('figure').innerHTML=graphInside();
+  }
   clearTimeout(timer);timer=setTimeout(save,160);
 };
-function graphInside(){
-  const temp=document.createElement('div');
-  temp.innerHTML=render(card,lesson,state,s,d);
-  return temp.querySelector('figure').innerHTML;
-}
-work.addEventListener('toggle',e=>{if(work.contains(e.target)&&e.target.matches('details.answer'))d.enter=e.target.open;},true);
 work.onpaste=e=>{
   const m=/^p(\d+)-\d$/.exec(e.target.dataset.field);
   if(!m)return;
@@ -376,33 +371,19 @@ work.onsubmit=e=>{
   e.preventDefault();
   if(card.exam){work.querySelector('button.primary')?.click();return;}
   if(!work.querySelector('button[type=submit]'))return;
-  if(s.kind==='pairs')d.enter=true;
-  const result=evaluate(s,d);
-  result.text=result.kind==='ok'?'Верно.':result.kind==='empty'?'Заполните ответ.':'Неверно. Попробуйте ещё раз.';
+  const result=labStage(s)?checkLab(s,d):evaluate(s,d);
+  delete d.inspect;
   d.result=result;
   if(!['syntax','empty'].includes(result.kind))d.attempts=(d.attempts||0)+1;
   state.touched=true;
-  paint(result.field?'[data-field="'+result.field+'"]':null);
-  live.textContent=result.text;
+  paint(result.field?'[data-'+(labStage(s)?'lab':'field')+'="'+result.field+'"]':null);
+  live.textContent=work.querySelector('.feedback')?.textContent||result.text;
   if(result.kind==='ok') (work.querySelector('button.primary[data-act=stage]')||$('#next')).focus({preventScroll:true});
+  if(innerWidth<=800)work.querySelector('.feedback')?.scrollIntoView({block:'nearest'});
 };
 document.addEventListener('click',e=>{
   const button=e.target.closest('button[data-act]');
   if(button)return action(button);
-  const svg=e.target.closest('.pick-point svg');
-  if(!svg)return;
-  const point=graphPoint(svg,e);
-  if(!point)return;
-  editing();d.none=false;
-  const i=d.rows.findIndex(row=>row.every((v,j)=>equal(v,point[j])));
-  if(i>=0)d.rows.splice(i,1);
-  else {
-    d.rows=d.rows.filter(r=>r.some(Boolean));
-    if(d.rows.length<12)d.rows.push(point.map(decimal));
-    if(point.some(v=>!Number.isInteger(v)))d.result={kind:'neutral',text:coordinate(point)+'. Проверь обе формулы.'};
-  }
-  if(!d.rows.length)d.rows=[['','']];
-  paint();
 });
 $('#menu').onclick=()=>menu();
 
