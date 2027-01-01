@@ -119,17 +119,57 @@ function listFor(section) {
 
 const lessonNumber = id => id.split('-')[1];
 
+function sectionDrawing(id) {
+  const fill='url(#wash-'+id+')';
+  const dot=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="white"/>';
+  const diagrams={
+    methods:`<path d="M25 129H177M160 129A120 120 0 0 0 130 49" stroke-dasharray="4 6"/>
+      <path d="M100 18V7M89 43L46 120 40 127 43 114 87 30M111 43L154 120 160 127 157 114 113 30" fill="${fill}"/>
+      <path d="M64 65Q100 88 136 65M100 67V84"/>
+      <circle cx="100" cy="31" r="15" fill="${fill}"/>${dot(100,31)}${dot(40,129)}${dot(160,129)}`,
+    'grade-8':`<path d="M15 127L61 29H137L185 127Z" fill="${fill}"/>
+      <path d="M15 127L137 29M61 29L185 127" stroke-width="1.8"/>
+      <path d="M61 29V127M38 78H161" stroke-dasharray="5 6" stroke-width="1.6"/>
+      <path d="M61 115H73V127"/>${dot(15,127)}${dot(61,29)}${dot(137,29)}${dot(185,127)}`,
+    'grade-9':`<circle cx="100" cy="77" r="62" fill="${fill}"/>
+      <path d="M44.2 104L115 17L155.8 50Z" fill="white" fill-opacity=".72"/>
+      <path d="M100 77L115 17M100 77L130 131" stroke-dasharray="4 5" stroke-width="1.8"/>
+      <path d="M107.4 26.3L116.7 33.9 124.3 24.6"/>
+      ${dot(44.2,104)}${dot(115,17)}${dot(155.8,50)}${dot(100,77)}`,
+    reference:`<path d="M100 47Q60 23 19 36V124Q62 111 100 134Q138 111 181 124V36Q140 23 100 47Z" fill="${fill}"/>
+      <path d="M100 39Q68 16 28 24V112Q68 104 100 127Q132 104 172 112V24Q132 16 100 39V127" fill="white"/>
+      <path d="M43 87V46L83 87ZM43 79H51V87" fill="${fill}"/>
+      <path d="M117 58Q135 49 156 49M117 75Q135 66 156 66M117 92Q129 86 143 84"/>`
+  };
+  const art=element('span','','hub-art');
+  art.setAttribute('aria-hidden','true');
+  art.innerHTML=`<svg viewBox="0 0 200 155" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <defs><linearGradient id="wash-${id}" x2=".8" y2="1">
+      <stop stop-color="currentColor" stop-opacity=".04"/><stop offset="1" stop-color="currentColor" stop-opacity=".39"/>
+    </linearGradient></defs>${diagrams[id]}</svg>`;
+  return art;
+}
+
 function home() {
   const cards = element('div', '', 'cards course-hub');
+  const captions={
+    methods:'Построения и способы решения задач',
+    'grade-8':'Площади, трапеции, касание и подобие',
+    'grade-9':'Окружности, высоты и биссектрисы',
+    reference:'Формулы, признаки, свойства и теоремы'
+  };
   sections.forEach(section => {
-    cards.append(card(section.id, '', section.title, section.description));
+    const tile=card(section.id,'',section.title,captions[section.id]);
+    tile.dataset.section=section.id;
+    tile.append(sectionDrawing(section.id));
+    cards.append(tile);
   });
   const credit = element('p', '', 'course-credit');
   const author = element('a', 'Андрея Яковличева');
   author.href = 'https://yakovlichev.ru/p/workbooks/';
   credit.append('По задачнику ',author,' для ОГЭ № 25, редакция от '+edition+'.');
   content.append(
-    intro('Сложная планиметрия', '16 занятий, 60 подводящих упражнений и 158 задач ОГЭ.', 'ОГЭ № 25'),
+    intro('Сложная планиметрия', '', 'ОГЭ № 25'),
     cards, credit
   );
 }

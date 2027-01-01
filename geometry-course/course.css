@@ -209,3 +209,41 @@ body.ax-one .ax-menu>button{margin:0;width:100%}
   .wb-tools:has(:nth-child(6)){display:grid;grid-template-columns:repeat(6,1fr)}
   .wb-tools button{min-width:0;padding:0}
 }
+
+/* Course landing page */
+#course-content:has(>.course-hub){justify-content:flex-start}
+#course-content .course-hub{flex:1;gap:clamp(12px,1.5vw,24px);margin-top:4px}
+.course-hub .course-card{
+  --tone:#6d41c9;--tint:#f0eaff;
+  isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+  min-height:clamp(185px,26svh,310px);padding:clamp(18px,2.2vw,34px);padding-right:39%;
+  background:linear-gradient(112deg,#fff 2%,var(--tint) 105%);
+  border-color:color-mix(in srgb,var(--tone) 20%,white);
+  transition:box-shadow .2s,border-color .2s
+}
+.course-hub [data-section=grade-8]{--tone:#117d80;--tint:#dbf6f2}
+.course-hub [data-section=grade-9]{--tone:#3864c2;--tint:#e2eeff}
+.course-hub [data-section=reference]{--tone:#9952ab;--tint:#f7e9fc}
+.course-hub .course-card:before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.19;
+  background:radial-gradient(var(--tone) 1px,transparent 1.3px) 50% 50%/16px 16px;
+  mask-image:linear-gradient(90deg,transparent 45%,black)
+}
+.course .course-hub .course-card:after{
+  position:static;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;
+  font:500 24px/1 var(--sans);color:var(--tone);background:white;margin-top:18px;
+  box-shadow:0 2px 8px #2021470d;border:1px solid var(--tint)
+}
+.course-hub .course-card:is(:hover,:focus-visible){
+  background:linear-gradient(112deg,#fff,var(--tint) 90%);border-color:var(--tone);box-shadow:0 6px 20px #2420570c
+}
+.course-hub .hub-art{position:absolute;right:3%;width:35%;color:var(--tone);pointer-events:none}
+.course-hub .hub-art svg{display:block;width:100%;margin:0}
+#course-content .course-hub h2{margin:0;font-size:clamp(23px,2.1vw,34px)}
+.course-hub .course-card p{line-height:1.4;text-wrap:balance}
+@media(max-width:800px){
+  .course .course-hub .course-card{min-height:132px;padding:16px 34% 16px 16px}
+  .course-hub .hub-art{width:29%;max-width:145px;right:3%}
+  .course .course-hub .course-card:after{display:none}
+  .course-hub .course-card p{font-size:15px;margin-top:6px}
+}
