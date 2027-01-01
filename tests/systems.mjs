@@ -9,10 +9,12 @@ import {store,resumeLessons} from '../systems/state.js';
 const spec=id=>registry.get(id).stages.at(-1).spec;
 const result=(id,rows,none=false)=>checkPairs(spec(id),rows.map(r=>r.map(String)),none).kind;
 test('Содержание, адреса, упражнения и ДЗ',()=>{
-  assert.equal(registry.size,49);
-  assert.deepEqual(lessons.map(l=>l.cards.length),[9,10,10,11,9]);
+  assert.equal(registry.size,48);
+  assert.deepEqual(lessons.map(l=>l.cards.length),[8,10,10,11,9]);
   assert.deepEqual(lessons.map(l=>l.queue.length),[7,8,6,6,5]);
-  assert.equal(lookup('#l1-c04').id,'l1-c05');
+  assert.equal(lookup('#l1-c04').id,'l1-c06');
+  assert.equal(lookup('#l1-c05').id,'l1-c06');
+  assert.equal(lessons[0].cards[lookup('#l1-c03').index+1].id,'l1-c06');
   assert.equal(lookup('#l1-c11').id,'l2-c01');
   assert.equal(lookup('#l3-c11').id,'l4-c01');
   assert.equal(lookup('#l4-c05').index,4);

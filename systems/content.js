@@ -390,7 +390,7 @@ for (const [i,lesson] of lessons.entries()) {
   });
 }
 // Старые ссылки и сохранённые позиции ведут к следующему заданию.
-const redirects={'l1-c04':'l1-c05','l1-c11':'l2-c01','l3-c11':'l4-c01'};
+const redirects={'l1-c04':'l1-c06','l1-c05':'l1-c06','l1-c11':'l2-c01','l3-c11':'l4-c01'};
 export function lookup(hash) {
   const id=hash.replace(/^#/,'');
   const lesson=Number(/^l(\d+)(?:-|$)/.exec(id)?.[1]);
