@@ -1,4 +1,10 @@
 // Load teacher-selected plain text in memory only. No storage or network requests.
+async function readClasswork(file){
+ if(!file || file.size>100000)throw Error()
+ const parts=(await file.text()).trim().split(/^Вариант [12][ \t]*\r?$/m)
+ if(parts.length!==3||parts[0]||!parts[1].trim()||!parts[2].trim())throw Error()
+ return parts.slice(1).map(text=>text.trim())
+}
 function mountClasswork(root,minutes){
  root.classList.add('classwork')
  const timerTools=minutes ? '<time role="timer"></time><label><input type="number" min="1" max="90" value="'+minutes+'"> мин</label><button data-clock>Старт</button><button data-reset>Сброс</button>' : ''
@@ -116,14 +122,12 @@ function mountClasswork(root,minutes){
   if(!f)return
   close()
   try{
-   if(f.size>100000)throw Error()
-   const parts=(await f.text()).trim().split(/^Вариант [12][ \t]*\r?$/m)
-   if(parts.length!==3||parts[0]||!parts[1].trim()||!parts[2].trim())throw Error()
+   const parts=await readClasswork(f)
    ;[...sheets.children].forEach((a,i)=>{
     const h=document.createElement('h2')
     h.textContent='Вариант '+(i+1)
     a.append(h)
-    for(const text of parts[i+1].trim().split(/\r?\n\s*\r?\n/)){
+    for(const text of parts[i].split(/\r?\n\s*\r?\n/)){
      const p=document.createElement('p')
      p.textContent=text
      a.append(p)

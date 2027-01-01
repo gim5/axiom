@@ -65,7 +65,7 @@ function layoutCaption(heading,width){
   };
 }
 
-export function openPad(id,title,figure,{geometry=false,preview}={}){
+export function openPad(id,title,figure,{geometry=false,preview,storage}={}){
   // The algebra graph is 480 × 288. Geometry boards keep their own aspect ratio.
   const box=figure?.viewBox.baseVal;
   const figureHeight=geometry&&box?.width?480*box.height/box.width:288;
@@ -92,11 +92,11 @@ export function openPad(id,title,figure,{geometry=false,preview}={}){
   let active=null,gesture=null,frame=0;
   const warning=()=>head.querySelector('[role=status]').textContent='Не удалось сохранить на устройстве';
   try{
-    const data=JSON.parse(localStorage.getItem(key));
+    const data=JSON.parse((storage || localStorage).getItem(key));
     if(data){({strokes,x,y,z,grid}=data)}
   }catch{warning()}
   function save(){
-    try{localStorage.setItem(key,JSON.stringify({strokes,x,y,z,grid}))}catch{warning()}
+    try{(storage || localStorage).setItem(key,JSON.stringify({strokes,x,y,z,grid}))}catch{warning()}
   }
   function change(newList){
     history.push(strokes);

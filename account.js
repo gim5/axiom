@@ -88,6 +88,8 @@ if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/axi
       setTimeout(clear,it.until-Date.now());
     }
   } catch { session = ticket = it = null; }
+  // Only the opaque learner identifier, never the tab credential, scopes local lessons.
+  if (ticket && it?.owner) window.axiomLocalOwner = encodeURIComponent(it.owner);
   if (channel) channel.onmessage = () => { if (ticket) clear(); };
   async function request(path,tab,data){
     const headers={};

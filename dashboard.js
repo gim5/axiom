@@ -1,4 +1,5 @@
 import {read, valid} from './bank/study.js';
+import {resumeLessons} from './systems/state.js';
 
 function stored(state, key) {
   try { return JSON.parse(state[key]) || {}; } catch { return {}; }
@@ -52,6 +53,11 @@ export function dashboard(root, state) {
   card('.ax-courses','Зачёт по функциям',round?.items ?
     'Ответов ' + round.answers.length + ' из ' + round.items.length : 'Выбрать вариант →','trainers.html?task=credit');
   card('.ax-courses','Планиметрия',lessons.length ? 'Занятий пройдено ' + lessons.length : 'Открыть курс →','book25.html');
+  for (const row of resumeLessons()) {
+    const when = new Date(row.time).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+    card('.ax-courses', 'Системы уравнений, урок '+row.n+'. '+row.title,
+      'Продолжить на этом устройстве ('+when+')', 'systems.html#'+row.id);
+  }
 
   for (const [goal,name] of [[1,'Первое решение'],[10,'Десятка'],[50,'Полсотни']]) {
     const earned = solved >= goal;
