@@ -9,9 +9,12 @@ import {store,resumeLessons} from '../systems/state.js';
 const spec=id=>registry.get(id).stages.at(-1).spec;
 const result=(id,rows,none=false)=>checkPairs(spec(id),rows.map(r=>r.map(String)),none).kind;
 test('Содержание, адреса, упражнения и ДЗ',()=>{
-  assert.equal(registry.size,52);
-  assert.deepEqual(lessons.map(l=>l.cards.length),[11,10,11,11,9]);
+  assert.equal(registry.size,49);
+  assert.deepEqual(lessons.map(l=>l.cards.length),[9,10,10,11,9]);
   assert.deepEqual(lessons.map(l=>l.queue.length),[7,8,6,6,5]);
+  assert.equal(lookup('#l1-c04').id,'l1-c05');
+  assert.equal(lookup('#l1-c11').id,'l2-c01');
+  assert.equal(lookup('#l3-c11').id,'l4-c01');
   assert.equal(lookup('#l4-c05').index,4);
   assert.equal(lookup('#l4-c99').id,'l4-c01');
   assert.equal(lookup('#l0-c07').id,'l1-c01');
@@ -21,7 +24,7 @@ test('Содержание, адреса, упражнения и ДЗ',()=>{
     assert.ok(c.title && c.stages.length);
     assert.ok(c.help||c.exam);
   }
-  assert.equal(new Set([...registry.values()].map(c=>c.padId)).size,52);
+  assert.equal(new Set([...registry.values()].map(c=>c.padId)).size,registry.size);
   assert.equal(assignment(1),assignment(2));
   assert.equal(assignment(3),assignment(4));
   assert.match(assignment(2),/450 .*452 .*454 .*456 /);
@@ -60,7 +63,6 @@ test('Причина ошибки у пары определяется до пр
 });
 test('Все множества пар проверены независимо по исходным уравнениям',()=>{
   const equations=[
-    (x,y)=>x*x===y && x+2===y,
     (x,y)=>x+y===7 && x*y===12,
     (x,y)=>x*x===y && 2*x+3===y,
     (x,y)=>x*x+1===y && 4*x-3===y,
@@ -134,4 +136,21 @@ test('Черновики гостя, учеников, проектора и р�
   const limited=user();limited.write(card.id,{n:6});assert.equal(limited.read(card.id).n,6);
   assert.equal(warnings.length,2);
   delete globalThis.window;
+});
+
+test('Все классные упражнения доступны без перелистывания',async()=>{
+  const {exercise}=await import('../systems/exercises.js');
+  const {tasks}=await import('../systems/tasks.js');
+  for(const lesson of lessons){
+    lesson.cards.forEach((card,i)=>assert.equal(card.index,i));
+    for(const {n,p} of lesson.queue){
+      const ex=exercise(n,p);
+      assert.equal(ex.lines.length,2);
+      assert.ok(ex.lines.every(line=>line.includes('=')));
+    }
+  }
+  for(const [id,task] of Object.entries(tasks)){
+    assert.ok(registry.has(id),id);
+    assert.doesNotMatch(task.join(' '),/[·•—]|Выполнено в тетради/);
+  }
 });

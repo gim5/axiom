@@ -389,16 +389,17 @@ for (const [i,lesson] of lessons.entries()) {
     registry.set(id,card);
   });
 }
+// Старые ссылки и сохранённые позиции ведут к следующему заданию.
+const redirects={'l1-c04':'l1-c05','l1-c11':'l2-c01','l3-c11':'l4-c01'};
 export function lookup(hash) {
   const id=hash.replace(/^#/,'');
   const lesson=Number(/^l(\d+)(?:-|$)/.exec(id)?.[1]);
-  return registry.get(id) || (lessons[lesson-1] || lessons[0]).cards[0];
+  return registry.get(redirects[id]||id) || (lessons[lesson-1] || lessons[0]).cards[0];
 }
 for(const [i,lesson] of lessons.entries()){
   const last=lesson.cards.at(-1);
   if(i===0||i===2){
-    last.title='Продолжение занятия';
-    last.bridge=lessons[i+1].title;
+    lesson.cards.pop();
     lesson.home=[];
   }else{
     lesson.home=[i===1?'§ 13, № 450 (1, 2), № 452 (1, 2), № 454 (1–3), № 456 (1, 2)':
@@ -409,4 +410,10 @@ for(const [i,lesson] of lessons.entries()){
 export function assignment(i) {
   const end=i===1||i===3?i+1:i;
   return 'Системы уравнений с двумя переменными. '+(end===5?'Урок 5':'Уроки '+(end-1)+'–'+end)+'\n'+lessons[end-1].home[0];
+}
+
+for(const id of Object.keys(redirects))registry.delete(id);
+for(const lesson of lessons){
+  lesson.cards=lesson.cards.filter(c=>registry.has(c.id));
+  lesson.cards.forEach((card,index)=>card.index=index);
 }

@@ -244,7 +244,7 @@ body.ax-one .ax-menu>button{display:flex;margin-top:10px}
   .papers>div+div{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
   #sheet .actions{max-width:100%}
 }
-.phase{color:var(--accent);font-weight:750}
+
 .assign{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
 .assign details,.answer{border:1px solid var(--line);border-radius:16px;padding:12px 18px}
 .assign summary,.answer summary{color:var(--accent);cursor:pointer;font-weight:650}
@@ -260,4 +260,35 @@ body.ax-one .ax-menu>button{display:flex;margin-top:10px}
  .assign .system,.textbook .system{font-size:clamp(17px,5vw,25px)}
  .assign .system>div,.textbook .system>div{min-width:0}
  .assign .system,.textbook .system{max-width:100%}
+}
+.construction{display:grid;justify-items:center;gap:clamp(28px,6vh,60px);text-align:center}
+.construction .system{font-size:clamp(38px,5vw,78px)}
+.worksheet{display:grid;gap:clamp(16px,3vh,36px)}
+.worksheet h2{font-size:clamp(20px,1.7vw,30px);margin-bottom:10px}
+.batch{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.count1{grid-template-columns:1fr}
+.count2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.count4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.exercise{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;background:#f7f6fc;border-radius:16px;padding:18px 36px 18px 8px}
+.exercise>b{font-size:17px;align-self:flex-start;color:var(--muted)}
+.exercise .system,.exercise .system:has(math){font-size:clamp(21px,1.92vw,34px);min-width:0}
+.exercise .system>div{min-width:0}
+#sheet .exercise .pen{position:absolute;right:0;top:0;background:transparent;border-color:transparent;padding:6px;min-width:36px;min-height:36px}
+#sheet .exercise .pen:hover{background:#ebe5fb}
+#sheet .exercise .pen svg{width:18px}
+@media(max-width:1150px){
+ .count4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .worksheet{gap:14px}
+ .worksheet h2{margin-bottom:6px}
+ .exercise{padding-block:12px}
+}
+@media(max-width:860px){.batch:not(.count1){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.batch:not(.count1){grid-template-columns:1fr}.exercise .system{font-size:22px}}
+.exercise>b{white-space:nowrap;flex:none}
+@media(min-width:861px){
+ [data-number="455"] .batch{grid-template-columns:1fr 1fr 1.32fr}
+ .worksheet:has([data-number="449"]) .system{font-size:clamp(26px,2.25vw,40px)}
+}
+@media(max-width:860px){
+ [data-number="455"] .exercise:last-child{grid-column:1/-1}
 }

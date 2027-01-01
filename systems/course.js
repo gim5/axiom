@@ -3,14 +3,14 @@ import {exercise} from './exercises.js';
 import {lessons,lookup,assignment} from './content.js';
 import {store} from './state.js';
 import {pastePair,equal} from './check.js';
-import {graphPoint,coordinate,decimal} from './graphs.js';
+import {graph,graphPoint,coordinate,decimal} from './graphs.js';
 import {init,render,evaluate,complete,btn,padButton,esc,fmt,problem} from './view.js';
 import {openPad} from '../quadratic/pad.js?v=systems2';
 import {readPaper,examView,examAction,examInput} from './exam.js';
 
 const titles={
-  'l1-c03':'Решите систему графически','l1-c04':'Проверка построения','l1-c07':'Метод подстановки',
-  'l1-c10':'Точность чертежа','l2-c03':'Число общих точек','l2-c09':'Одна общая точка?',
+  'l1-c03':'Решите систему графически','l1-c07':'Метод подстановки',
+  'l1-c10':'Приближённый или точный ответ?','l2-c03':'Число общих точек','l2-c09':'Одна общая точка?',
   'l3-c02':'Знаки координат','l3-c04':'Равносильны ли условия?','l3-c10':'Исключение переменной',
   'l4-c05':'Возвращаемся к x и y','l4-c10':'Какие пары допустимы?','l5-c05':'Сравните два уравнения','l5-c08':'Задача на выходе'
 };
@@ -18,8 +18,8 @@ for(const lesson of lessons)for(const c of lesson.cards){
   if(!tasks[c.id])continue;
   c.title=titles[c.id]||c.title;
   const first=c.stages[0],last=c.stages.at(-1);
-  c.stages=[first.kind==='lab'?first:last.kind==='pairs'&&!last.combine?
-    {kind:'pairs',spec:last.spec}:{kind:'written',figure:c.id==='l1-c03'?'blank':undefined}];
+  c.stages=[first.kind==='lab'||c.id==='l1-c01'?first:last.kind==='pairs'&&!last.combine?
+    {kind:'pairs',spec:last.spec}:{kind:'written'}];
 }
 const $=sel=>document.querySelector(sel);
 const work=$('#work'), drawer=$('.ax-menu'), info=$('#info');
@@ -56,10 +56,12 @@ function move(id) {
   if (location.hash==='#'+id) return;
   location.hash=id;
 }
+function continues(){return [1,3].includes(card.lessonId)&&card===lesson.cards.at(-1);}
 function shift(n){
   const next=lesson.cards[card.index+n];
   if(next) move(next.id);
-  else if(n===1&&card.bridge){db.visit(card,true);move(lessons[card.lessonId].cards[0].id);}
+  else if(n===1&&continues()){db.visit(card,true);move(lessons[card.lessonId].cards[0].id);}
+  else if(n===-1&&[2,4].includes(card.lessonId))move(lessons[card.lessonId-2].cards.at(-1).id);
   else if(n===1) location.href='lessons.html#algebra';
 }
 function load() {
@@ -73,6 +75,7 @@ function load() {
   history.replaceState(null,'',url);
   lesson=lessons[card.lessonId-1];
   state=db.read(card.id);
+  if(card.id==='l1-c01'&&!state.oral)state={stage:0,data:[],oral:true,notebook:true};
   if(!Array.isArray(state.data))state={stage:0,data:[]};
   if(tasks[card.id]&&!state.notebook){
     const old=state.data;
@@ -86,8 +89,8 @@ function load() {
   $('#counter').textContent=(card.index+1)+' из '+lesson.cards.length;
 
   $('#heading h1').textContent=card.title;
-  $('#prev').disabled=!card.index;
-  $('#next').textContent=card.bridge?'К уроку '+(card.lessonId+1)+' →':card.index===lesson.cards.length-1?'К урокам →':'Далее →';
+  $('#prev').disabled=!card.index&&![2,4].includes(card.lessonId);
+  $('#next').textContent=continues()?'К уроку '+(card.lessonId+1)+' →':card.index===lesson.cards.length-1?'К урокам →':'Далее →';
   $('#return').hidden=!backTo||backTo===card.id;
   try {paint();} catch(err) {
     if(!state.data.length) throw err;
@@ -158,12 +161,12 @@ async function copy(text,node) {
 }
 function pad(target,node) {
   const c=card, prefix=c.padId+'-'+target;
-  let title=tasks[c.id]?.[2]||s.problem||c.problem;
-  if(Array.isArray(title?.[0]))title=title.map(v=>v.join(', ')).join('  •  ');
+  let title=tasks[c.id]?.[1]||s.problem||c.problem;
+  if(Array.isArray(title?.[0]))title=title.map(v=>v.join(', ')).join('     ');
   let id=prefix;
   let svg=s.kind==='match'?null:work.querySelector('figure svg');
   if(s.kind==='book'){
-    const item=lesson.queue[d.book||0];
+    const item=lesson.queue.find(item=>target==='n'+item.n+'-p'+item.p);
     title=exercise(item.n,item.p).lines;
   }
   if(target==='homework'){title=lessons[c.lessonId-2].home[0];svg=null;}
@@ -174,13 +177,14 @@ function pad(target,node) {
     id+='-'+db.paper.id;
   }
   if(s.compare || s.problem && s.problem!==card.problem) id+='-s'+state.stage;
+  if(c.id==='l1-c03'&&target==='main')svg=new DOMParser().parseFromString(graph('blank'),'text/html').querySelector('svg');
   if(svg) {
     const level=s.kind==='intervals' ? d.boundary??10*d.selected[1] : d.k;
     id+='-'+(s.figure||s.kind)+'-'+level+'-'+(s.figure==='build'?d.parts:0);
     svg=svg.cloneNode(true);
     svg.setAttribute('width','480');svg.setAttribute('height',String(480*410/420));
     svg.removeAttribute('class');
-    title=svg.getAttribute('aria-label')==='Координатная сетка'?title:svg.getAttribute('aria-label');
+    if(!['l1-c03','l1-c10'].includes(c.id))title=svg.getAttribute('aria-label');
   }
 
   const caption=document.createElement('span');
@@ -243,9 +247,6 @@ function action(node) {
     case 'variables':d.original=!d.original;break;
     case 'stage':state.stage=n;break;
     case 'inspect':d.inspect=n;break;
-    case 'written':d.written=!d.written;break;
-    case 'book':d.book=n;break;
-    case 'covered':d.v[n]=!d.v[n];break;
     case 'formula':d.formula=n;break;
     case 'match':{
       editing();

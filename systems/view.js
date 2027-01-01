@@ -99,6 +99,7 @@ function experiment(s,d) {
   const presets=list.map(k=>btn('preset',param+' = '+decimal(k/(f==='a'?10:f==='b'?4:1)),k,k===key)).join('');
   let out=`<div class="readout"><b>${param} = ${decimal(value)}</b>${btn('resetLab','Сначала')}</div>`;
   if(f==='a'||f==='b') out+=`<input class="slider" aria-label="Параметр ${param}" aria-valuetext="${decimal(value)}" type="range" min="${f==='a'?-40:-8}" max="${f==='a'?40:12}" step="1" value="${key}">`;
+  if(f==='b')return '<div class="readout"><b>b = '+decimal(value)+'</b></div>'+out.slice(out.indexOf('<input'));
   if(f!=='a')out+='<div class="presets">'+presets+'</div>';
   if(f!=='a')return out;
   if(f==='a') {
@@ -119,48 +120,54 @@ export function labDone(s,d) {
 import {exercise,homework} from './exercises.js';
 import {tasks} from './tasks.js';
 
-function book(lesson,d) {
-  const i=d.book||0, item=lesson.queue[i], ex=exercise(item.n,item.p);
-  return two(problem(ex.lines),
-    '<strong class="phase">'+item.mode+' · § 13, с. '+item.page+'</strong>'+
-    '<h2>'+ex.label+'. '+ex.question+'</h2>'+
-    '<div class="actions">'+btn('covered','Выполнено',i,!!d.v[i])+padButton('n'+item.n+'-p'+item.p)+'</div>'+
-    '<div class="actions">'+btn('book','←',i-1,null,'','aria-label="Предыдущий номер" '+(i?'':'disabled'))+
-    '<b>'+(i+1)+' из '+lesson.queue.length+'</b>'+
-    btn('book','→',i+1,null,'','aria-label="Следующий номер" '+(i===lesson.queue.length-1?'disabled':''))+'</div>','textbook');
+function book(lesson) {
+  const groups=new Map();
+  for(const {n,p} of lesson.queue){
+    if(!groups.has(n))groups.set(n,[]);
+    groups.get(n).push(p);
+  }
+  return '<div class="worksheet">'+Array.from(groups,([n,parts])=>{
+    const row=parts.map(p=>{
+      const ex=exercise(n,p);
+      const pen=padButton('n'+n+'-p'+p).replace('aria-label="Черновик"','aria-label="Черновик '+ex.label+'"');
+      return '<div class="exercise">'+(p?'<b>'+p+')</b>':'')+problem(ex.lines)+pen+'</div>';
+    }).join('');
+    return '<section data-number="'+n+'"><h2>№ '+n+'. '+exercise(n,parts[0]).question+'</h2><div class="batch count'+parts.length+'">'+row+'</div></section>';
+  }).join('')+'</div>';
 }
 function home(card,lesson,finished){
-  if(card.bridge)return '<div class="home"><h2>'+esc(card.bridge)+'</h2><p>Продолжайте в той же тетради. Общее домашнее задание будет в конце занятия.</p></div>';
   const list=(card.lessonId===5?[5]:[card.lessonId-1,card.lessonId]).map(i=>homework[i-1]);
   const group=()=>list.flat().map(id=>{
     const ex=exercise(...id.split('.').map(Number));
     return '<details><summary>'+ex.label+'</summary><p>'+ex.question+'</p>'+problem(ex.lines)+'</details>';
   }).join('');
-  return '<div class="home"><h2>§ 13 · Обязательно</h2><div class="assign compact">'+group()+'</div>'+
+  return '<div class="home"><h2>§ 13</h2><div class="assign compact">'+group()+'</div>'+
     '<div class="actions">'+
     primary('copyHome','Скопировать ДЗ')+(finished?'<span>Урок завершён</span>':btn('finish','Завершить урок'))+'</div></div>';
 }
 export function complete(s,d) {
   if(!d)return false;
   if(s.kind==='lab'&&s.figure!=='a')return labDone(s,d);
-  if(s.kind==='book')return !!d.v && Object.values(d.v).some(Boolean);
-  return d.result?.kind==='ok'||!!d.written;
+
+  return d.result?.kind==='ok';
 }
 export function render(card,lesson,state,s,d,finished) {
   if(s.kind==='home')return home(card,lesson,finished);
   if(s.kind==='book')return book(lesson,d);
   const feedback=d.result?'<div class="feedback '+(d.result.kind==='ok'?'yes':'no')+'">'+
     (d.result.kind==='ok'?'Верно.':d.result.kind==='empty'?'Заполните ответ.':'Неверно. Попробуйте ещё раз.')+'</div>':'';
-  if(s.kind==='match')return match({...s,q:'Разминка. Запишите для каждой формулы букву графика.'},d)+feedback+'<div class="actions">'+submit()+'</div>';
-  const [phase,q,custom]=tasks[card.id];
+  if(s.kind==='match')return match({...s,q:'Сопоставьте формулы и графики.'},d)+feedback+'<div class="actions">'+submit()+'</div>';
+  const [q,custom]=tasks[card.id];
   const value=custom||card.problem;
   const given=Array.isArray(value?.[0])?value.map(v=>problem(v)).join(''):
     typeof value==='string'?value.split('\n').map(v=>problem(v)).join(''):problem(value);
+  if(card.id==='l1-c01')return two(given,'<h2>'+q+'</h2>'+buttons(s.options,d.selected,'choice','pair-choice')+submit()+feedback);
+  if(card.id==='l1-c03')return '<div class="construction">'+given+'<h2>'+q+'</h2></div>';
+  if(card.id==='l1-c10')return two(graph('horizontal',{k:2,points:intersections('horizontal',2),labels:false}),'<div class="compact">'+given+'</div><h2>'+q+'</h2>','with-graph');
   const fig=shownGraph(s,d);
-  let right='<strong class="phase">'+phase+'</strong>'+(fig?'<div class="compact">'+given+'</div>':'')+'<h2>'+q+'</h2>';
+  let right=(fig?'<div class="compact">'+given+'</div>':'')+'<h2>'+q+'</h2>';
   if(s.kind==='lab')right+=experiment(s,d)+(s.figure==='a'?submit()+feedback:'');
   else if(s.kind==='pairs'&&!state.board)right+='<details class="answer" '+(d.enter?'open':'')+'><summary>Ввести ответ</summary>'+pairRows(d)+submit()+feedback+'</details>';
-  else if(!state.board)right+='<div class="actions">'+btn('written','Выполнено в тетради','',!!d.written)+'</div>';
   return two(fig||given,right,fig?'with-graph':'');
 }
 
