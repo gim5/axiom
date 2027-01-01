@@ -1,0 +1,72 @@
+.guided .first-stages,.fork,.fork>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+#sheet .guided .done::before{content:'✓';color:var(--green)}
+#sheet .guided .first-stages button,#sheet .fork button{padding:7px 12px}
+.fork>div{background:var(--soft);border-radius:16px;padding:5px 6px 5px 14px}
+.fork b{font:600 20px var(--math);white-space:nowrap;margin-right:5px}
+.fork>div:nth-child(2){background:#e8f7f2}
+.guided .derivation,.guided .first-chain,.guided .first-review{display:grid;gap:10px}
+.guided .derivation{justify-items:start}
+.guided .derivation strong{color:var(--accent);background:var(--soft);border-radius:10px;padding:8px 12px;font-weight:500}
+.guided .first-chain{color:#462581;border-top:1px solid #dcd7ed;padding-top:12px;justify-items:center}
+.guided blockquote{margin:0 12px;font-size:1.28em;font-weight:600;text-align:left}
+.guided .math{overflow-wrap:normal}
+.guided .first-review p{font-size:1.12em}
+.guided .given:has(.single) .single{font-size:clamp(26px,2.4vw,36px)}
+.guided .given>p{color:#493776}
+.guided .sign-grid{border-spacing:7px}
+.guided .sign-grid th{font:22px var(--math)}
+.guided .fields{flex-wrap:wrap}
+.guided .fields label{min-width:min-content}
+.guided .fields input{width:85px}
+.guided .home-group{width:100%;display:grid;gap:10px;justify-items:center}
+.guided .home-group h3{margin:0;font-size:1.08em}
+.guided .home-group .assign{gap:6px}
+.guided .home-group details{padding:10px 12px}
+.guided .home-group details[open]{background:#faf9ff}
+.guided .home-group details[open] p{margin-block:7px}
+.guided .options:has(math) button{font-size:1.2em!important}
+.guided .task:has(.derivation) .actions{gap:7px}
+#sheet .guided .task:has(.derivation) .actions button{padding:9px 14px}
+.guided .first-stages+.lab-panel{margin-block:auto}
+.guided .worksheet .exercise small{font-size:clamp(14px,1.1vw,17px)}
+#work.guided .worksheet h2{font-size:clamp(18px,1.55vw,26px)}
+.guided .worksheet .exercise{padding:8px 5px;row-gap:5px}
+.guided .worksheet .exercise small{padding-left:6px}
+@media(min-width:801px) and (max-height:840px){
+  #work.guided .task{gap:9px}
+  .guided .given:has(.first-chain){padding:20px 10px}
+  .guided .pair-task .pairs{gap:5px}
+  .guided .pair-task .feedback,.guided .pair-task .reveal{padding:9px 12px}
+  .guided .plane{max-height:46vh}
+  .guided .worksheet{gap:10px}
+  .guided .worksheet h2{margin-bottom:5px}
+  .guided .worksheet .exercise .system{font-size:clamp(21px,1.75vw,26px)}
+  .guided .worksheet .exercise:has(math) .system{font-size:clamp(20px,1.6vw,24px)}
+}
+@media(max-width:800px){
+  #work.guided{gap:15px}
+  #sheet .guided .first-stages button,#sheet .fork button{padding:7px 8px;font-size:14px;min-width:0}
+  .guided .first-stages,.fork>div{gap:4px}
+  .fork>div{padding:4px}
+  .fork b{font-size:17px}
+  .guided .task{gap:10px}
+  .guided .fields{gap:9px}
+  .guided .fields input{width:65px}
+  .guided .sign-grid th{font-size:18px}
+  #sheet .guided .sign-grid button{padding:5px}
+  .guided .derivation .math{font-size:21px}
+  .guided .first-chain{gap:5px;padding-top:10px}
+  .guided blockquote{font-size:1.15em;margin:0}
+  .guided .home-group details{padding:9px}
+  .guided .home-group .assign{gap:5px}
+  #work.guided .given:has(.single):not(:has(.system)) .single{font-size:23px}
+}
+
+@media(min-width:801px){
+  .guided .worksheet:has([data-number="462"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guided .worksheet [data-number="462"]{grid-column:1/-1}
+  .guided .worksheet [data-number="464"] h2,.guided .worksheet [data-number="466"] h2{text-wrap:wrap}
+}
+.guided .given:has(blockquote){min-height:180px}
+#work.guided:has(.lab-panel)>.actions button{padding-block:7px}
+#work.guided:has(.lab-panel){gap:7px}

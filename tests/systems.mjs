@@ -9,12 +9,12 @@ import {store,resumeLessons} from '../systems/state.js';
 const spec=id=>registry.get(id).stages.at(-1).spec;
 const result=(id,rows,none=false)=>checkPairs(spec(id),rows.map(r=>r.map(String)),none).kind;
 test('Содержание, адреса, упражнения и ДЗ',()=>{
-  assert.equal(registry.size,48);
-  assert.deepEqual(lessons.map(l=>l.cards.length),[8,10,10,11,9]);
+  assert.equal(registry.size,49);
+  assert.deepEqual(lessons.map(l=>l.cards.length),[9,10,10,11,9]);
   assert.deepEqual(lessons.map(l=>l.queue.length),[7,8,6,6,5]);
-  assert.equal(lookup('#l1-c04').id,'l1-c06');
-  assert.equal(lookup('#l1-c05').id,'l1-c06');
-  assert.equal(lessons[0].cards[lookup('#l1-c03').index+1].id,'l1-c06');
+  assert.equal(lookup('#l1-c04').id,'l1-c03');
+  assert.equal(lookup('#l1-c05').id,'l1-c05');
+  assert.equal(lessons[0].cards[lookup('#l1-c03').index+1].id,'l1-c05');
   assert.equal(lookup('#l1-c11').id,'l2-c01');
   assert.equal(lookup('#l3-c11').id,'l4-c01');
   assert.equal(lookup('#l4-c05').index,4);
@@ -101,13 +101,14 @@ test('Касания, смена знака, отсутствие старых �
   }
   for(let k=-8;k<=12;k++)for(const [x,y] of intersections('b',k))assert.ok(Math.abs(y-x-k/4)<1e-12);
 });
+import {checkLab,labAction,labInput} from '../systems/labs.js';
 test('Границы и самостоятельное исправление',()=>{
   const s=lookup('#l5-c04').stages[1];
   const d={};init(s,d);
-  assert.equal(evaluate(s,d).kind,'empty');
+  assert.equal(checkLab(s,d).kind,'empty');
   d.selected=[-3,3];d.v=[0,2,2,1,0];
-  assert.match(evaluate(s,d).text,/граничное/);
-  d.v[1]=1;assert.equal(evaluate(s,d).kind,'ok');
+  assert.match(checkLab(s,d).text,/границе/);
+  d.v[1]=1;assert.equal(checkLab(s,d).kind,'ok');
 });
 test('Черновики гостя, учеников, проектора и разных вкладок изолированы',()=>{
   const data=new Map(),warnings=[];
@@ -155,4 +156,157 @@ test('Все классные упражнения доступны без пе�
     assert.ok(registry.has(id),id);
     assert.doesNotMatch(task.join(' '),/[·•—]|Выполнено в тетради/);
   }
+});
+
+import {construction,buildInput,buildAction} from '../systems/build-graph.js';
+import {firstDraft,firstView,firstStatus} from '../systems/first-lesson.js';
+
+test('Одинаковые произведения не означают, что координаты можно поменять местами',()=>{
+  for(const id of ['l1-c01','l1-c10']){
+    const s=registry.get(id).stages[0];
+    const valid=s.candidates.flatMap(([x,y],i)=>x*y===6&&(id==='l1-c01'?x+y===5:y===x+1)?[i]:[]);
+    for(let mask=0;mask<16;mask++){
+      const selected=s.options.flatMap((_,i)=>mask&(1<<i)?[i]:[]);
+      const result=evaluate(s,{selected});
+      assert.equal(result.kind==='ok',valid.join()===selected.join());
+    }
+    assert.equal(evaluate(s,{selected:[0]}).kind,'partial');
+  }
+  assert.equal(evaluate(lookup('#l1-c05').stages[0],{selected:[0]}).kind,'wrong');
+  assert.match(evaluate(lookup('#l1-c05').stages[0],{selected:[0]}).text,/1,96/);
+});
+
+test('Построение отделено от проверки таблицы и работы на доске',()=>{
+  const card=lookup('#l1-c03'),d={};
+  init(card.stages[0],d);
+  const state={data:[d],guided:1};
+  assert.equal(construction(d,false).split('data-build=').length-1,4);
+  assert.doesNotMatch(construction(d,true),/<input/);
+  buildAction(d,'points');
+  assert.equal(firstStatus(card,state),'Изучено');
+  assert.equal(construction(d,false).split('class="solution"').length-1,2);
+  buildAction(d,'1');
+  assert.doesNotMatch(construction(d,false),/class="solution"/);
+  buildAction(d,'check');
+  assert.equal(d.result.kind,'empty');
+  buildInput(d,'0-1','−1');
+  buildAction(d,'check');
+  assert.match(d.result.text,/квадрат/);
+  for(const key of ['0-1','0-4','1-1','1-4'])buildInput(d,key,key.endsWith('1')?'1':'8/2');
+  buildAction(d,'check');
+  assert.equal(firstStatus(card,state),'Решено');
+  buildInput(d,'1-4','3');
+  assert.equal(d.result,undefined);
+  buildAction(d,'check');
+  assert.equal(firstStatus(card,state),'Исправить');
+  assert.equal(d.result.key,'1-4');
+});
+
+test('Видимые шаги урока, точки пересечения и разбор после попытки',()=>{
+  const original=globalThis.formatMath;
+  globalThis.formatMath=String;
+  try {
+    const view=(id,stage,d={},board=false)=>{
+      const c=registry.get(id),s=c.stages[stage];
+      init(s,d);
+      return firstView(c,lessons[0],{stage},s,d,board);
+    };
+    for(const c of lessons[0].cards){
+      c.stages.forEach((s,i)=>assert.ok(view(c.id,i).length>100));
+    }
+    for(const [step,count] of [0,0,0,1,2,2].entries()){
+      assert.equal(view('l1-c06',1,{step}).split('class="solution"').length-1,count);
+    }
+    assert.match(view('l1-c07',1),/7 − x/);
+    assert.match(view('l1-c07',2),/data-field="p1-1"/);
+    assert.doesNotMatch(view('l1-c09',0),/data-act="review"|\(3; 9\)/);
+    const d={attempts:1,rows:[['3','9']]};
+    d.result=evaluate(lookup('#l1-c09').stages[0],d);
+    assert.match(view('l1-c09',0,d),/ещё решения/);
+    assert.match(view('l1-c09',0,d),/data-act="review"/);
+    assert.doesNotMatch(view('l1-c09',0,{},true),/<input/);
+    assert.match(view('l1-c08',0),/Дополнительно/);
+  } finally {globalThis.formatMath=original;}
+});
+
+test('Прежний ответ сохраняется на этапе восстановления координат',()=>{
+  const c=lookup('#l1-c07');
+  const rows=[['4','3'],['3','4']];
+  const draft=firstDraft(c,{notebook:true,stage:0,data:[{rows,result:{kind:'ok'}}]});
+  assert.equal(draft.stage,2);
+  assert.deepEqual(draft.data[2].rows,rows);
+  assert.equal(firstStatus(c,draft),'Решено');
+  assert.equal(firstDraft(c,draft),draft);
+  assert.equal(firstDraft(c,{data:[{rows:[['','']]}]}).stage,0);
+});
+
+import {guidedDraft,guidedStatus,guidedView} from '../systems/guided.js';
+import {tasks} from '../systems/tasks.js';
+
+test('В уроках 2–5 у каждого шага есть экран ученика и экран доски',()=>{
+  const original=globalThis.formatMath;
+  globalThis.formatMath=String;
+  try {
+    for(const lesson of lessons.slice(1))for(const c of lesson.cards){
+      if(c.exam)continue;
+      if(c.stages.length>1)assert.equal(tasks[c.id]?.length,c.stages.length,c.id);
+      const state=guidedDraft(c,{stage:0,data:[]});
+      c.stages.forEach((s,i)=>{
+        const d=state.data[i]={};
+        state.stage=i;
+        init(s,d);
+        for(const board of [false,true]){
+          const html=guidedView(c,lesson,state,s,d,board,false);
+          assert.ok(html.length>100,c.id);
+          assert.doesNotMatch(html,/undefined|NaN/,c.id);
+          if(board)assert.doesNotMatch(html,/<input[^>]+data-field=/,c.id);
+        }
+      });
+    }
+  } finally {globalThis.formatMath=original;}
+});
+
+test('Черновик с одной страницы переносится в ответ, обе ветви остаются отдельными',()=>{
+  const c=lookup('#l4-c07'),rows=[['2','3'],['3','2']];
+  const x=guidedDraft(c,{data:[{rows,result:{kind:'ok'}}]});
+  assert.equal(x.stage,4);
+  assert.deepEqual(x.data[4].rows,rows);
+  assert.equal(guidedStatus(c,x),'Исправить');
+  assert.equal(x.data[4].result.kind,'partial');
+  assert.equal(guidedDraft(c,x),x);
+  assert.equal(guidedDraft(c,{data:[{rows:[['','']]}]}).stage,0);
+});
+
+test('Верного числа пересечений мало, если дискриминант посчитан с ошибкой',()=>{
+  const s=lookup('#l2-c05').stages[0],d={};
+  init(s,d);
+  for(const [k,n] of [[-2,0],[-1,1],[0,2]]){
+    labInput(s,d,'count'+k,String(n));
+    labInput(s,d,'D'+k,String(4+4*k));
+  }
+  d.result=checkLab(s,d);
+  assert.equal(d.result.kind,'ok');
+  labInput(s,d,'D-2','4');
+  assert.equal(d.result,undefined);
+  assert.equal(checkLab(s,d).field,'D-2');
+  labInput(s,d,'D-2','−8/2');
+  labInput(s,d,'count-1','2');
+  assert.equal(checkLab(s,d).field,'count-1');
+});
+
+test('Касание с двух сторон, вырожденная окружность и сброс случаев при изменении границ',()=>{
+  const a=lookup('#l5-c03').stages[0],r=lookup('#l5-c05').stages[0],s=lookup('#l5-c04').stages[1];
+  const d={predictions:{'-40':0,'-30':1,0:2,30:1,40:0}};
+  assert.equal(checkLab(a,d).kind,'ok');
+  labInput(a,d,'count-30','0');
+  assert.equal(checkLab(a,d).field,'count-30');
+  labAction(r,d,'same:1');
+  assert.equal(checkLab(r,d).kind,'partial');
+  labAction(r,d,'same:0');
+  assert.equal(checkLab(r,d).kind,'ok');
+  const cuts={selected:[-3,3],v:[0,1,2,1,0],result:{kind:'ok'}};
+  labAction(s,cuts,'cut:2');
+  assert.deepEqual(cuts.selected,[-3,2]);
+  assert.deepEqual(cuts.v,{});
+  assert.equal(cuts.result,undefined);
 });
