@@ -4,7 +4,7 @@ import {exercise} from './exercises.js';
 import {lessons,lookup,assignment} from './content.js';
 import {store} from './state.js';
 import {pastePair} from './check.js';
-import {graph} from './graphs.js';
+import {graph,intersections} from './graphs.js';
 import {init,evaluate,complete,btn,padButton,esc,fmt,problem} from './view.js';
 import {openPad} from '../quadratic/pad.js?v=systems2';
 import {readPaper,examView,examAction,examInput} from './exam.js';
@@ -110,6 +110,28 @@ function openInfo(title,content) {
   info.innerHTML=`<div class="dialog-title"><h2 id="info-title">${esc(title)}</h2>${btn('close','×','',null,'','aria-label="Закрыть"')}</div>${content}`;
   info.showModal();
 }
+function showPlot(part,step=0){
+  const figure='453-'+part;
+  const hints=[
+    ['Начерти окружность с центром в начале координат и радиусом √3.','Проведи прямую через точки (0; 0) и (1; 1).','Прямая проходит через центр и пересекает окружность в двух точках.'],
+    ['Центр окружности (0; 0), радиус 2.','Вершина параболы (0; 2). Для построения подойдут точки (±1; 1) и (±2; −2).','В точке (0; 2) графики касаются. Ещё две общие точки лежат ниже оси x. Точка касания даёт одно решение.'],
+    ['Построй график квадратного корня по точкам (0; 0), (1; 1) и (4; 2).','Вырази y из второго уравнения. Проведи прямую через (0; −2) и (2; 0).','Единственная общая точка (4; 2). При x = 1 прямая проходит через (1; −1), а значение квадратного корня равно 1.']
+  ][part-1];
+  const points=step===3?intersections(figure):[];
+  const prompt=step===2?'Сколько общих точек ты видишь? Назови число решений системы.':hints[step===3?2:step];
+  const next=['Первый график','Второй график','Проверить себя','Сначала'][step];
+  const html='<div class="plot-check" data-part="'+part+'">'+graph(figure,{parts:[0,1,3,3][step],points,labels:false})+
+    '<div>'+problem(exercise(453,part).lines)+'<div aria-live="polite">'+
+    (step===3?'<h3>Число решений — '+points.length+'</h3>':'')+'<p>'+fmt(prompt)+'</p></div>'+
+    '<div class="actions">'+(step?btn('plot-step','Назад',step-1):'')+
+    btn('plot-step',next,(step+1)%4,null,'primary')+'</div></div></div>';
+  if(!info.open){
+    openInfo('№453 ('+part+'). Построение графиков',html);
+  }else{
+    info.querySelector('.plot-check').outerHTML=html;
+    info.querySelector('.primary').focus({preventScroll:true});
+  }
+}
 function menu(n=card.lessonId) {
   save();
   const part=lessons[n-1];
@@ -209,6 +231,8 @@ function action(node) {
     case 'next':return shift(1);
     case 'copy':return copy(location.origin+location.pathname+(new URL(location.href).searchParams.get('guest')==='1'?'?guest=1':'')+'#'+card.id,node);
     case 'copyHome':return copy(assignment(card.lessonId),node);
+    case 'plot':return showPlot(n);
+    case 'plot-step':return showPlot(Number(info.querySelector('.plot-check').dataset.part),n);
     case 'pad':return pad(value,node);
     case 'previousHW':return openInfo('Домашнее задание, урок '+(card.lessonId-1),
       '<p>'+esc(assignment(card.lessonId-1)).replaceAll('\n','<br>')+'</p><div class="actions">'+padButton('homework')+'Что вызвало затруднение?</div>');

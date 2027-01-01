@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {assignment,lessons,lookup,registry} from '../systems/content.js';
 import {equal,number,checkPairs,pastePair} from '../systems/check.js';
 import {intersections,graph} from '../systems/graphs.js';
-import {evaluate,init,home} from '../systems/view.js';
+import {evaluate,init,home,book} from '../systems/view.js';
 import {store,resumeLessons} from '../systems/state.js';
 
 const spec=id=>registry.get(id).stages.at(-1).spec;
@@ -327,5 +327,30 @@ test('Домашнее задание группирует пункты на э�
       assert.equal(html.split('class="system"').length-1,count);
       assert.ok(assignment(end).endsWith(labels.join(', ')));
     }
+  } finally {globalThis.formatMath=original;}
+});
+
+test('№453. Общие точки принадлежат обоим графикам, касание считается один раз',()=>{
+  const equations=[
+    (x,y)=>Math.abs(x*x+y*y-3)<1e-10 && y===x,
+    (x,y)=>Math.abs(x*x+y*y-4)<1e-10 && Math.abs(y-2+x*x)<1e-10,
+    (x,y)=>y===Math.sqrt(x) && x-y===2
+  ];
+  for(const [i,count] of [2,3,1].entries()){
+    const f='453-'+(i+1),points=intersections(f);
+    assert.equal(new Set(points.map(String)).size,count);
+    assert.ok(points.every(([x,y])=>equations[i](x,y)));
+    for(const [parts,n] of [[0,0],[1,1],[3,2]]){
+      const html=graph(f,{parts});
+      assert.equal(html.split('<span style=').length-1,n);
+      assert.doesNotMatch(html,/NaN|class="solution"/);
+    }
+  }
+  const original=globalThis.formatMath;
+  globalThis.formatMath=String;
+  try {
+    const html=book(lessons[1],true);
+    assert.doesNotMatch(html,/Устно|В парах|Вместе|Самостоятельно|У доски|В тетради/);
+    assert.equal(html.split('data-act="plot"').length-1,3);
   } finally {globalThis.formatMath=original;}
 });
