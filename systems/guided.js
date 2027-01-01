@@ -112,7 +112,7 @@ function controls(c,state,s,d,board){
   if(s.kind==='fields'&&board)html+='<div class="fields">'+s.labels.map(v=>math(v+' ?')).join('')+'</div>';
   if(s.combine&&!board&&!d.none&&d.rows.every(r=>!r.some(Boolean))&&
       s.combine.every(i=>complete(c.stages[i],state.data[i])))html+=row(btn('combine','Перенести найденные пары'));
-  if(!study)html+=s.answer==='any'&&good?note(s.success):feedback(d);
+  if(!study)html+=s.answer==='any'&&good?note(s.byMethod?.[d.selected[0]]??s.success):feedback(d);
   if(d.hint&&!good)html+=note(s.hint||c.help);
   const actions=[];
   if(!study&&!manual&&!good)actions.push(submit(s.answer==='any'?'Сравнить способы':'Проверить'));
