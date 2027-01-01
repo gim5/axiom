@@ -15,6 +15,7 @@ function near(p,points,r){
 // wrapping the caption, including fractions nested in a longer question.
 function layoutCaption(heading,width){
   const copy=heading.cloneNode(true);
+  copy.querySelectorAll('.system>div>div+div').forEach(row=>row.before('\n'));
   copy.querySelectorAll('msqrt').forEach(root=>root.replaceWith('√('+root.textContent+')'));
   copy.querySelectorAll('br').forEach(br=>br.replaceWith(' '));
   copy.querySelector('.q-formula')?.before(' \n ');
@@ -65,7 +66,7 @@ function layoutCaption(heading,width){
   };
 }
 
-export function openPad(id,title,figure,{geometry=false,preview,storage}={}){
+export function openPad(id,title,figure,{geometry=false,preview,storage,plain=false}={}){
   // The algebra graph is 480 × 288. Geometry boards keep their own aspect ratio.
   const box=figure?.viewBox.baseVal;
   const figureHeight=geometry&&box?.width?480*box.height/box.width:288;
@@ -87,7 +88,7 @@ export function openPad(id,title,figure,{geometry=false,preview,storage}={}){
     source.append(copy);
   }
   const key='axiom:pad:v1:'+id;
-  let strokes=[],x=0,y=0,z=1,grid=true,tool=0,color=1,width=3,space=false;
+  let strokes=[],x=0,y=0,z=1,grid=!plain,tool=0,color=1,width=3,space=false;
   const history=[],redo=[],pointers=new Map();
   let active=null,gesture=null,frame=0;
   const warning=()=>head.querySelector('[role=status]').textContent='Не удалось сохранить на устройстве';
@@ -519,9 +520,10 @@ export function openPad(id,title,figure,{geometry=false,preview,storage}={}){
     dlg.remove();
   };
   dlg.showModal();
-  if(figure&&x===0&&y===0&&z===1){
+  if(figure&&((x===0&&y===0&&z===1)||(plain&&(!strokes.length||480*z>canvas.clientWidth+1)))){
     const fit=geometry?Math.max(.25,(canvas.clientHeight-145)/figureHeight):1;
-    z=Math.min(1,canvas.clientWidth/480,fit);
+    z=Math.min(plain?1.65:1,canvas.clientWidth/480,fit);
+    if(plain){x=(canvas.clientWidth-480*z)/2;y=0;}
   }
   observer.observe(paper);controls();render();
 }

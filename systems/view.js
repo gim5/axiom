@@ -1,6 +1,6 @@
 import {graph, intersections, coordinate, decimal} from './graphs.js';
 import {number, equal, checkPairs, empty, error, ok} from './check.js';
-import {pencil} from '../quadratic/pad.js?v=systems1';
+import {pencil} from '../quadratic/pad.js?v=systems2';
 
 export const esc = s => String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
 export const fmt = s => formatMath(String(s??''));
@@ -88,36 +88,24 @@ export function shownGraph(stage,d){
     opts.points=intersections('b',8).reverse().slice(0,d.step-1);
     opts.active=d.step-2;
   }
-  if(f==='horizontal'||f==='solve'||d.showPoints) opts.points=intersections(f,d.k);
+  if(f==='horizontal'||f==='solve') opts.points=intersections(f,d.k);
   return graph(f,opts);
 }
 function experiment(s,d) {
   const f=s.figure, key=d.k;
   const param=f==='radius'?'a':f;
   const value=f==='b'?key/4:f==='a'?key/10:key;
-  const list=f==='b'?[8,-1,-4]:f==='c'?[-2,-1,0]:f==='radius'?[-3,0,3]:[-40,-30,0,30,40];
-  const presets=list.map(k=>btn('preset',f==='b'&&k===-1?'Касание':decimal(k/(f==='a'?10:f==='b'?4:1)),k,k===key)).join('');
+  const list=f==='b'?[-4,-1,8]:f==='c'?[-2,-1,0]:f==='radius'?[-3,0,3]:[-40,-30,0,30,40];
+  const presets=list.map(k=>btn('preset',param+' = '+decimal(k/(f==='a'?10:f==='b'?4:1)),k,k===key)).join('');
   let out=`<div class="readout"><b>${param} = ${decimal(value)}</b>${btn('resetLab','Сначала')}</div>`;
   if(f==='a'||f==='b') out+=`<input class="slider" aria-label="Параметр ${param}" aria-valuetext="${decimal(value)}" type="range" min="${f==='a'?-40:-8}" max="${f==='a'?40:12}" step="1" value="${key}">`;
   if(f!=='a')out+='<div class="presets">'+presets+'</div>';
-  if(f==='radius') {
-    out+=`<p>${key===0?'При a = 0 остаётся только начало координат.':'Радиус равен √(a²) = |a| = '+Math.abs(key)+'.'}</p>`;
-    if(list.every(n=>d.visited.includes(n))) out+='<p>При противоположных a окружности совпадают. А что получится при отрицательном a в уравнении x² + y² = a?</p>';
-    return out;
-  }
-  if(f==='c') out+='<p>'+math('x² − 2x − c = 0')+'<br>'+math('D = 4 + 4c = '+decimal(4+4*key))+'</p>';
-  const pts=intersections(f,key);
+  if(f!=='a')return out;
   if(f==='a') {
     out+='<div class="cases">'+list.map(k=>'<div>'+btn('preset',decimal(k/10),k,k===key)+
       '<select aria-label="Число точек при a = '+decimal(k/10)+'" data-count="'+k+'"><option value="">?</option>'+
       [0,1,2].map(n=>'<option '+(d.predictions[k]===n?'selected':'')+'>'+n+'</option>').join('')+'</select></div>').join('')+'</div>';
-  } else if(!d.showPoints) {
-    out+='<div class="actions">Точек'+buttons(['0','1','2'],[d.predictions[key]],'predict')+'</div>';
   }
-  if(!d.showPoints) return out+primary('points','Показать пересечения');
-  const predicted=d.predictions[key];
-  out+='<div class="feedback neutral">'+(predicted!=null?(predicted===pts.length?'Верно. ':'Сверь прогноз с графиком. '):'')+
-    (pts.length===0?'Общих точек нет.':(pts.length===1?'Касание ':'Две точки ')+pts.map(coordinate).join(' и '))+'</div>';
   return out;
 }
 export function labDone(s,d) {
@@ -128,138 +116,58 @@ export function labDone(s,d) {
     default:return false;
   }
 }
-function inspect(d) {
-  const calculations=[
-    ['2 + 3 = 5','2 · 3 = 6'],['3 + 2 = 5','3 · 2 = 6'],
-    ['1 + 4 = 5','1 · 4 = 4 ≠ 6'],['1 + 6 = 7 ≠ 5','1 · 6 = 6']
-  ];
-  return `<div class="inspector"><span>Подстановка</span>${buttons(['(2; 3)','(3; 2)','(1; 4)','(1; 6)'],[d.inspect],'inspect')}
-  ${d.inspect!=null?math(calculations[d.inspect].join('     ')):''}</div>`;
-}
+import {exercise,homework} from './exercises.js';
+import {tasks} from './tasks.js';
+
 function book(lesson,d) {
-  const i=d.book||0, item=lesson.queue[i];
-  return two(`<div class="book"><p>§ 13, с. ${item.page}</p><strong>№ ${item.n}${item.p?' ('+item.p+')':''}</strong>
-    <p>${item.mode}</p></div>`,
-    `<h2>${item.question}</h2>${item.n===460?'<p>ОДЗ. Запиши, при каких значениях все знаменатели отличны от нуля.</p>':''}
-    <div class="actions">${btn('covered','Разобрали',i,!!d.v[i])}${padButton('n'+item.n+'-p'+item.p)}<small>${i+1} из ${lesson.queue.length}</small></div>
-    <div class="actions">${btn('book','← Предыдущий номер',i-1,null,'',i?'':'disabled')}
-    ${btn('book','Следующий номер →',i+1,null,'',i===lesson.queue.length-1?'disabled':'')}</div>
-    ${primary('next',lesson.cards.some(c=>c.exam)?'К самостоятельной':'К самопроверке')}`);
+  const i=d.book||0, item=lesson.queue[i], ex=exercise(item.n,item.p);
+  return two(problem(ex.lines),
+    '<strong class="phase">'+item.mode+' · § 13, с. '+item.page+'</strong>'+
+    '<h2>'+ex.label+'. '+ex.question+'</h2>'+
+    '<div class="actions">'+btn('covered','Выполнено',i,!!d.v[i])+padButton('n'+item.n+'-p'+item.p)+'</div>'+
+    '<div class="actions">'+btn('book','←',i-1,null,'','aria-label="Предыдущий номер" '+(i?'':'disabled'))+
+    '<b>'+(i+1)+' из '+lesson.queue.length+'</b>'+
+    btn('book','→',i+1,null,'','aria-label="Следующий номер" '+(i===lesson.queue.length-1?'disabled':''))+'</div>','textbook');
+}
+function home(card,lesson,finished){
+  if(card.bridge)return '<div class="home"><h2>'+esc(card.bridge)+'</h2><p>Продолжайте в той же тетради. Общее домашнее задание будет в конце занятия.</p></div>';
+  const list=(card.lessonId===5?[5]:[card.lessonId-1,card.lessonId]).map(i=>homework[i-1]);
+  const group=()=>list.flat().map(id=>{
+    const ex=exercise(...id.split('.').map(Number));
+    return '<details><summary>'+ex.label+'</summary><p>'+ex.question+'</p>'+problem(ex.lines)+'</details>';
+  }).join('');
+  return '<div class="home"><h2>§ 13 · Обязательно</h2><div class="assign compact">'+group()+'</div>'+
+    '<div class="actions">'+
+    primary('copyHome','Скопировать ДЗ')+(finished?'<span>Урок завершён</span>':btn('finish','Завершить урок'))+'</div></div>';
+}
+export function complete(s,d) {
+  if(!d)return false;
+  if(s.kind==='lab'&&s.figure!=='a')return labDone(s,d);
+  if(s.kind==='book')return !!d.v && Object.values(d.v).some(Boolean);
+  return d.result?.kind==='ok'||!!d.written;
+}
+export function render(card,lesson,state,s,d,finished) {
+  if(s.kind==='home')return home(card,lesson,finished);
+  if(s.kind==='book')return book(lesson,d);
+  const feedback=d.result?'<div class="feedback '+(d.result.kind==='ok'?'yes':'no')+'">'+
+    (d.result.kind==='ok'?'Верно.':d.result.kind==='empty'?'Заполните ответ.':'Неверно. Попробуйте ещё раз.')+'</div>':'';
+  if(s.kind==='match')return match({...s,q:'Разминка. Запишите для каждой формулы букву графика.'},d)+feedback+'<div class="actions">'+submit()+'</div>';
+  const [phase,q,custom]=tasks[card.id];
+  const value=custom||card.problem;
+  const given=Array.isArray(value?.[0])?value.map(v=>problem(v)).join(''):
+    typeof value==='string'?value.split('\n').map(v=>problem(v)).join(''):problem(value);
+  const fig=shownGraph(s,d);
+  let right='<strong class="phase">'+phase+'</strong>'+(fig?'<div class="compact">'+given+'</div>':'')+'<h2>'+q+'</h2>';
+  if(s.kind==='lab')right+=experiment(s,d)+(s.figure==='a'?submit()+feedback:'');
+  else if(s.kind==='pairs'&&!state.board)right+='<details class="answer" '+(d.enter?'open':'')+'><summary>Ввести ответ</summary>'+pairRows(d)+submit()+feedback+'</details>';
+  else if(!state.board)right+='<div class="actions">'+btn('written','Выполнено в тетради','',!!d.written)+'</div>';
+  return two(fig||given,right,fig?'with-graph':'');
 }
 
-function study(s,d,good) {
-  switch(s.kind) {
-    case 'choice': return buttons(s.options,d.selected,'choice',s.inspect?'pair-choice':s.options.some(v=>v.length>17)?'stack':'');
-    case 'fields': return `<div class="fields">${s.labels.map((label,i)=>`<label>${math(label)} ${field(d,'v'+i,label)}</label>`).join('')}</div>`;
-    case 'pairs': return (s.switchVars?
-      btn('variables',d.original?'Вернуться к u, v':'Показать x, y')+
-      '<table class="values"><tr><th>'+(d.original?'x':'u')+'</th><th>'+(d.original?'y':'v')+'</th></tr><tr><td>'+(d.original?'1/u':'2')+'</td><td>'+(d.original?'1/v':'1')+'</td></tr></table>':'')+pairRows(d);
-    case 'table': return table(d,false);
-    case 'plot': return table(d,true)+'<div class="actions">'+btn('plot','Парабола',1,!!(d.parts&1))+btn('plot','Прямая',2,!!(d.parts&2))+'</div>';
-    case 'grid': return grid(s,d);
-    case 'talk': return d.reveal? (s.revealSystem?'<div class="compact">'+problem(s.revealSystem)+'</div>':'')+'<div class="reveal">'+fmt(s.reveal)+'</div>'+btn('reveal','Скрыть'):primary('reveal',s.button||'Сверить объяснение');
-    case 'explain': return steps(s.steps,d.step,'step');
-    case 'lab': return experiment(s,d);
-    case 'intervals':return intervals(d);
-    default: return '';
-  }
-}
-function intervals(d) {
-  const values=Array.from({length:9},(_,i)=>i-4);
-  const narrow=`<div class="breakpoints"><svg viewBox="0 0 280 48" role="img" aria-label="Числовая прямая a">
-    <path d="M5 13H276l-7 -4m7 4-7 4" fill="none" stroke="#424060" stroke-width="1.5"/>
-    ${values.map(n=>`<circle cx="${136+30*n}" cy="13" r="${d.selected.includes(n)?6:2}" fill="#6432b8"/><text x="${136+30*n}" y="38" text-anchor="middle">${decimal(n)}</text>`).join('')}</svg>
-    ${['Первая граница','Вторая граница'].map((label,i)=>`<label>${label}<select data-limit="${i}"><option value="">?</option>${values.map(n=>'<option value="'+n+'" '+(n===d.selected[i]?'selected':'')+'>'+decimal(n)+'</option>').join('')}</select></label>`).join('')}</div>`;
-  return narrow+`<div class="cuts">${values.map(n=>btn('cut',decimal(n),n,d.selected.includes(n))).join('')}</div>`+
-    (d.selected.length===2?`<div class="intervals">${intervalLabels(d.selected).map((label,i)=>
-      '<div>'+math(label)+buttons(['0','1','2'],[d.v[i]],'interval'+i)+'</div>').join('')}</div>`:'');
-}
 function intervalLabels([m,n]){
   const a=decimal(m),b=decimal(n);
   return [`a < ${a}`,`a = ${a}`,`${a} < a < ${b}`,`a = ${b}`,`a > ${b}`];
 }
-function solution(s,d){
-  if (s.solution) return s.solution;
-  if (s.kind==='fields'||s.kind==='table') return [s.hint,s.success];
-  if (s.kind==='grid') return [s.hint,s.success];
-  if(s.kind==='choice' && s.answer!=='any') {
-    return [s.hint, [s.answer].flat().map(i=>s.options[i]).join(', ')+'. '+s.success];
-  }
-  return [];
-}
-export function complete(s,d) {
-  if(!d) return false;
-  switch(s.kind) {
-    case 'talk': return d.read;
-    case 'explain':return d.read;
-    case 'lab':return s.figure==='a'?d.result?.kind==='ok':labDone(s,d);
-    case 'plot':return d.parts===3;
-    default:return d.result?.kind==='ok';
-  }
-}
-export function render(card,lesson,state,s,d,finished) {
-  if(s.kind==='home') return `<div class="home"><small>Обязательно</small><h2>${lesson.home[0]}</h2><p>Дополнительно</p>
-    <strong>${lesson.home[1]}</strong><div class="actions">${primary('copyHome','Скопировать ДЗ')}
-    ${finished?'<span>Урок завершён</span>':btn('finish','Завершить урок')}</div></div>`;
-  if(s.kind==='book') return book(lesson,d);
-  const good=complete(s,d), result=d.result, multi=card.stages.length>1;
-  const p=s.problem||card.problem;
-  const fig=shownGraph(s,d);
-  let highlight=s.highlight;
-  if(s.terms) highlight=s.terms.map((line,i)=>line.filter((_,j)=>d.selected.includes(i*2+j)));
-  if(result?.kind==='domain'){
-    const denominator=result.field.endsWith('-0')?'x':'y';
-    highlight=p.map(row=>row.match(new RegExp('[0-9]+/'+denominator))?.[0]);
-  }
-  const problemHTML=problem(p,highlight);
-  let left=fig||problemHTML;
-  if(s.inspect&&d.attempts) left+=inspect(d);
-  if(s.kind==='grid' && d.selected.length) {
-    const index=d.selected.includes(d.last)?d.last:d.selected[0];
-    const x=s.xs[Math.floor(index/2)], y=s.ys[index%2];
-    const square=v=>v<0?'('+decimal(v)+')²':v+'²';
-    const checks=s.independent?[square(x)+' = '+x*x,square(y)+' = '+y*y]:
-      [square(x)+' + '+square(y)+' = '+(x*x+y*y),square(x)+' − '+square(y)+' = '+(x*x-y*y)];
-    left+='<div class="substitution">'+math(coordinate([x,y]))+checks.map(row=>math(row)).join('')+'</div>';
-  }
-  if(s.kind==='intervals' && d.selected.length===2) {
-    const k=d.boundary??10*d.selected[1];
-    left+=graph('a',{k,points:intersections('a',k)})+
-      '<div class="actions">'+d.selected.map(a=>btn('boundary','a = '+decimal(a),10*a,k===10*a)).join('')+'</div>';
-  }
-  if(s.detail) left+='<p>'+fmt(s.detail)+'</p>';
-  const record=s.note && good && (s.kind!=='explain'||d.step===s.steps.length-1) && d.review==null;
-  if(record && !fig)left+=note(s.note);
-  const actions=[];
-  if(state.stage>0 && (s.kind!=='explain'||!d.step)) actions.push(btn('stage','← Назад к шагу '+state.stage,state.stage-1));
-  if(!good && !['talk','plot','explain','reflect'].includes(s.kind) && (s.kind!=='lab'||s.figure==='a')) actions.push(submit(s.compare?'Сравнить способы':'Проверить'));
-  if(s.retry && result?.kind==='substitution' && d.review==null) actions.push(btn('retry','Обратная замена',s.retry));
-  const worked=solution(s,d);
-  if(d.attempts && worked.length) actions.push(btn('review',d.review!=null?'Скрыть разбор':'Разобрать'));
-  if(good && state.stage<card.stages.length-1 && (s.kind!=='explain'||d.step===s.steps.length-1)) actions.push(primary('stage','Следующий шаг',state.stage+1));
-  const top=multi?`<small class="step-index">Шаг ${state.stage+1} из ${card.stages.length}</small>`:'';
-  let right=top+(fig && !record && !['plot','table'].includes(s.kind)?'<div class="compact">'+problemHTML+'</div>':'');
-  if(s.kind!=='match') right+='<h2>'+fmt(s.q)+'</h2>'+(d.review==null?study(s,d,good):'');
-  if(record && fig) right+=note(s.note);
-  if(result && d.review==null) {
-    let hint = '';
-    if(!good && !['empty','syntax','partial','duplicate','domain','substitution'].includes(result.kind)) {
-      if(d.attempts>=2 && worked.length) hint='Первый шаг. '+(Array.isArray(worked[0])?worked[0][0]:worked[0]);
-      else hint=s.hint||'';
-    }
-    const message=`<div class="feedback ${good?'yes':result.kind==='neutral'?'neutral':'no'}">${fmt(result.text)}${hint && hint!==result.text?'<br>'+fmt(hint):''}</div>`;
-    if(s.kind==='intervals') left+=message;
-    else right+=message;
-  }
-  if(d.review!=null && worked.length) {
-    right+=steps(worked,d.review);
-    actions.splice(0,actions.length,btn('review','Вернуться к заданию'));
-  }
-  if(card.links) for(const [label,target] of card.links) actions.push(btn('retry',label,target));
-  right+='<div class="actions">'+actions.join('')+'</div>';
-  return s.kind==='match' && d.review==null?match(s,d)+right:two(left,right,fig?'with-graph':'');
-}
-
 export function evaluate(s,d){
   const success=ok(s.success||'Верно.');
   if(s.kind==='pairs'){

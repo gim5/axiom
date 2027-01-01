@@ -1,11 +1,26 @@
+import {tasks} from './tasks.js';
+import {exercise} from './exercises.js';
 import {lessons,lookup,assignment} from './content.js';
 import {store} from './state.js';
 import {pastePair,equal} from './check.js';
 import {graphPoint,coordinate,decimal} from './graphs.js';
-import {init,render,evaluate,complete,btn,padButton,esc,fmt} from './view.js';
-import {openPad} from '../quadratic/pad.js?v=systems1';
+import {init,render,evaluate,complete,btn,padButton,esc,fmt,problem} from './view.js';
+import {openPad} from '../quadratic/pad.js?v=systems2';
 import {readPaper,examView,examAction,examInput} from './exam.js';
 
+const titles={
+  'l1-c03':'Решите систему графически','l1-c04':'Проверка построения','l1-c07':'Метод подстановки',
+  'l1-c10':'Точность чертежа','l2-c03':'Число общих точек','l2-c09':'Одна общая точка?',
+  'l3-c02':'Знаки координат','l3-c04':'Равносильны ли условия?','l3-c10':'Исключение переменной',
+  'l4-c05':'Возвращаемся к x и y','l4-c10':'Какие пары допустимы?','l5-c05':'Сравните два уравнения','l5-c08':'Задача на выходе'
+};
+for(const lesson of lessons)for(const c of lesson.cards){
+  if(!tasks[c.id])continue;
+  c.title=titles[c.id]||c.title;
+  const first=c.stages[0],last=c.stages.at(-1);
+  c.stages=[first.kind==='lab'?first:last.kind==='pairs'&&!last.combine?
+    {kind:'pairs',spec:last.spec}:{kind:'written',figure:c.id==='l1-c03'?'blank':undefined}];
+}
 const $=sel=>document.querySelector(sel);
 const work=$('#work'), drawer=$('.ax-menu'), info=$('#info');
 const warn=text=>$('#warning').textContent=text;
@@ -24,10 +39,10 @@ function save() {
   db.write(card.id,state);
 }
 function getStatus(c,x) {
-  if(!Array.isArray(x.data)) return '';
+  if(!Array.isArray(x.data)||tasks[c.id]&&!x.notebook) return '';
   if(c.exam) return x.done?'Завершена':'В работе';
   if(x.data.some(item=>item?.result && item.result.kind!=='ok')) return 'Исправить';
-  if(x.assisted) return 'С разбором';
+
   if(c.stages.every((st,i)=>complete(st,x.data[i]))) return c.stages.at(-1).kind==='explain'||c.stages.at(-1).kind==='talk'?'Изучено':'Решено';
   if(x.touched) return 'В работе';
   return 'Открыта';
@@ -44,6 +59,7 @@ function move(id) {
 function shift(n){
   const next=lesson.cards[card.index+n];
   if(next) move(next.id);
+  else if(n===1&&card.bridge){db.visit(card,true);move(lessons[card.lessonId].cards[0].id);}
   else if(n===1) location.href='lessons.html#algebra';
 }
 function load() {
@@ -57,15 +73,21 @@ function load() {
   history.replaceState(null,'',url);
   lesson=lessons[card.lessonId-1];
   state=db.read(card.id);
-  if(!Array.isArray(state.data)||!card.stages[state.stage]) state={stage:0,data:[]};
+  if(!Array.isArray(state.data))state={stage:0,data:[]};
+  if(tasks[card.id]&&!state.notebook){
+    const old=state.data;
+    const saved=card.stages[0].kind==='pairs'?old.at(-1):card.stages[0].kind==='lab'?old[0]:null;
+    state={stage:0,notebook:true,data:[saved||{}]};
+  }
+  if(!card.stages[state.stage])state.stage=0;
   db.visit(card);
   document.title=card.title+' | Урок '+card.lessonId+' | Аксиома';
   $('#lesson').textContent='Урок '+card.lessonId;
   $('#counter').textContent=(card.index+1)+' из '+lesson.cards.length;
-  $('#rule').hidden=!!card.exam;
+
   $('#heading h1').textContent=card.title;
   $('#prev').disabled=!card.index;
-  $('#next').textContent=card.index===lesson.cards.length-1?'К урокам →':'Далее →';
+  $('#next').textContent=card.bridge?'К уроку '+(card.lessonId+1)+' →':card.index===lesson.cards.length-1?'К урокам →':'Далее →';
   $('#return').hidden=!backTo||backTo===card.id;
   try {paint();} catch(err) {
     if(!state.data.length) throw err;
@@ -78,20 +100,21 @@ function load() {
 }
 function paint(focus) {
   s=card.stages[state.stage];
-  if(s.alternativeSteps && state.data[0]?.selected[0]===1) s={...s,steps:s.alternativeSteps,highlight:['x²','x²']};
+
   d=state.data[state.stage]??={};
-  if(s.follow && !d.selected) d.selected=db.read(s.follow).data?.[0]?.selected;
-  if(s.combine && !d.rows) d.rows=s.combine.flatMap(i=>state.data[i].rows.map(r=>[...r]));
+
+
   init(s,d);
-  if(s.figure==='radius'&&!d.visited.includes(d.k))d.visited.push(d.k);
+  if(s.kind==='lab'&&!d.visited.includes(d.k))d.visited.push(d.k);
+
   const old=document.activeElement;
   const target=old?.dataset?.act;
   const val=old?.dataset?.value;
   const last=state.stage===card.stages.length-1;
-  $('#tools').innerHTML=(card.lessonId>1&&card.index===0?btn('previousHW','Прошлое ДЗ'):'')+
+  $('#tools').innerHTML=([3,5].includes(card.lessonId)&&card.index===0?btn('previousHW','Прошлое ДЗ'):'')+
     (db.demo?btn('demo','Выйти из показа',null,true):'')+
     (['book','home','exam'].includes(s.kind)?'':padButton());
-  work.innerHTML=card.exam?examView(db,d):render(card,lesson,state,s,d,db.read('done'+card.lessonId).done);
+  work.innerHTML=card.exam?examView(db,d):render(card,lesson,{...state,board:db.demo},s,d,db.read('done'+card.lessonId).done);
   $('#next').classList.toggle('ready',last&&complete(s,d));
   if(focus) $(focus)?.focus({preventScroll:true});
   else if(target && !old.isConnected) Array.from(document.querySelectorAll('button[data-act]')).find(el=>el.dataset.act===target&&el.dataset.value===val)?.focus({preventScroll:true});
@@ -106,7 +129,7 @@ function menu(n=card.lessonId) {
   const part=lessons[n-1];
   const items=part.cards.map(c=>{
     const status=getStatus(c,db.read(c.id));
-    const mark={'Открыта':'○','Решено':'✓','Изучено':'✓','Исправить':'!','В работе':'◐','С разбором':'?','Завершена':'✓'}[status]||'';
+    const mark={'Открыта':'○','Решено':'✓','Изучено':'✓','Исправить':'!','В работе':'◐','Завершена':'✓'}[status]||'';
     return btn('go',`<span>${c.index+1}. ${esc(c.title)}</span><small>${mark} ${status}</small>`,c.id,null,'',card===c?'aria-current="step"':'');
   });
   drawer.innerHTML=`<div><b>Содержание</b>${btn('close','×','',null,'','aria-label="Закрыть"')}</div>
@@ -135,18 +158,19 @@ async function copy(text,node) {
 }
 function pad(target,node) {
   const c=card, prefix=c.padId+'-'+target;
-  let title=s.problem||c.problem;
+  let title=tasks[c.id]?.[2]||s.problem||c.problem;
+  if(Array.isArray(title?.[0]))title=title.map(v=>v.join(', ')).join('  •  ');
   let id=prefix;
-  let svg=work.querySelector('figure svg');
+  let svg=s.kind==='match'?null:work.querySelector('figure svg');
   if(s.kind==='book'){
     const item=lesson.queue[d.book||0];
-    title='§ 13, с. '+item.page+', № '+item.n+(item.p?' ('+item.p+')':'');
+    title=exercise(item.n,item.p).lines;
   }
-  if(target==='homework') title=lessons[c.lessonId-2].home[0];
+  if(target==='homework'){title=lessons[c.lessonId-2].home[0];svg=null;}
   if(card.exam){
     const [i,j]=target.split('-').map(Number);
     const task=db.paper.tasks[i][j];
-    title=task.title+'     '+task.lines.join('     ');
+    title=task.lines;
     id+='-'+db.paper.id;
   }
   if(s.compare || s.problem && s.problem!==card.problem) id+='-s'+state.stage;
@@ -154,14 +178,14 @@ function pad(target,node) {
     const level=s.kind==='intervals' ? d.boundary??10*d.selected[1] : d.k;
     id+='-'+(s.figure||s.kind)+'-'+level+'-'+(s.figure==='build'?d.parts:0);
     svg=svg.cloneNode(true);
-    svg.setAttribute('width','480');svg.setAttribute('height','288');
+    svg.setAttribute('width','480');svg.setAttribute('height',String(480*410/420));
     svg.removeAttribute('class');
     title=svg.getAttribute('aria-label')==='Координатная сетка'?title:svg.getAttribute('aria-label');
   }
-  if(Array.isArray(title)) title=title.join('     ');
+
   const caption=document.createElement('span');
-  caption.innerHTML=fmt(title);
-  openPad(id,caption,svg,{storage:db.pad});
+  caption.innerHTML=Array.isArray(title)?problem(title):fmt(title);
+  openPad(id+'-v2',caption,svg,{storage:db.pad,geometry:!!svg,plain:!!svg});
   $('.ax-pad').addEventListener('close',()=>{if(node.isConnected)node.focus();},{once:true});
 }
 function toggle(arr,n) {
@@ -176,10 +200,11 @@ function editing(){
 }
 function setParam(k) {
   d.k=k;
-  if(d.showPoints && !d.visited.includes(k))d.visited.push(k);
+  if(!d.visited.includes(k))d.visited.push(k);
 }
 function action(node) {
   const {act,value}=node.dataset, n=Number(value);
+  if(node.closest('details.answer'))d.enter=true;
   if(card.exam && (act.startsWith('exam-')||['add','delete','none'].includes(act))){
     if(examAction(db,d,state,node,openInfo)) paint();
     return;
@@ -217,11 +242,8 @@ function action(node) {
     case 'retry':backTo=card.id;return move(value.startsWith('l')?value:lesson.cards[n-1].id);
     case 'variables':d.original=!d.original;break;
     case 'stage':state.stage=n;break;
-    case 'step':d.step=n;if(n===s.steps.length-1)d.read=true;break;
-    case 'reveal':d.reveal=!d.reveal;d.read=true;break;
-    case 'review':d.review=d.review==null?0:null;state.assisted=true;break;
-    case 'solution':d.review=n;break;
     case 'inspect':d.inspect=n;break;
+    case 'written':d.written=!d.written;break;
     case 'book':d.book=n;break;
     case 'covered':d.v[n]=!d.v[n];break;
     case 'formula':d.formula=n;break;
@@ -341,6 +363,7 @@ function graphInside(){
   temp.innerHTML=render(card,lesson,state,s,d);
   return temp.querySelector('figure').innerHTML;
 }
+work.addEventListener('toggle',e=>{if(work.contains(e.target)&&e.target.matches('details.answer'))d.enter=e.target.open;},true);
 work.onpaste=e=>{
   const m=/^p(\d+)-\d$/.exec(e.target.dataset.field);
   if(!m)return;
@@ -352,7 +375,9 @@ work.onsubmit=e=>{
   e.preventDefault();
   if(card.exam){work.querySelector('button.primary')?.click();return;}
   if(!work.querySelector('button[type=submit]'))return;
+  if(s.kind==='pairs')d.enter=true;
   const result=evaluate(s,d);
+  result.text=result.kind==='ok'?'Верно.':result.kind==='empty'?'Заполните ответ.':'Неверно. Попробуйте ещё раз.';
   d.result=result;
   if(!['syntax','empty'].includes(result.kind))d.attempts=(d.attempts||0)+1;
   state.touched=true;
@@ -379,7 +404,7 @@ document.addEventListener('click',e=>{
   paint();
 });
 $('#menu').onclick=()=>menu();
-$('#rule').onclick=()=>openInfo(card.title,'<p>'+fmt(card.help)+'</p>');
+
 $('#return').onclick=()=>{const id=backTo;backTo=null;move(id);};
 $('#prev').onclick=()=>shift(-1);
 $('#next').onclick=()=>shift(1);

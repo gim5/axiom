@@ -30,9 +30,6 @@ function parse(text) {
   tasks[0].spec={type:'sum',a:s,b:p,pairs:sumPairs};
   tasks[1].spec={type:'squares',a:m,b:n,pairs:sqPairs};
   tasks[2].counts=negative?[2,1,0]:[0,1,2];
-  tasks[0].solution=`y = ${decimal(s)} − x. Из x(${decimal(s)} − x) = ${decimal(p)} получаем x = ${roots.map(decimal).join(' или ')}. Ответ ${sumPairs.map(coordinate).join(', ')}.`;
-  tasks[1].solution=`Сложим уравнения. Тогда 2x² = ${m+n}, x² = ${u*u}, y² = ${v*v}. Ответ ${sqPairs.map(coordinate).join(', ')}.`;
-  tasks[2].solution=`x² = ${negative?'−':''}a. При a < 0, a = 0, a > 0 число решений соответственно ${tasks[2].counts.join(', ')}.`;
   return tasks;
 }
 export async function readPaper(file) {
@@ -64,9 +61,9 @@ function score(tasks,answers) {
       equal(a.v.bound,0)&&a.counts.every((count,k)=>count===tasks[i].counts[k]);
   });
 }
-function boardTask(t,i,j,show) {
+function boardTask(t,i,j) {
   return `<section><div>${esc(t.title)}${padButton(i+'-'+j)}</div>${problem(t.lines)}
-    ${show?'<p>'+fmt(t.solution)+'</p>':''}</section>`;
+    </section>`;
 }
 function parameter(a) {
   let html=`<label class="boundary">Граница a = ${field(a,'bound','Граница a')}</label>`;
@@ -86,12 +83,12 @@ export function examView(db,d) {
   const close=btn('exam-close','Закрыть файл');
   if(db.demo) {
     const papers=tasks.map((items,i)=>x.focus!=null&&i!==x.focus?'':`<div>
-      ${pick(i,'show')}${items.map((t,j)=>boardTask(t,i,j,x.reveal)).join('')}</div>`).join('');
+      ${pick(i,'show')}${items.map((t,j)=>boardTask(t,i,j)).join('')}</div>`).join('');
     return `<div class="papers">${papers}</div>
-      ${x.reveal?'<details class="criteria"><summary>Проверка тетради, 6 баллов</summary><p>В № 1 и № 2 дай по баллу за верное преобразование указанным методом и за полный ответ. В № 3 дай один балл за границу с обоснованием и один за все случаи.</p></details>':''}
+
       <div class="actions">
       ${x.focus!=null?btn('exam-both','Оба варианта'):''}
-      ${x.reveal?btn('exam-hide','Скрыть разбор'):btn('exam-discuss','Завершить и разобрать')}${close}</div>`;
+      ${close}</div>`;
   }
   if(x.variant==null)return `<div class="home"><h2>Выбери свой вариант</h2><div class="actions">
     ${pick(0,'start')}${pick(1,'start')}</div><p>Для общего показа открой «Содержание» и выбери «Показать на доске».</p>${close}</div>`;
@@ -102,7 +99,7 @@ export function examView(db,d) {
   if(run.done){
     const results=score(set,run.answers);
     const review=results[j]==null?'Задание пропущено. Выполни его в повторной тренировке.':
-      (results[j]?'Верно. ':'Пока неверно. ')+set[j].solution;
+      (results[j]?'Верно. ':'Пока неверно. ');
     return nav+two(left,`<h2>${run.repeat?'Повторная тренировка':'Первая попытка'}</h2>
       <p>Полностью верно ${results.filter(Boolean).length} из 3. Способ решения проверь в тетради.</p>
       <div class="feedback ${results[j]?'yes':'neutral'}">${fmt(review)}</div>
@@ -137,10 +134,6 @@ export function examAction(db,d,state,button,dialog) {
     case 'exam-close':delete db.paper;break;
     case 'exam-show':x.focus=n;break;
     case 'exam-both':delete x.focus;break;
-    case 'exam-discuss':
-      if(confirm('Работа класса окончена? Открыть решения показанных заданий?'))x.reveal=true;
-      break;
-    case 'exam-hide':x.reveal=false;break;
     case 'exam-start':x.variant=n;x[n]??=start();break;
     case 'exam-switch':delete x.variant;break;
     case 'exam-page':run.page=n;break;

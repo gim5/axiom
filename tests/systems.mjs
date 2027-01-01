@@ -22,14 +22,12 @@ test('Содержание, адреса, упражнения и ДЗ',()=>{
     assert.ok(c.help||c.exam);
   }
   assert.equal(new Set([...registry.values()].map(c=>c.padId)).size,52);
-  const expected=[
-    '§ 13, № 450 (1, 2), № 452 (1, 2)|№ 450 (3)',
-    '§ 13, № 454 (1–3), № 456 (1, 2)|№ 457 (3)',
-    '§ 13, № 456 (3, 4), № 459 (1, 2), № 461 (1)|№ 461 (2)',
-    '§ 13, № 463 (1, 2), № 465 (1)|№ 467 (1)',
-    'Повторить § 13, № 469 (1, 3), № 471|№ 473 (1)'
-  ];
-  expected.forEach((s,i)=>assert.ok(assignment(i+1).endsWith(s.replace('|','\nДополнительно\n'))));
+  assert.equal(assignment(1),assignment(2));
+  assert.equal(assignment(3),assignment(4));
+  assert.match(assignment(2),/450 .*452 .*454 .*456 /);
+  assert.match(assignment(4),/456 .*459 .*461 .*463 .*465 /);
+  for(let i=1;i<=5;i++)assert.doesNotMatch(assignment(i),/Дополнительно|№ 467|№ 473|№ 457/);
+  assert.match(assignment(5),/469 .*471/);
 });
 test('Точный ввод дробей и вставка координат',()=>{
   for(const s of ['−3/5','3 / -5','-0.60','  −0,6  '])assert.ok(equal(s,'-6/10'));
