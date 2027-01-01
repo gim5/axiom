@@ -1,3 +1,5 @@
+import {homeworkGroups} from './exercises.js';
+
 // Prompts are separate from post-attempt feedback and the worked steps.
 const choice = (q, options, answer, success, hint, extra={}) =>
   ({kind:'choice', q, options, answer, success, hint, ...extra});
@@ -39,7 +41,6 @@ const compare = (problem,success) => choice('Как начнёшь? Объясн
 export const lessons = [
   {
     title:'Графический метод и подстановка',
-    home:['§ 13, № 450 (1, 2), № 452 (1, 2)'],
     queue:[
       [449,[1],'Вместе','По каким точкам удобно строить каждый график?'],
       [449,[2],'Самостоятельно','Как проверишь каждую точку пересечения?'],
@@ -115,7 +116,6 @@ export const lessons = [
   },
   {
     title:'Точки пересечения без построения',
-    home:['§ 13, № 454 (1–3), № 456 (1, 2)'],
     queue:[
       [453,[1,2,3],'Устно','Какие фигуры задают уравнения? Сколько общих точек возможно?'],
       [455,[1,2],'Вместе','Какое равенство связывает абсциссы общих точек?'],
@@ -182,7 +182,6 @@ export const lessons = [
   },
   {
     title:'Метод сложения и дроби',
-    home:['§ 13, № 456 (3, 4), № 459 (1, 2), № 461 (1)'],
     queue:[
       [455,[4,5],'Вместе','Какую переменную удобно выразить из линейного уравнения?'],
       [455,[6],'Самостоятельно','Какой первый шаг уменьшит число неизвестных?'],
@@ -267,7 +266,6 @@ export const lessons = [
   },
   {
     title:'Замена переменных',
-    home:['§ 13, № 463 (1, 2), № 465 (1)'],
     queue:[
       [462,[1,2],'Вместе','Какие выражения удобно заменить?'],
       [462,[3,4],'В парах','Один предлагает замену. Второй объясняет, как вернуться к x и y.'],
@@ -357,7 +355,6 @@ export const lessons = [
   },
   {
     title:'Выбор способа и параметр',
-    home:['Повторить § 13, № 469 (1, 3), № 471'],
     queue:[
       [468,[1,3],'Выбор метода','Что подсказывает удобный первый шаг?'],
       [470,[0],'Исследование','Что меняется при изменении параметра?'],
@@ -429,14 +426,12 @@ export function lookup(hash) {
   return registry.get(redirects[id]||id) || (lessons[lesson-1] || lessons[0]).cards[0];
 }
 for(const [i,lesson] of lessons.entries()){
-  const last=lesson.cards.at(-1);
   if(i===0||i===2){
     lesson.cards.pop();
     lesson.home=[];
   }else{
-    lesson.home=[i===1?'§ 13, № 450 (1, 2), № 452 (1, 2), № 454 (1–3), № 456 (1, 2)':
-      i===3?'§ 13, № 456 (3, 4), № 459 (1, 2), № 461 (1), № 463 (1, 2), № 465 (1)':lesson.home[0]];
-    last.title=i===4?'Домашнее задание':'Домашнее задание за уроки '+i+'–'+(i+1);
+    const labels=homeworkGroups(i+1).flat().map(item=>item.label);
+    lesson.home=[(i===4?'Повторить § 13':'§ 13')+', '+labels.join(', ')];
   }
 }
 export function assignment(i) {
