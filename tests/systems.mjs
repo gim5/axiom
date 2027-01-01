@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {assignment,lessons,lookup,registry} from '../systems/content.js';
 import {equal,number,checkPairs,pastePair} from '../systems/check.js';
 import {intersections,graph} from '../systems/graphs.js';
-import {evaluate,init} from '../systems/view.js';
+import {evaluate,init,home} from '../systems/view.js';
 import {store,resumeLessons} from '../systems/state.js';
 
 const spec=id=>registry.get(id).stages.at(-1).spec;
@@ -309,4 +309,23 @@ test('Касание с двух сторон, вырожденная окруж
   assert.deepEqual(cuts.selected,[-3,2]);
   assert.deepEqual(cuts.v,{});
   assert.equal(cuts.result,undefined);
+});
+
+test('Домашнее задание группирует пункты на экране и при копировании',()=>{
+  const original=globalThis.formatMath;
+  globalThis.formatMath=String;
+  try {
+    for(const [end,labels,count] of [
+      [2,['№450 (1, 2)','№452 (1, 2)','№454 (1, 2, 3)','№456 (1, 2)'],9],
+      [4,['№456 (3, 4)','№459 (1, 2)','№461 (1)','№463 (1, 2)','№465 (1)'],8],
+      [5,['№469 (1, 3)','№471'],3]
+    ]){
+      const lesson=lessons[end-1],card=lesson.cards.at(-1);
+      const html=home(card,lesson,false);
+      assert.equal(card.title,'Домашнее задание');
+      assert.deepEqual([...html.matchAll(/<summary>(.*?)<\/summary>/g)].map(m=>m[1]),labels);
+      assert.equal(html.split('class="system"').length-1,count);
+      assert.ok(assignment(end).endsWith(labels.join(', ')));
+    }
+  } finally {globalThis.formatMath=original;}
 });

@@ -64,7 +64,7 @@ export function init(stage,d) {
   d.k??=stage.k??labDefault[stage.figure]??0;
   d.visited??=[]; d.predictions??={};
 }
-import {exercise,homework} from './exercises.js';
+import {exercise,homeworkGroups} from './exercises.js';
 
 
 export function book(lesson,showMode=false) {
@@ -84,10 +84,13 @@ export function book(lesson,showMode=false) {
   }).join('')+'</div>';
 }
 export function home(card,lesson,finished){
-  const list=(card.lessonId===5?[5]:[card.lessonId-1,card.lessonId]).map(i=>homework[i-1]);
-  const group=items=>items.map(id=>{
-    const ex=exercise(...id.split('.').map(Number));
-    return '<details><summary>'+ex.label+'</summary><p>'+ex.question+'</p>'+problem(ex.lines)+'</details>';
+  const list=homeworkGroups(card.lessonId);
+  const group=items=>items.map(({n,parts,label})=>{
+    const tasks=(parts.length?parts:[null]).map(p=>({p,...exercise(n,p)}));
+    const same=tasks.every(t=>t.question===tasks[0].question);
+    const body=tasks.map(({p,question,lines})=>'<div>'+
+      (same?'':'<p>'+question+'</p>')+(p?'<b>'+p+') </b>':'')+problem(lines)+'</div>').join('');
+    return '<details><summary>'+label+'</summary>'+(same?'<p>'+tasks[0].question+'</p>':'')+body+'</details>';
   }).join('');
   const groups=list.map((items,i)=>'<div class="home-group"><h3>'+
     (list.length===1?'Повтори § 13':card.lessonId===2?['Графики и подстановка','Число решений и координаты'][i]:['Сложение и дроби','Замена переменных'][i])+
