@@ -70,3 +70,18 @@
 .guided .given:has(blockquote){min-height:180px}
 #work.guided:has(.lab-panel)>.actions button{padding-block:7px}
 #work.guided:has(.lab-panel){gap:7px}
+
+.guided [data-number="453"] small{display:flex;align-items:center;justify-content:space-between;padding-right:34px}
+#sheet [data-act="plot"]{font-size:14px;min-height:30px;padding:4px 9px;border-radius:10px}
+#info:has(.plot-check){width:min(96%,940px)}
+.plot-check{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;font-size:19px}
+.plot-check .system{font-size:30px}
+.plot-check .actions{display:flex;gap:8px;flex-wrap:wrap}
+.plot-check h3{margin:14px 0 0;color:var(--accent)}
+@media(max-width:720px){
+  #info:has(.plot-check){padding:14px}
+  .plot-check{grid-template-columns:1fr;gap:10px;font-size:16px}
+  .plot-check .plane{max-height:34svh}
+  .plot-check .system{font-size:22px}
+  #info .plot-check p{margin-block:10px}
+}

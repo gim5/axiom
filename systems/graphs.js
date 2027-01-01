@@ -5,6 +5,9 @@ export function intersections(f, k=0) {
     return d<0 ? [] : d===0 ? [[0,k/10]] : [-1,1].map(s=>[s*Math.sqrt(d)/10,k/10]);
   }
   if (f==='horizontal') return k<0 ? [] : k===0 ? [[0,0]] : [[-Math.sqrt(k),k],[Math.sqrt(k),k]];
+  if (f==='453-1') return [-1,1].map(s=>[s*Math.sqrt(1.5),s*Math.sqrt(1.5)]);
+  if (f==='453-2') return [[-Math.sqrt(3),-1],[0,2],[Math.sqrt(3),-1]];
+  if (f==='453-3') return [[4,2]];
   if (f==='solve') return [[-1,3],[4,8]];
   const d = 1+k;
   const roots = d<0 ? [] : d===0 ? [1] : [1-Math.sqrt(d),1+Math.sqrt(d)];
@@ -16,6 +19,8 @@ export const coordinate = ([x,y]) =>
     `≈ (${decimal(x)}; ${decimal(y)})` : `(${decimal(x)}; ${decimal(y)})`;
 const purple='#6633b8', teal='#007e76', ink='#464562', coral='#bd3d54';
 const limits = f => f==='solve' ? [-3,6,-2,10] :
+  f==='453-3'?[-1,6,-3,4]:
+  f==='453-1'||f==='453-2'?[-3,3,-3,3]:
   f==='horizontal'?[-4,4,-4,5]:
   ['a','radius','worksheet','mini'].includes(f) ? [-5,5,-5,5] :
   f==='c' ? [-3,4,-4,6] : [-3,4,-3,7];
@@ -71,6 +76,19 @@ export function graph(f, {k=0,points=[],parts=3,mini,marks=[],active=-1,labels=t
     if(mini===1) curves.push(circle(3));
     if(mini===2) draw(x=>2*x-3,purple);
     if(mini===3) {draw(x=>6/x,purple,null,l,-1);draw(x=>6/x,purple,null,1,r);}
+  } else if(f==='453-3'){
+    if(parts&1) draw(Math.sqrt,purple,'y = √x',0,r);
+    if(parts&2) draw(x=>x-2,teal,'y = x − 2');
+  } else if(f==='453-1'||f==='453-2'){
+    const first=f==='453-1';
+    if(parts&1){
+      curves.push(circle(first?Math.sqrt(3):2));
+      tags.push([first?'x² + y² = 3':'x² + y² = 4',purple]);
+    }
+    if(parts&2){
+      if(first) draw(x=>x,teal,'y = x');
+      else draw(x=>2-x*x,teal,'y = 2 − x²');
+    }
   } else if (f==='radius'||f==='a'){
     curves.push(circle(f==='radius'?Math.abs(k):3));
     tags.push([f==='radius'?'x² + y² = '+k*k:'x² + y² = 9',purple]);

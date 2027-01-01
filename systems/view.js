@@ -77,7 +77,7 @@ export function book(lesson,showMode=false) {
     const row=parts.map(({p,mode})=>{
       const ex=exercise(n,p);
       const pen=padButton('n'+n+'-p'+p).replace('aria-label="Черновик"','aria-label="Черновик '+ex.label+'"');
-      const tag=showMode?'<small>'+esc(mode)+'</small>':'';
+      const tag=n===453?'<small>'+esc(mode)+btn('plot','Графики',p,null,'','aria-haspopup="dialog" aria-label="Графики №453 ('+p+')"')+'</small>':showMode?'<small>'+esc(mode)+'</small>':'';
       return '<div class="exercise">'+tag+(p?'<b>'+p+')</b>':'')+problem(ex.lines)+pen+'</div>';
     }).join('');
     return '<section data-number="'+n+'"><h2>№ '+n+'. '+exercise(n,parts[0].p).question+'</h2><div class="batch count'+parts.length+'">'+row+'</div></section>';
