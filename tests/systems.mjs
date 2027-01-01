@@ -243,6 +243,15 @@ test('Прежний ответ сохраняется на этапе восс�
 import {guidedDraft,guidedStatus,guidedView} from '../systems/guided.js';
 import {tasks} from '../systems/tasks.js';
 
+test('В уроке 5 приравнивание правых частей доступно для двух выражений через y',()=>{
+  const [first,...rest]=lookup('#l5-c01').stages;
+  const i=first.options.indexOf('Приравнять правые части');
+  assert.equal(i,1);
+  assert.equal(evaluate(first,{selected:[i]}).kind,'ok');
+  assert.match(first.success,/x² = x \+ 2/);
+  assert.ok(rest.every(s=>s.options[i]==='Подставить'));
+});
+
 test('В уроках 2–5 у каждого шага есть экран ученика и экран доски',()=>{
   const original=globalThis.formatMath;
   globalThis.formatMath=String;
