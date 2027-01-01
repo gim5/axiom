@@ -1,0 +1,125 @@
+/* The top bar, drawer, footer controls and drawing tools use quadratic/studio.css. */
+body.ax-one #course{
+  width:min(94%,1320px);padding:0 0 24px;margin:auto;
+  font:500 clamp(17px,1.52vw,22px)/1.48 var(--sans);color:#17152b;
+  --line:#e2e0ed;--blue:#6633b8;--lilac:#6633b8;
+}
+body.ax-one #course>:is(.lesson-heading,.back,.toolbar),
+body.ax-one #course .ber-sheet>div>:is(h2,.parts),
+body.ax-one #course [hidden],body.ax-one .ax-menu [hidden]{display:none!important}
+:root:fullscreen body.ax-one #course>:is(.ber-sheet,.ax-top){zoom:1}
+body.ax-one #course .ax-top small{font-weight:550;color:#54536c}
+body.ax-one #course .ax-top a{color:inherit;text-decoration:none}
+body.ax-one .ax-menu nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.ax-one .ax-menu section button svg{width:34px;flex:none;margin-right:10px}
+body.ax-one .ax-menu nav a{padding:8px}
+body.ax-one .ax-menu :is(nav a,section button):focus-visible{outline:2px solid #6633b8;outline-offset:1px}
+body.ax-one .ax-condition{max-height:38svh;overflow:auto;align-items:flex-start}
+body.ax-one .ax-condition strong{overflow-wrap:anywhere;min-width:0;font:550 clamp(17px,1.65vw,25px)/1.35 var(--sans)}
+body.ax-one .ax-condition strong span{color:inherit;font:inherit}
+body.ax-one .ber-sheet{
+  padding:clamp(16px,2.4vw,36px);border:1px solid var(--line);border-radius:24px;
+  min-height:calc(100svh - 98px);display:flex;flex-direction:column;background:#fff;
+}
+body.ax-one .ber-sheet>div:not(.ax-bottom){margin-block:auto;min-width:0}
+body.ax-one .ber-sheet:has(>div:not([hidden])>section:not([hidden])>.ber-card:not([hidden]) .ber-problems)>div:not(.ax-bottom){margin-top:0}
+body.ax-one #course .ax-bottom{justify-content:space-between;margin-top:24px}
+body.ax-one #course .ber-sheet section{margin:0;outline:none}
+body.ax-one #course .ber-card{outline:none;overflow-wrap:anywhere}
+body.ax-one #course .ber-card p{max-width:none;margin:12px 0}
+body.ax-one #course .ber-card h2{margin:0 0 18px;font-size:clamp(24px,2.4vw,38px);line-height:1.16;letter-spacing:-.025em}
+body.ax-one #course .ber-card article,
+body.ax-one #course :is(#practice,#lesson-2-practice) article:has(form){
+  display:block;background:none;padding:0;margin:0;border:0;box-shadow:none;
+}
+body.ax-one #course .ber-card .subtask{margin-top:14px;padding:0;border:none}
+body.ax-one #course .ber-card :is(details,.copy-note){
+  box-shadow:none;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px 18px;margin:12px 0;
+}
+body.ax-one #course .ber-card summary{min-height:44px;padding:9px 0;cursor:pointer;font:600 17px/1.45 var(--sans);color:#6633b8}
+body.ax-one #course .ber-card details[open] summary{margin-bottom:8px}
+body.ax-one #course .ber-card .copy-note{padding:clamp(15px,2.2vw,30px);background:#f6f2ff}
+body.ax-one #course .ber-card .copy-lines{border:none;background:none;padding:0;font:inherit;color:inherit}
+body.ax-one #course .ber-card .copy-scope{font-weight:500;color:#54536c}
+body.ax-one #course .ber-card .math{background:#f6f2ff;border-radius:16px;margin:14px 0;font:500 clamp(21px,2.1vw,32px)/1.55 Cambria,"Times New Roman",serif}
+body.ax-one #course .ber-card i{font-family:Cambria,"Times New Roman",serif}
+body.ax-one #course .ber-split,body.ax-one #course .ber-problems{
+  display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);align-items:center;gap:20px 4%;
+}
+body.ax-one #course .ber-problems{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;margin-top:24px}
+body.ax-one #course :is(.ber-problems,.ber-split)>*{min-width:0}
+body.ax-one #course .ber-work{scroll-margin:20px}
+body.ax-one #course .ber-work article>p:first-child{margin:8px 0 18px;font-size:clamp(21px,1.94vw,30px);line-height:1.37}
+body.ax-one #course .ber-card :is(.ax-pick,.ax-pencil){display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px}
+body.ax-one #course .ber-card button.ax-pencil{
+  padding:9px;background:white;color:#6432b8;border:1px solid #ded9ef;
+  border-radius:12px;min-width:44px;flex:none;
+}
+body.ax-one #course .ber-card article>button.ax-pencil{float:right;margin-left:10px}
+body.ax-one #course .ax-pencil svg{width:22px;height:22px}
+body.ax-one #course .ber-card .ax-pencil:hover{background:#f6f2ff}
+body.ax-one #course .ax-problems .ax-pick{
+  padding:8px;gap:10px;justify-content:flex-start;text-align:left;flex:1;background:none;
+  color:#17152b;border:0;min-width:0;
+}
+body.ax-one #course .ax-problems .ax-pick b{font:550 clamp(17px,1.47vw,22px)/1.3 var(--sans);min-width:0}
+body.ax-one #course .ax-problems .ax-pick:hover b{color:#6633b8}
+body.ax-one #course .ber-card button:not(.ax-pick,.ax-pencil,.die,.coin,.ba-money,[data-result]){
+  min-height:44px;min-width:44px;max-width:100%;font-size:clamp(15px,1.28vw,19px);font-weight:600;
+}
+body.ax-one #course .ber-card :is(form>button:not(.ax-pencil),.go){border:1px solid #6432b8;background:#6432b8;color:#fff}
+body.ax-one #course .ber-card input:not([type=range]){font-size:18px;min-height:46px;color:#17152b;border-color:#cfcbe0;font-weight:500}
+body.ax-one #course :is(#practice,#lesson-2-practice) form{justify-content:flex-start;margin-block:16px}
+body.ax-one #course .ber-card .hint-icon{min-width:44px}
+body.ax-one #course .ber-card form label{max-width:100%}
+body.ax-one #course .ber-card .task-label{color:#6633b8}
+body.ax-one #course .ber-card :is(.row,.ba-row){row-gap:8px}
+body.ax-one #course .ber-card small{display:inline-block;font-size:16px;margin:0 0 8px}
+body.ax-one #course .ber-card :is(.ok,.bad){font-size:17px}
+body.ax-one #course .ber-card #score{font-weight:550;color:#54536c}
+body.ax-one #course .ber-card [id^=art-]{max-width:100%;box-sizing:border-box}
+body.ax-one #course .ber-card #tree{margin:0 auto 15px}
+body.ax-one #course .ber-card #tree-lab{margin-top:16px}
+body.ax-one #course .ber-card #tree-lab input{width:100%;min-height:26px}
+body.ax-one #course .ber-card .trial-scale{max-width:100%}
+body.ax-one #course .ber-card .dist-inputs{margin-bottom:14px}
+body.ax-one #course .ber-card #pascal button{min-width:44px}
+body.ax-one #course .ber-card .scroll-tree{max-width:100%;overflow:auto}
+body.ax-one #course .ber-card :is(.copy-note,.math,.memo-row){max-width:100%}
+body.ax-one #course .ber-card :is(.memo-row,.ba-row){flex-wrap:wrap}
+body.ax-one #course:has(#unit-3:not([hidden])) .ber-sheet{background:none;border:0;padding:0;min-height:calc(100svh - 144px)}
+body.ax-one #course:has(#unit-3:not([hidden])) .ax-top,body.ax-one #course:has(#unit-3:not([hidden])) .ax-top small{color:white}
+body.ax-one #course:has(#unit-3:not([hidden])) .ax-bottom button:last-child{background:#fce0a7;color:#412d55;border-color:#ffd584}
+@media(min-width:801px) and (max-height:800px){
+  body.ax-one .ber-sheet{padding:20px}
+  body.ax-one #course .ax-bottom{margin-top:14px}
+}
+@media(max-width:800px){
+  body.ax-one #course .ax-top{display:grid;grid-template-columns:1fr auto auto auto;gap:2px 6px}
+  #course .ax-top :is(a,button){grid-row:1/3}
+  #course .ax-top>span,#course .ax-top small{display:block;grid-column:2;padding:0;border:none;white-space:nowrap;justify-self:center;margin:0;font-size:13px}
+  #course .ax-top>span{grid-row:1;align-self:end}
+  #course .ax-top small{grid-row:2;align-self:start}
+  body.ax-one #course :is(.ber-split,.ber-problems){grid-template-columns:minmax(0,1fr);gap:14px}
+  body.ax-one .ber-sheet{min-height:calc(100svh - 76px);border-radius:18px}
+  body.ax-one #course .ax-bottom button{padding:10px 13px;font-size:15px}
+  body.ax-one #course .ber-card :is(details,.copy-note){padding:6px 12px}
+  body.ax-one #course .ber-card .ax-pick{padding:3px;gap:6px}
+  body.ax-one #course .ber-card .ax-problems>div{padding:3px 4px;margin:3px 0}
+  body.ax-one #course .ber-card h2{margin-bottom:12px}
+  body.ax-one #course .ber-card .ber-work article>p:first-child{font-size:19px}
+  body.ax-one #course .ber-card .math{font-size:20px}
+  body.ax-one #course .ber-card input:not([type=range]){width:100%;max-width:150px;min-width:70px}
+}
+@media(max-width:370px){
+  body.ax-one .ber-sheet{padding:12px}
+  body.ax-one #course .ax-top{gap:4px;font-size:13px}
+  body.ax-one #course .ax-top a{gap:3px}
+  body.ax-one #course .ax-top small{font-size:12px}
+  body.ax-one #course .ax-bottom button{padding:10px;font-size:14px}
+}
+body.ax-one #course .ber-split>.ba{width:100%;margin:0 auto;float:none}
+body.ax-one #course .ax-pick span{white-space:nowrap;flex:none}
+body.ax-one #course .ber-card .ber-split>.ba .ba-person svg{max-width:100px}
+body.ax-one #course .ber-card #art-dice{padding-block:clamp(16px,3vw,44px)}
+body.ax-one #course .ber-card #art-dice .ba-line{margin-bottom:20px}

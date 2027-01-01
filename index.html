@@ -31,7 +31,9 @@ body.light > header:has(.site-nav){color:var(--ink);background:white;border-bott
 body.light a.brand{color:var(--ink);font-size:25px;font-weight:780;letter-spacing:-.055em;min-height:44px}
 .brand img{width:50px}
 .platform{position:relative}
-.platform summary{display:grid;place-items:center;cursor:pointer;width:44px;height:44px;color:var(--accent);font-size:22px;padding-bottom:8px}
+.platform summary{display:grid;place-items:center;cursor:pointer;width:44px;height:44px;color:var(--accent);font:0/0 Arial,sans-serif}
+.platform summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.platform[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .platform summary::-webkit-details-marker{display:none}
 .platform div{position:absolute;right:0;top:100%;padding:6px;width:152px;background:white;border-radius:16px;box-shadow:0 10px 40px #25174724;z-index:5}
 .platform a,.tabs a,.grade select{display:block;padding:11px 16px;border-radius:12px;min-height:44px}
@@ -88,7 +90,7 @@ body.light a.brand{color:var(--ink);font-size:20px;gap:5px}
   </style>
   <link rel="icon" href="assets/orbit.svg">
   <link rel="stylesheet" href="site-nav.css?v=entry1" media="print" onload="this.onload=null;this.media='all';if(!document.querySelector('link[media=print]'))document.getElementById('first-paint')?.remove()"><noscript><link rel="stylesheet" href="site-nav.css?v=entry1"></noscript>
-  <link rel="stylesheet" href="light.css?v=mobile5" media="print" onload="this.onload=null;this.media='all';if(!document.querySelector('link[media=print]'))document.getElementById('first-paint')?.remove()"><noscript><link rel="stylesheet" href="light.css?v=mobile5"></noscript>
+  <link rel="stylesheet" href="light.css?v=mobile6" media="print" onload="this.onload=null;this.media='all';if(!document.querySelector('link[media=print]'))document.getElementById('first-paint')?.remove()"><noscript><link rel="stylesheet" href="light.css?v=mobile6"></noscript>
 <script defer src="account.js"></script>
 <script defer src="site-nav.js"></script>
 <script>

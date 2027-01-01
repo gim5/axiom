@@ -1,6 +1,6 @@
 'use strict';
 
-function openCredit(){
+function openCredit(draftButton){
   document.title='Зачёт по свойствам функции – Аксиома';
   const hub=document.querySelector('#root');
   const storageKey='axioma.credit.v1';
@@ -48,7 +48,7 @@ function openCredit(){
       path+=(started?'L':'M')+xy(x).toFixed(2)+' '+yy(Math.max(-15,Math.min(15,y))).toFixed(2);
       started=true;
     }
-    return graphSvg({label}).replace('</svg>','<path d="'+path+'" stroke="#224a9b" stroke-width="2.6" fill="none"/></svg>');
+    return graphSvg({label}).replace('#334d68','#5f6581').replace('</svg>','<path d="'+path+'" stroke="#6633b8" stroke-width="2.6" fill="none"/></svg>');
   }
   function options(c,topic){
     if(topic===6)return shuffle([c.id,...c.graph]);
@@ -76,11 +76,24 @@ function openCredit(){
       '<li><a class="set-card" href="#credit/write/'+id+'"><b>Вариант '+(i+1)+'</b><span>'+formatMath(fam.formula)+'</span></a></li>').join('');
     const groups=Object.entries(creditFamilies).map(([id,fam])=>'<optgroup label="'+fam.title+'">'+creditCases.filter(c=>c.family===id).map(c=>'<option value="'+c.id+'">'+escapeHtml(c.family==='hyp'?'Гипербола, k = '+signed(c.shape[0]):c.formula)+'</option>').join('')+'</optgroup>').join('');
     const round=state.round;
-    show('<section class="hub-intro"><div class="eyebrow">Алгебра, 9 класс</div><h1>Зачёт по свойствам функции</h1><p>Проверь, какие из семи свойств ты можешь назвать по памяти.</p></section>'+
-      '<div class="cards credit-modes"><section class="sheet stack"><h2>Пробный зачёт</h2><p>Семь вопросов. Отвечай без подсказок, а в конце получишь разбор по каждому свойству.</p>'+
-      (round?'<a class="btn" href="#credit/test">'+(round.index<round.items.length?'Продолжить попытку':'Посмотреть последний результат')+'</a>':'')+
-      '<form class="stack" id="credit-start"><label for="credit-case">Функция для тренировки</label><select id="credit-case"><option value="mixed">Все функции вперемешку</option>'+groups+'</select><output id="credit-formula" for="credit-case" hidden></output>'+button('begin-credit','Начать попытку',true)+'</form></section>'+
-      '<section class="sheet stack"><h2>Как на зачёте</h2><p>Выбери вариант. Распиши все свойства в тетради, разбери случаи и построй графики. Затем сверяй себя по ключу.</p><ul class="credit-variants">'+families+'</ul></section></div><a class="to-bank" href="bank.html#/oge/11">Решать задание № 11 →</a>');
+    const resume=round?'<a class="btn" href="#credit/test">'+(round.index<round.items.length?'Продолжить попытку':'Последний результат')+'</a>':'';
+    show(`<div class="trainer-sheet menu-grid">
+      <section class="stack"><h1>Пробный зачёт</h1>
+        <p>Семь вопросов. Отвечай без подсказок, а в конце получишь разбор по каждому свойству.</p>
+        ${resume}
+        <form class="stack" id="credit-start">
+          <label for="credit-case">Функция для тренировки</label>
+          <select id="credit-case"><option value="mixed">Все функции вперемешку</option>${groups}</select>
+          <output id="credit-formula" class="formula" for="credit-case" hidden></output>
+          ${button('begin-credit','Начать попытку',true)}
+        </form>
+        <a class="to-bank" href="bank.html#/oge/11">Решать задание № 11 →</a>
+      </section>
+      <section class="stack"><h2>Как на зачёте</h2>
+        <p>Выбери вариант. Распиши все свойства в тетради, разбери случаи и построй графики. Затем сверяй себя по ключу.</p>
+        <ul class="credit-variants">${families}</ul>
+      </section>
+    </div>`);
     const select=pick('#credit-case');
     const formula=pick('#credit-formula');
     select.onchange=()=>{
@@ -101,8 +114,19 @@ function openCredit(){
     const c=cases[item.id];
     const choices=item.choices.map((choice,i)=>'<label class="credit-option"><input type="radio" name="credit-choice" value="'+i+'" required><b>'+labels[i]+'</b>'+
       (item.topic===6?graph(cases[choice],'Вариант графика '+labels[i]):'<span>'+formatMath(choice)+'</span>')+'</label>').join('');
-    show(nav+'<div class="sheet stack"><p class="meta">Вопрос '+(run.index+1)+' из '+run.items.length+'</p><h1>'+creditTopics[item.topic]+'</h1><p class="formula">'+formatMath(c.formula)+'</p><p>'+creditPrompts[item.topic]+'</p>'+
-      '<form id="credit-answer" class="stack"><div role="group" aria-label="Варианты ответа" class="credit-choices '+(item.topic===6?'credit-graphs':'')+'">'+choices+'</div>'+button('submit-credit',run.index===run.items.length-1?'Завершить и проверить':'Дальше',true)+'</form></div>');
+    const formula=formatMath(c.formula);
+    show(`<section class="trainer-sheet play-card">
+      <div class="split">${nav}<span class="muted">Вопрос ${run.index+1} из ${run.items.length}</span></div>
+      <form id="credit-answer" class="quiz-content ${item.topic===6?'graph-question':''}">
+        <div class="stack"><h1>${creditTopics[item.topic]}</h1>
+          <div class="formula-row"><span class="formula">${formula}</span></div>
+          <p>${creditPrompts[item.topic]}</p>
+        </div>
+        <div role="group" aria-label="Варианты ответа" class="credit-choices ${item.topic===6?'credit-graphs':''}">${choices}</div>
+      </form>
+      <div class="actions"><button id="submit-credit" class="primary" form="credit-answer">${run.index===run.items.length-1?'Завершить и проверить':'Далее →'}</button></div>
+    </section>`);
+    pick('.formula-row').append(draftButton('credit-'+c.id+'-'+item.topic,formula+'<br>'+creditPrompts[item.topic]));
     pick('#credit-answer').onsubmit=e=>{
       e.preventDefault();
       const selected=pick('input[name=credit-choice]:checked');
@@ -125,7 +149,7 @@ function openCredit(){
       return '<details class="credit-review" '+(!right?'open':'')+'><summary><span class="'+(right?'right-text':'wrong-text')+'">'+(right?'Верно':'Повторить')+'</span> '+creditTopics[item.topic]+' <span class="muted">'+formatMath(c.formula)+'</span></summary>'+
         review+'<p class="muted">'+formatMath(creditFamilies[c.family].keys[item.topic])+'</p></details>';
     }).join('');
-    show(nav+'<section class="sheet stack"><h1>'+(run.review?'Результат работы над ошибками':'Результат пробного зачёта')+'</h1>'+
+    show('<section class="trainer-sheet stack">'+nav+'<h1>'+(run.review?'Результат работы над ошибками':'Результат пробного зачёта')+'</h1>'+
       '<p class="meta">Верно '+(run.items.length-errors.length)+' из '+run.items.length+'</p><div>'+lines+'</div>'+
       '<div class="actions">'+(errors.length?button('retry-credit','Повторить ошибки',true):'')+button('new-credit','Новая попытка')+'</div></section>');
     pick('#new-credit').onclick=()=>makeRound(run.selection);
@@ -139,25 +163,62 @@ function openCredit(){
   }
   function written(id){
     const fam=creditFamilies[id],marked=state.notes[id] || {};
+    const formula=formatMath(fam.formula);
+    const topics=creditTopics.map((topic,i)=>
+      `<button class="property" type="button"><b>${i+1})</b><span>${topic}</span><i></i></button>`).join('');
     const props=fam.keys.map((key,i)=>{
-      const figures=i===6?'<div class="credit-sketches">'+sketchCases(id).map(c=>'<figure>'+graph(c,'Эскиз для '+c.formula)+'<figcaption>'+formatMath(c.formula)+'</figcaption></figure>').join('')+'</div>':'';
-      return '<details class="credit-review"><summary>'+creditTopics[i]+
-        (marked[i]?' <span class="'+(marked[i]==='ok'?'right-text':'wrong-text')+'">'+(marked[i]==='ok'?'Вспомнил':'На повторение')+'</span>':'')+
-        '</summary><p>'+formatMath(key)+'</p>'+figures+
-        '<div class="actions"><button type="button" data-mark="ok" data-topic="'+i+'" aria-pressed="'+(marked[i]==='ok')+'">Вспомнил сам</button><button type="button" data-mark="review" data-topic="'+i+'" aria-pressed="'+(marked[i]==='review')+'">Нужно повторить</button></div></details>';
+      const figures=i===6?'<div class="credit-sketches">'+sketchCases(id).map(c=>'<figure>'+graph(c,'Схематичное изображение для '+c.formula)+'<figcaption>'+formatMath(c.formula)+'</figcaption></figure>').join('')+'</div>':'';
+      return `<section class="property-work" hidden>
+        <div class="split"><h2>${creditTopics[i]}</h2></div>
+        <p class="formula">${formula}</p>
+        <p>${creditPrompts[i] && i!==6 ? creditPrompts[i] : 'Построй график в тетради.'}</p>
+        <details class="credit-review"><summary>Сверить с ключом</summary>
+          <p>${formatMath(key)}</p>${figures}
+          <div class="actions">
+            <button type="button" data-mark="ok" data-topic="${i}" aria-pressed="${marked[i]==='ok'}">Вспомнил сам</button>
+            <button type="button" data-mark="review" data-topic="${i}" aria-pressed="${marked[i]==='review'}">Нужно повторить</button>
+          </div>
+        </details>
+      </section>`;
     }).join('');
-    show(nav+'<section class="sheet stack"><h1>'+fam.title+'</h1><p class="formula">'+formatMath(fam.formula)+'</p>'+
-      '<p>Запиши по памяти семь свойств и построй график в тетради. Если ответ зависит от коэффициентов, распиши все случаи. После этого открой пункты и отметь, где ответ совпал с ключом.</p>'+
-      '<p class="meta" id="written-count" aria-live="polite"></p><div>'+props+'</div></section>');
+    show(`<section class="trainer-sheet stack written">
+      <div class="split">${nav}<span class="meta" id="written-count" aria-live="polite"></span></div>
+      <h1>${fam.title}</h1>
+      <p>Запиши по памяти семь свойств и построй график в тетради. Если ответ зависит от коэффициентов, распиши все случаи. После этого открой пункты и отметь, где ответ совпал с ключом.</p>
+      <div class="menu-grid"><div class="properties">${topics}</div><div>${props}</div></div>
+    </section>`);
+    const rows=[...hub.querySelectorAll('.property')];
+    const cards=[...hub.querySelectorAll('.property-work')];
+    function select(index,saveLink){
+      rows.forEach((row,i)=>{
+        row.setAttribute('aria-pressed',String(index===i));
+        cards[i].hidden=i!==index;
+      });
+      if(saveLink){
+        history.replaceState(history.state,'','#credit/write/'+id+'/'+(index+1));
+        if(matchMedia('(max-width:800px)').matches)cards[index].scrollIntoView({block:'start'});
+      }
+    }
+    rows.forEach((row,i)=>{
+      row.onclick=()=>select(i,true);
+      cards[i].querySelector('.split').append(draftButton('write-'+id+'-'+i,creditTopics[i]+'<br>'+formula));
+    });
+    const pos=Number(location.hash.split('/')[3])-1;
+    select(rows[pos]?pos:0,false);
     function count(){
+      rows.forEach((row,i)=>{
+        const flag=row.querySelector('i');
+        flag.textContent=marked[i]==='ok'?'✓':marked[i]==='review'?'↻':'';
+        flag.className=marked[i]==='ok'?'right-text':'wrong-text';
+        flag.setAttribute('aria-label',marked[i]==='ok'?'Вспомнил':marked[i]==='review'?'На повторение':'');
+      });
       const knows=Object.values(marked).filter(value=>value==='ok').length;
       pick('#written-count').textContent='Вспомнил сам: '+knows+' из 7. Нужно повторить: '+(Object.keys(marked).length-knows)+'.';
     }
     hub.querySelectorAll('[data-mark]').forEach(control=>control.onclick=()=>{
       marked[control.dataset.topic]=control.dataset.mark;
       state.notes[id]=marked;
-      const details=control.closest('details'),summary=details.querySelector('summary');
-      summary.innerHTML=creditTopics[Number(control.dataset.topic)]+' <span class="'+(control.dataset.mark==='ok'?'right-text':'wrong-text')+'">'+(control.dataset.mark==='ok'?'Вспомнил':'На повторение')+'</span>';
+      const details=control.closest('details');
       details.querySelectorAll('[data-mark]').forEach(button=>button.setAttribute('aria-pressed',String(button===control)));
       save();count();
     });

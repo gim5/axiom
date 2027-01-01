@@ -333,7 +333,7 @@
  <p><i>p</i> – вероятность успеха (У).<br><b>q = 1 − p</b> – вероятность неудачи (Н).</p></article>
  <article class="notes"><h2>В тетрадь. Число элементарных событий</h2>Каждая последовательность результатов – одно элементарное событие серии. Число таких последовательностей для <i>n</i> испытаний<div class="math">N = 2<sup>n</sup></div></article>
  <article><h2>Обсудим устно</h2>Почему с каждой новой коробкой число путей удваивается?
- ${fold('Разбор','Каждый путь можно продолжить двумя способами — У или Н. Один полный путь задаёт элементарный исход серии. Например, УН и НУ — разные исходы. При p = 0,5 все пути равновероятны.<table><tr><th>Испытания</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>n</td></tr><tr><th>Пути</th><td>2</td><td>4</td><td>8</td><td>16</td><td>32</td><td>2<sup>n</sup></td></tr></table>')}
+ ${fold('Разбор','Каждый путь можно продолжить двумя способами – У или Н. Один полный путь задаёт элементарный исход серии. Например, УН и НУ – разные исходы. При p = 0,5 все пути равновероятны.<table><tr><th>Испытания</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>n</td></tr><tr><th>Пути</th><td>2</td><td>4</td><td>8</td><td>16</td><td>32</td><td>2<sup>n</sup></td></tr></table>')}
  <ol><li>Сколько путей для четырёх коробок?</li><li>А для семи?</li><li>Сколько коробок проверили, если путей 32?</li></ol>
  ${fold('Сверка','16, 128 и 5 соответственно.')}</article>`)}
  
@@ -416,7 +416,7 @@
  <p>а) Горят <b>только первый и третий</b> фонари.</p><p>б) Горят первый и третий, состояние второго любое.</p><p>в) Горят <b>ровно два</b> фонаря.</p></article>
  <article><h2>3. Рождественский мешок</h2>В мешке два золотых шара и три синих. Трижды достают наугад по шару, каждый раз возвращая его и перемешивая шары.<p>а) Найдите вероятность достать золотой шар хотя бы один раз.</p><p>б) Объясните, почему без возвращения вероятность успеха при следующем извлечении зависит от предыдущего результата.</p></article>
  <article><h2>4. Праздничная иллюминация</h2>Гирлянда состоит из шести лампочек. Сколькими способами можно включить ровно указанное число лампочек?<p>а) Одну.　 б) Две.　 в) Четыре.　 г) Пять.</p>Объясните, почему некоторые ответы совпадают.</article>
- <article>${fold('Сверка ответов','<table><tr><th>№</th><th>а</th><th>б</th><th>в</th></tr><tr><td>1</td><td>64</td><td>0,016384</td><td>—</td></tr><tr><td>2</td><td>0,147</td><td>0,49</td><td>0,441</td></tr></table><p>3. а) 0,784.</p>б) Если первым вынули золотой шар, остаётся один золотой из четырёх. Если синий – два из четырёх.<p>4. а) 6　 б) 15　 в) 15　 г) 6.</p>Если поменять состояния всех лампочек на противоположные, каждый узор с одной горящей лампочкой перейдёт в узор с пятью, а с двумя – в узор с четырьмя. Такая замена обратима.')}</article>`)}
+ <article>${fold('Сверка ответов','<table><tr><th>№</th><th>а</th><th>б</th><th>в</th></tr><tr><td>1</td><td>64</td><td>0,016384</td><td>–</td></tr><tr><td>2</td><td>0,147</td><td>0,49</td><td>0,441</td></tr></table><p>3. а) 0,784.</p>б) Если первым вынули золотой шар, остаётся один золотой из четырёх. Если синий – два из четырёх.<p>4. а) 6　 б) 15　 в) 15　 г) 6.</p>Если поменять состояния всех лампочек на противоположные, каждый узор с одной горящей лампочкой перейдёт в узор с пятью, а с двумя – в узор с четырьмя. Такая замена обратима.')}</article>`)}
 `
  for(const note of root.querySelectorAll('.notes')) $('memo').append(note.cloneNode(true))
  for(const d of $('memo').querySelectorAll('details')){
@@ -496,7 +496,7 @@
   const p=$('chance').value/10
   $('pq').textContent='p = '+num(p)+'    q = '+num(1-p)
   $('minus').disabled=p===.1;$('plus').disabled=p===.9
-  $('contrast').innerHTML=seq('УУУ')+' — '+num(p)+'³ = '+num(p**3)+'<br>'+seq('ННН')+' — '+num(1-p)+'³ = '+num((1-p)**3)
+  $('contrast').innerHTML=seq('УУУ')+' – '+num(p)+'³ = '+num(p**3)+'<br>'+seq('ННН')+' – '+num(1-p)+'³ = '+num((1-p)**3)
   save({batch,chance:$('chance').value})
   $('boxes').innerHTML=[...batch].map(c=>'<div class="'+(c==='У'?'good':'bad')+'">'+gift(c)+c+'<br>'+(c==='У'?'p':'q')+'</div>').join('')
   if(animate&&!motion.matches) Array.from($('boxes').children).forEach((el,i)=>el.animate([{transform:'translateX(-140%)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:i*100,fill:'backwards'}))
@@ -702,7 +702,7 @@
   clearTimeout(opening)
   prizeIndex=Math.floor(Math.random()*3)
   $('prize').hidden=true
-  $('finale').classList.remove('launch');$('fireworks').replaceChildren();$('final-title').textContent='Последнее испытание';$('final-copy').textContent='В одном из трёх подарков — каникулы без домашнего задания. Какова вероятность выбрать его? Решение принимаем всем классом.'
+  $('finale').classList.remove('launch');$('fireworks').replaceChildren();$('final-title').textContent='Последнее испытание';$('final-copy').textContent='В одном из трёх подарков – каникулы без домашнего задания. Какова вероятность выбрать его? Решение принимаем всем классом.'
   $('wish-text').textContent='';$('wish-choices').hidden=false;Array.from($('wish-choices').children).forEach(b=>b.setAttribute('aria-pressed','false'));$('certainty').hidden=true;home(false)
  }
  const extras=Array.from(root.querySelectorAll('section[data-stage="7"] > article')).slice(3)
@@ -799,13 +799,13 @@
    const zoom=document.createElement('button')
    zoom.className='zoom-card'
    zoom.title='Развернуть карточку'
-   zoom.setAttribute('aria-label',zoom.title+' — '+(card.querySelector('h2,summary')?.textContent||'Модель'))
+   zoom.setAttribute('aria-label',zoom.title+' – '+(card.querySelector('h2,summary')?.textContent||'Модель'))
    zoom.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>'
    if(card.matches('.lottery-game'))zoom.style.gridColumn='1/-1'
    card.prepend(zoom)
    zoom.onclick=()=>{
     origin=zoom
-    deck=cards.filter(x=>!x.hidden).sort((a,b)=>parseInt(getComputedStyle(a).order)-parseInt(getComputedStyle(b).order))
+    deck=cards.filter(x=>!x.hidden&&!x.hasAttribute("data-off")).sort((a,b)=>parseInt(getComputedStyle(a).order)-parseInt(getComputedStyle(b).order))
     present(deck.indexOf(card))
    }
   }
@@ -905,7 +905,7 @@
   if(root.querySelector('#end'))$('end').hidden=true
   root.querySelectorAll('[name=rule]').forEach(x=>x.checked=false)
   draws='';lottery();resetFinale();$('send').closest('article').hidden=false;$('end').hidden=true
-  location.hash='lesson-3'
+  unit.dispatchEvent(new Event('bernoulli-reset'))
   window.scrollTo(0,0)
  }
  heading.append(picker,resetLesson)
@@ -941,6 +941,7 @@
  :root:fullscreen #winter-sky svg{top:0}
  `
  document.head.append(style)
+ unit.addEventListener('bernoulli-stage',sync)
  addEventListener('hashchange',sync)
  route()
  sync()

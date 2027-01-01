@@ -1,6 +1,6 @@
-'use strict';
+import {mountShell,embedded,padButton} from '../geometry-course/studio.js?v=1';
 
-if (new URLSearchParams(location.search).get('embed') === '1') {
+if (embedded) {
   document.documentElement.classList.add('geometry-embedded');
 }
 
@@ -60,10 +60,10 @@ function fillTriangle(points, color) {
 function point([x, y], label, dx, dy, handle = false) {
   drawing.beginPath();
   drawing.arc(x, y, handle ? 6 : 3, 0, Math.PI * 2);
-  drawing.fillStyle = handle ? '#224a9b' : '#172b44';
+  drawing.fillStyle = handle ? '#6633b8' : '#211d37';
   drawing.fill();
   drawing.font = 'italic 16px Georgia, serif';
-  drawing.fillStyle = '#172b44';
+  drawing.fillStyle = '#211d37';
   drawing.fillText(label, x + dx, y + dy);
 }
 
@@ -80,14 +80,14 @@ function draw() {
   }
   drawing.setTransform(ratio, 0, 0, ratio, 0, 0);
   drawing.clearRect(0, 0, width, viewHeight);
-  fillTriangle([A, B, D], '#d7e5fa');
-  fillTriangle([A, D, C], '#f5dacd');
-  strokePath([A, B, C, A], '#172b44', 2);
-  strokePath([A, D], '#224a9b', 2);
+  fillTriangle([A, B, D], '#cdb6fd');
+  fillTriangle([A, D, C], '#8ad6cb');
+  strokePath([A, B, C, A], '#211d37', 2);
+  strokePath([A, D], '#6633b8', 2);
 
   if (altitude.getAttribute('aria-pressed') === 'true') {
-    strokePath([A, H], '#216451', 2, true);
-    strokePath([[H[0], H[1] - 10], [H[0] + 10, H[1] - 10], [H[0] + 10, H[1]]], '#216451', 1.5);
+    strokePath([A, H], '#087c73', 2, true);
+    strokePath([[H[0], H[1] - 10], [H[0] + 10, H[1] - 10], [H[0] + 10, H[1]]], '#087c73', 1.5);
     // When D reaches the foot of the altitude, the points share one marker.
     if (D[0] !== H[0]) point(H, 'H', -16, -6);
   }
@@ -160,3 +160,22 @@ diagram.addEventListener('lostpointercapture', () => {
 
 new ResizeObserver(draw).observe(diagram);
 update();
+
+if (!embedded) {
+  const links = [['Курс',''],['Методы','methods'],['8 класс','grade-8'],['9 класс','grade-9'],['Справочник','reference']].map(([label,route])=>{
+    const a = document.createElement('a');
+    a.href = 'book25.html#/'+route;
+    a.textContent = label;
+    return a;
+  });
+  const title = document.querySelector('#area-title');
+  const prompt = document.querySelector('.geometry-model p');
+  title.append(padButton(()=> 'area-D'+position.value,prompt.textContent,diagram));
+  const stages = ['model','proof'].map(key=>{
+    const node = document.querySelector('.geometry-'+key);
+    node.dataset.card = key;
+    return {key,node,title:node.querySelector('h2').textContent};
+  });
+  const url = i => new URL('geometry25.html?card='+i,location.href);
+  mountShell()({label:'Методы',title:'Метод площадей',stages,url,nav:links,end:links[1],id:'area-model'});
+}

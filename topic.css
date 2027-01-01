@@ -1,4 +1,4 @@
-@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+0370-03FF,U+0E3F,U+1D00-1FFF,U+2070-209F,U+20D0-20FF,U+2300-24FF,U+2600-2FFF,U+A000-FFFF,U+1F100-1F8FF}
 @font-face{font-family:Inter;src:url(assets/inter-core.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0300-036F,U+0400-052F,U+2000-206F,U+20A0-20CF,U+2100-22FF,U+25A0-25FF}
 :root:root{--sans:Inter,Arial,sans-serif;--ink:#17152b;--accent:#6633b8;--line:#e2e0ed;--wrap:min(88%,1280px)}
 [data-topic] :focus-visible{outline:3px solid #6633b8;outline-offset:3px}
@@ -8,7 +8,9 @@ body[data-topic] > header:has(.site-nav){color:var(--ink);background:white;borde
 body[data-topic] a.brand{color:var(--ink);font-size:25px;font-weight:780;letter-spacing:-.055em;min-height:44px}
 .brand img{width:50px}
 .platform{position:relative}
-.platform summary{display:grid;place-items:center;cursor:pointer;width:44px;height:44px;color:var(--accent);font-size:22px;padding-bottom:8px}
+.platform summary{display:grid;place-items:center;cursor:pointer;width:44px;height:44px;color:var(--accent);font:0/0 Arial,sans-serif}
+.platform summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.platform[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .platform summary::-webkit-details-marker{display:none}
 .platform div{position:absolute;right:0;top:100%;padding:6px;width:152px;background:white;border-radius:16px;box-shadow:0 10px 40px #25174724;z-index:5}
 .platform a{display:block;padding:11px 16px;border-radius:12px;min-height:44px}

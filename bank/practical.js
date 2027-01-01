@@ -26,16 +26,15 @@ export function practicalIndex(main, arrow, pager) {
   main.innerHTML = `
     <nav class="crumb" aria-label="Навигация"><a href="#/oge">Банк ОГЭ</a><span>/</span> Задания № 1–5</nav>
     <div class="hub-intro">
-      <p class="eyebrow">Выбор прототипа</p>
       <h1 tabindex="-1">Практические <em>задачи</em></h1>
-      <p>Выберите тему. В каждом блоке одно условие и пять заданий.</p>
+      <p>В каждом блоке одно условие и пять заданий.</p>
     </div>
     <div class="topic-grid">
       ${topics.map(topic => `
         <section class="topic">
           <a class="topic-start" href="${base}/${topic.id}/1">
             <h2 class="exam-name">${topic.title}</h2>${arrow}
-            <span class="exam-count">Тренировка (${topic.count} ${blockWord(topic.count)})</span>
+            <span class="exam-count">${topic.count} ${blockWord(topic.count)}</span>
           </a>
           ${examples(topic)}
         </section>`).join('')}
@@ -67,7 +66,7 @@ function bindAnswers(form, key, questions, matches, record) {
     fields.forEach((field, i) => {
       const { correct, error } = matches(practical.number, questions[i], field.value);
       feedback[i].className = correct ? 'right-text' : 'wrong-text';
-      feedback[i].textContent = correct ? 'Верно' : error || "Неверно";
+      feedback[i].textContent = correct ? 'Верно' : error || 'Пока неверно';
       if (!correct) missed.push(i + 1);
     });
     summary.textContent = missed.length
@@ -94,7 +93,7 @@ function bindAnswers(form, key, questions, matches, record) {
   if (draft.checked) check(true);
 }
 
-export async function practicalExercise(main, topic, position, controls, matches, record) {
+export async function practicalExercise(main, topic, position, controls, matches, record, runId = '') {
   const { id, title, count } = topic;
   document.title = `${title}, блок ${position} (ОГЭ № 1–5) – Аксиома`;
   main.innerHTML = `
@@ -155,5 +154,5 @@ export async function practicalExercise(main, topic, position, controls, matches
     <p class="source muted">Е. А. Ширяева «Задачник ОГЭ 2027»
       <br><a href="bank/practical/${id}/training.pdf#page=${2 * position - 1}" target="_blank" rel="noopener">Тренажёр${id === 'tires' ? ' с дополнительными заданиями' : ''} (PDF) ↗</a>
     </p>`;
-  bindAnswers(target.querySelector('form'), id + '/' + position, questions, matches, record);
+  bindAnswers(target.querySelector('form'), runId + '/' + id + '/' + position, questions, matches, record);
 }

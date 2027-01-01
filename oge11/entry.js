@@ -1,24 +1,28 @@
-'use strict';
+import {toolbar,draftButton} from '../trainer-studio.js?v=1';
+
+function load(path){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=path;
+    script.onload=resolve;
+    script.onerror=reject;
+    document.head.append(script);
+  });
+}
 
 async function openPractice() {
   const task = new URLSearchParams(location.search).get('task');
   if (task === '19') {
-    const content = document.querySelector('#geometry').content.cloneNode(true);
-    document.body.replaceChildren(content);
-    document.querySelector('#graphStyle').disabled = true;
+    const tools=toolbar('Геометрические утверждения','quiz');
+    tools.innerHTML='<button id="teacherLink">Учителю</button>';
+    document.querySelector('main').id='app';
     document.title = 'Геометрические утверждения – Аксиома';
-    openGeometry();
+    await load('oge19/bank.js?v=1');
+    openGeometry(draftButton);
   } else if (task === 'credit') {
-    for (const name of ['linear', 'credit-data', 'credit']) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'oge11/' + name + '.js?v=vertex';
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.append(script);
-      });
-    }
-    openCredit();
+    toolbar('Зачёт по свойствам функции','properties');
+    await Promise.all(['linear','credit-data','credit'].map(name=>load('oge11/'+name+'.js?v=studio1')));
+    openCredit(draftButton);
   } else if (['11', '15', '16'].includes(task)) {
     location.replace('bank.html#/oge/' + task);
   } else {

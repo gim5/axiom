@@ -7,8 +7,11 @@ import { challenges, lessons } from './lessons.js';
 import { methods } from './methods.js';
 import { references } from './reference.js';
 
+import {mountShell,padButton} from './studio.js?v=1';
+import {practiceFigure} from './practice-figures.js?v=1';
+
 const content = document.querySelector('#course-content');
-const nav = document.querySelector('#course-nav');
+const shell = mountShell();
 const progressKey = 'pixel.planimetry-course.v1';
 const saved = readProgress();
 const sections = [
@@ -48,9 +51,17 @@ function route(section = '', item = '') {
   return '#/' + section + (item ? '/' + item : '');
 }
 
+function url(hash,card) {
+  const target = new URL(location.pathname,location.origin);
+  if(new URLSearchParams(location.search).get('guest')==='1')target.searchParams.set('guest','1');
+  if(card)target.searchParams.set('card',card);
+  target.hash = hash;
+  return target;
+}
+
 function link(label, section, item = '', className = '') {
   const anchor = element('a', label, className);
-  anchor.href = route(section, item);
+  anchor.href = url(route(section, item));
   return anchor;
 }
 
@@ -64,7 +75,7 @@ function intro(title, text = '', label = '') {
   return block;
 }
 
-function panel(title, className = 'sheet stack course-panel') {
+function panel(title, className = 'course-panel') {
   const block = element('section', '', className);
   block.append(element('h2', title));
   return block;
@@ -95,7 +106,7 @@ function listFor(section) {
   return lessons.filter(lesson => lesson.id.startsWith(section.at(-1) + '-'));
 }
 
-const lessonNumber = id => id.replace('-', '.');
+const lessonNumber = id => id.split('-')[1];
 
 function home() {
   const cards = element('div', '', 'cards course-hub');
@@ -121,7 +132,7 @@ function catalog(section) {
       (saved.has(item.id) ? ' – пройдено' : '') : '';
     grid.append(card(section.id, item.id, item.title, item.cue ?? item.idea ?? item.intro, label));
   }
-  content.append(intro(section.title, section.description, 'Планиметрия'));
+  content.append(link('← Все разделы','','','course-back'),intro(section.title, section.description));
   if (grade) {
     const count = items.filter(item => saved.has(item.id)).length;
     content.append(element('p', 'Пройдено ' + count + ' из ' + items.length, 'course-count meta'));
@@ -133,7 +144,7 @@ function back(section, item = '', title = section.title) {
   return link('← ' + title, section.id, item, 'course-back');
 }
 
-function quiz(model) {
+function quiz(model,key,figure) {
   const block = panel('Проверь первый ход');
   const form = element('form', '', 'stack');
   const choices = element('fieldset', '', 'course-choices');
@@ -151,73 +162,38 @@ function quiz(model) {
   const output = element('p', '', 'flag');
   output.hidden = true;
   output.setAttribute('role', 'status');
-  form.append(choices, element('button', 'Проверить ход'), output);
+  const explanation = details('Разбор',element('p',model.explanation));
+  explanation.hidden = true;
+  form.append(choices, element('button', 'Проверить ход','primary'), output, explanation);
   form.addEventListener('submit', event => {
     event.preventDefault();
     const correct = Number(new FormData(form).get('choice')) === model.correct;
     output.classList.toggle('bad', !correct);
-    output.textContent = correct ? 'Верно. ' + model.explanation : 'Попробуй другой ход.';
+    output.textContent = correct ? 'Верно' : 'Пока неверно';
+    explanation.hidden = !correct;
     output.hidden = false;
   });
-  form.addEventListener('change', () => { output.hidden = true; });
+  form.addEventListener('change', () => {
+    output.hidden = explanation.hidden = true;
+    explanation.open = false;
+  });
+  block.querySelector('h2').append(padButton('quiz-'+key,model.question,figure));
+  if(figure){
+    block.classList.add('with-figure');
+    block.append(figure);
+  }
   block.append(form);
   return block;
 }
 
-function areaModel() {
-  const view = details('Открыть подвижный чертёж');
-  view.addEventListener('toggle', () => {
-    if (!view.open || view.querySelector('iframe')) return;
-    const frame = element('iframe', '', 'course-model');
-    frame.title = 'Интерактивная модель метода площадей';
-    frame.src = 'geometry25.html?embed=1';
-    frame.addEventListener('load', () => {
-      const main = frame.contentDocument.querySelector('main');
-      if (!main) return;
-      const resize = () => { frame.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
-      new frame.contentWindow.ResizeObserver(resize).observe(main);
-      resize();
-    });
-    const direct = element('a', 'Открыть чертёж на отдельной странице', 'course-text-link');
-    direct.href = 'geometry25.html';
-    view.append(frame, direct);
-  });
-  return view;
-}
-
-function methodPage(section, method) {
-  const body = element('div', '', 'course-body stack');
-  const steps = panel('Как применять');
-  steps.append(ordered(method.steps));
-  const example = examples[method.id];
-  const worked = panel('Разбор задачи');
-  worked.append(element('p', example.task, 'course-task'), element('p', example.idea));
-  const drawings = figures(method.id);
-  if (drawings.childElementCount) {
-    if (method.id === 'trapezoid') steps.append(element('h3', 'Четыре построения при AD > BC'), drawings);
-    else worked.append(drawings);
-  }
-  worked.append(ordered(example.proof), element('p', example.trap, 'course-tip'));
-  const extra = details('Ещё один пример', element('p', method.example));
-  const reference = references.find(item => item.id === method.reference);
-  const apply = lessons.filter(item => item.method === method.id);
-  const related = panel('Связанные темы');
-  related.append(link(reference.title, 'reference', reference.id, 'course-text-link'));
-  for (const lesson of apply) {
-    related.append(link('Занятие ' + lessonNumber(lesson.id) + ' – ' + lesson.title,
-      'grade-' + lesson.id[0], lesson.id, 'course-text-link'));
-  }
-  content.append(back(section), intro(method.title, method.cue, 'Методы'), body);
-  body.append(steps, worked, extra);
-  if (method.model) body.append(areaModel());
-  if (checks.has(method.id)) body.append(quiz(checks.get(method.id)));
-  body.append(related, element('p', 'По материалам задачника А. Ю. Яковличева по ОГЭ № 25 (02.12.2026), с. ' +
-    example.pages + '. Задачи и решения адаптированы и дополнены.', 'course-credit'));
-}
-
-function practice(task, lessonId = '') {
+function practice(task, id, extra=false) {
+  const lessonId = extra?'':id;
+  const key = id+(extra?'-extra':'');
+  const figure = practiceFigure(key,task.task);
   const block = panel(lessonId ? 'Реши самостоятельно' : 'Задача на несколько шагов');
   const fieldId = lessonId ? 'course-answer' : 'course-challenge-answer';
+  block.classList.add('with-figure');
+  block.querySelector('h2').append(padButton('task-'+key,task.task,figure));
   const form = element('form', '', 'stack');
   const label = element('label', 'Числовой ответ', 'course-answer-label');
   label.htmlFor = fieldId;
@@ -226,78 +202,31 @@ function practice(task, lessonId = '') {
   input.name = 'answer';
   input.inputMode = 'decimal';
   input.autocomplete = 'off';
-  input.required = true;
+  input.placeholder = 'Введи число';
   const output = element('p', '', 'flag');
   output.setAttribute('role', 'status');
   output.hidden = true;
   const controls = element('div', '', 'course-answer');
   controls.append(input, element('button', 'Проверить ответ', 'primary'));
   form.append(label, controls, output);
-  form.addEventListener('input', () => { output.hidden = true; });
+  form.addEventListener('input', () => { output.hidden = true; input.removeAttribute('aria-invalid'); });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const value = input.value.trim().replace(',', '.').replace('−', '-');
     const numeric = /^[+-]?\d+(?:\.\d+)?$/u.test(value);
     const correct = numeric && Number(value) === Number(task.answer);
     output.classList.toggle('bad', !correct);
-    if (correct) {
-      output.textContent = lessonId && finish(lessonId) ? 'Верно. Занятие отмечено как пройденное.' : 'Верно.';
-    } else {
-      output.textContent = numeric ? 'Пока неверно. Попробуй воспользоваться подсказкой.' : 'Введи число без единиц измерения.';
-    }
+    input.setAttribute('aria-invalid',String(!correct));
+    output.textContent = correct?'Верно':'Пока неверно';
+    if(correct && lessonId)finish(lessonId);
     output.hidden = false;
   });
-  block.append(element('p', task.task));
-  task.hints.forEach((hint, index) => block.append(details('Подсказка ' + (index + 1), element('p', hint))));
-  block.append(form, details('Сверить решение', element('p', task.solution)));
+  const work = element('div','','course-work');
+  work.append(element('p', task.task,'course-task'),form);
+  task.hints.forEach((hint,i)=>work.append(details('Подсказка '+(i+1),element('p',hint))));
+  work.append(details('Разбор',element('p',task.solution)));
+  block.append(figure,work);
   return block;
-}
-
-function lessonPage(section, lesson) {
-  const body = element('div', '', 'course-body stack');
-  const method = methods.find(item => item.id === lesson.method);
-  const reference = references.find(item => item.id === method.reference);
-  const related = panel('Что повторить');
-  related.append(
-    link(method.title, 'methods', method.id, 'course-text-link'),
-    link(reference.title, 'reference', reference.id, 'course-text-link')
-  );
-  const items = listFor(section.id);
-  const index = items.indexOf(lesson);
-  const next = element('nav', '', 'course-neighbors');
-  next.setAttribute('aria-label', 'Соседние занятия');
-  if (index > 0) next.append(link('← Предыдущее занятие', section.id, items[index - 1].id, 'btn'));
-  if (index + 1 < items.length) next.append(link('Следующее занятие →', section.id, items[index + 1].id, 'btn'));
-  content.append(back(section), intro(lesson.title, lesson.idea, 'Занятие ' + lessonNumber(lesson.id)), body);
-  body.append(quiz(checks.get(lesson.id)), practice(lesson, lesson.id));
-  const challenge = challenges[lesson.id];
-  if (challenge) body.append(practice(challenge));
-  body.append(related, next);
-}
-
-function referencePage(section, reference) {
-  const body = element('div', '', 'course-body stack');
-  const label = element('label', 'Найти в разделе', 'course-search-label');
-  label.htmlFor = 'course-search';
-  const search = element('input', '', 'course-search');
-  search.id = 'course-search';
-  search.type = 'search';
-  search.placeholder = 'Введи название или часть формулы';
-  const empty = element('p', 'Совпадений нет.', 'muted');
-  empty.hidden = true;
-  empty.setAttribute('role', 'status');
-  const rows = reference.entries.map(entry => {
-    const diagrams = referenceFigures(entry.figures);
-    const box = details(entry.title, diagrams, ...entry.lines.map(text => element('p', text)));
-    return { box, text: searchable([entry.title, ...entry.lines, ...Array.from(diagrams.children, f => f.lastChild.textContent)].join(' ')) };
-  });
-  search.addEventListener('input', () => {
-    const phrase = searchable(search.value);
-    rows.forEach(row => { row.box.hidden = !row.text.includes(phrase); });
-    empty.hidden = rows.some(row => !row.box.hidden);
-  });
-  body.append(label, search, empty, ...rows.map(row => row.box));
-  content.append(back(section), intro(reference.title, reference.intro, 'Справочник'), body);
 }
 
 const oldRoutes = {
@@ -307,34 +236,223 @@ const oldRoutes = {
   '#page-94': route('grade-9', '9-1')
 };
 
-function render(focus = false) {
-  const current = oldRoutes[location.hash] ?? (location.hash || route());
-  if (oldRoutes[location.hash]) history.replaceState(null, '', current);
-  const [, id, itemId] = current.match(/^#\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/u) ?? [];
-  const section = sections.find(entry => entry.id === id);
-  const item = itemId && section ? listFor(id).find(entry => entry.id === itemId) : undefined;
+function stage(key,node,legacy) {
+  node.dataset.card = key;
+  return {key,node,legacy,title:node.querySelector('h2').textContent};
+}
 
-  nav.querySelectorAll('a').forEach(anchor => {
-    if (anchor.hash === route(section?.id)) anchor.setAttribute('aria-current', 'location');
-    else anchor.removeAttribute('aria-current');
-  });
-  content.replaceChildren();
-  if (current === route()) home();
-  else if (!section || (itemId && !item)) {
-    content.append(intro('Страница не найдена'), link('К разделам курса', '', '', 'btn'));
-  } else if (!item) catalog(section);
-  else if (id === 'methods') methodPage(section, item);
-  else if (id === 'reference') referencePage(section, item);
-  else lessonPage(section, item);
+function areaModel() {
+  const block = panel('Подвижный чертёж');
+  const direct = element('a','Открыть чертёж на отдельной странице','course-text-link');
+  direct.href = 'geometry25.html';
+  const page = stage('model',block);
+  page.activate = () => {
+    if(block.querySelector('iframe'))return;
+    const frame = element('iframe','','course-model');
+    frame.title = 'Интерактивная модель метода площадей';
+    frame.src = 'geometry25.html?embed=1';
+    frame.addEventListener('load',()=>{
+      const main = frame.contentDocument.querySelector('main');
+      if(!main)return;
+      const resize = () => {
+        const height = Math.ceil(main.getBoundingClientRect().height);
+        if(height>0)frame.style.height = height+'px';
+      };
+      new frame.contentWindow.ResizeObserver(resize).observe(main);
+      resize();
+      const canvas = main.querySelector('#diagram');
+      block.querySelector('h2').append(padButton(()=> 'area-D'+main.querySelector('#point-d').value,
+        main.querySelector('.geometry-model p').textContent,canvas));
+    });
+    block.append(frame,direct);
+  };
+  return page;
+}
 
-  const heading = content.querySelector('h1');
-  document.title = heading.textContent + ' – Аксиома';
-  if (focus) {
-    heading.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+function addFigurePads(grid,key,prompt) {
+  for(const [index,figure] of [...grid.children].entries()){
+    const caption = figure.querySelector('figcaption');
+    const svg = figure.querySelector('svg');
+    caption.append(padButton(key+'-'+index,prompt||caption.textContent,svg));
   }
 }
 
-nav.append(link('Курс', ''), ...sections.map(section => link(section.title, section.id)));
-window.addEventListener('hashchange', () => render(true));
+function methodPage(method) {
+  const steps = panel('Как применять');
+  steps.append(ordered(method.steps));
+  const example = examples[method.id];
+  const worked = panel('Разбор задачи');
+  const drawings = figures(method.id);
+  if(method.id==='trapezoid'){
+    steps.append(element('h3','Четыре построения при AD > BC'),drawings);
+    addFigurePads(drawings,'method-trapezoid');
+  } else if(drawings.childElementCount>1){
+    addFigurePads(drawings,'method-'+method.id,example.task);
+  }
+  const task = element('p',example.task,'course-task');
+  const proof = details('Разбор',element('p',example.idea),ordered(example.proof),element('p',example.trap,'course-tip'));
+  const work = element('div');
+  const more = element('p',method.example);
+  more.append(padButton('method-more-'+method.id,method.example));
+  work.append(task,proof,details('Ещё один пример',more));
+  const hasDrawing = method.id!=='trapezoid' && drawings.childElementCount;
+  if(hasDrawing) {
+    if(drawings.childElementCount===1)worked.classList.add('with-figure');
+    worked.append(drawings);
+  }
+  const figure = hasDrawing?drawings.querySelector('svg'):null;
+  if(!hasDrawing||drawings.childElementCount===1){
+    worked.querySelector('h2').append(padButton('method-'+method.id,example.task,figure));
+  }
+  worked.append(work);
+  const related = panel('Связанные темы');
+  const ref = references.find(item=>item.id===method.reference);
+  related.append(link(ref.title,'reference',ref.id,'course-text-link'));
+  for(const l of lessons.filter(item=>item.method===method.id)){
+    related.append(link(l.id[0]+' класс, занятие '+lessonNumber(l.id)+' – '+l.title,
+      'grade-'+l.id[0],l.id,'course-text-link'));
+  }
+  related.append(element('p','По материалам задачника А. Ю. Яковличева по ОГЭ № 25 (02.12.2026), с. '+
+    example.pages+'. Задачи и решения адаптированы и дополнены.','course-credit'));
+  const stages = [stage('steps',steps,1),stage('example',worked,2)];
+  if(method.model)stages.push(areaModel());
+  if(checks.has(method.id))stages.push(stage('quiz',quiz(checks.get(method.id),method.id),3));
+  stages.push(stage('related',related,checks.has(method.id)?4:3));
+  return stages;
+}
+
+function lessonPage(section,lesson) {
+  const method = methods.find(m=>m.id===lesson.method);
+  const ref = references.find(r=>r.id===method.reference);
+  const related = panel('Что повторить');
+  related.append(link(method.title,'methods',method.id,'course-text-link'),
+    link(ref.title,'reference',ref.id,'course-text-link'));
+  const items = listFor(section.id), i = items.indexOf(lesson);
+  const next = element('nav','','course-neighbors');
+  next.setAttribute('aria-label','Соседние занятия');
+  if(i>0)next.append(link('← Предыдущее занятие',section.id,items[i-1].id,'btn'));
+  if(i+1<items.length)next.append(link('Следующее занятие →',section.id,items[i+1].id,'btn'));
+  related.append(next);
+  const model = checks.get(lesson.id);
+  const figure = ['8-2','8-4','8-5','8-8','9-2','9-3','9-6','9-7'].includes(lesson.id)
+    ? practiceFigure(lesson.id,model.question) : null;
+  const pages = [stage('quiz',quiz(model,lesson.id,figure),1),stage('task',practice(lesson,lesson.id),2)];
+  const challenge = challenges[lesson.id];
+  if(challenge)pages.push(stage('challenge',practice(challenge,lesson.id,true),3));
+  pages.push(stage('related',related,pages.length+1));
+  return pages;
+}
+
+function referencePage(ref) {
+  const grid = element('div','','reference-layout');
+  const list = element('div','','reference-list');
+  const label = element('label','Найти в разделе');
+  label.htmlFor = 'course-search';
+  const search = element('input','','course-search');
+  search.id = 'course-search';
+  search.type = 'search';
+  search.placeholder = 'Название или часть формулы';
+  const empty = element('p','Совпадений нет.','muted');
+  empty.hidden = true;
+  empty.setAttribute('role','status');
+  list.append(label,search,empty);
+  const work = element('div','','reference-work');
+  grid.append(list,work);
+  content.append(grid);
+  const pages = ref.entries.map((entry,i)=>{
+    const pick = element('button',entry.title,'reference-pick');
+    list.append(pick);
+    const diagrams = referenceFigures(entry.figures);
+    const captions = Array.from(diagrams.children,f=>f.lastChild.textContent);
+    addFigurePads(diagrams,'reference-'+ref.id+'-'+entry.figures.join('-'));
+    const block = panel(entry.title);
+    block.append(diagrams,...entry.lines.map(s=>element('p',s)));
+    work.append(block);
+    const page = stage('entry-'+(i+1),block);
+    page.pick = pick;
+    page.text = searchable([entry.title,...entry.lines,...captions].join(' '));
+    page.activate = ()=>{
+      if(pick.hidden){
+        search.value = '';
+        pages.forEach(p=>p.pick.hidden=false);
+        empty.hidden = true;
+      }
+    };
+    return page;
+  });
+  search.addEventListener('input',()=>{
+    const phrase = searchable(search.value);
+    pages.forEach(page=>page.pick.hidden=!page.text.includes(phrase));
+    empty.hidden = pages.some(page=>!page.pick.hidden);
+  });
+  search.addEventListener('keydown',e=>{
+    if(e.key==='Enter')pages.find(page=>!page.pick.hidden)?.pick.click();
+  });
+  return pages;
+}
+
+// Keep forms and open explanations alive when following a cross-reference.
+const cache = new Map();
+function render(focus=false) {
+  const current = oldRoutes[location.hash] ?? (location.hash || route());
+  if(oldRoutes[location.hash])history.replaceState(null,'',current);
+  const [,id,itemId] = current.match(/^#\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/u) ?? [];
+  const section = sections.find(entry=>entry.id===id);
+  const item = itemId && section ? listFor(id).find(entry=>entry.id===itemId) : undefined;
+  const grade = id?.startsWith('grade-');
+  const nav = [link('Курс',''),...sections.map(s=>link(s.title,s.id))];
+  nav.find(a=>a.hash===route(section?.id))?.setAttribute('aria-current','page');
+  content.replaceChildren();
+  content.className = item?'reading':'catalog';
+  const items = [], end = section?back(section,'','К урокам'):null;
+  let stages = [];
+  if(current===route())home();
+  else if(!section||(itemId&&!item))content.append(intro('Страница не найдена'),link('К разделам курса','','','btn'));
+  else if(!item)catalog(section);
+  else {
+    const heading = intro(item.title);
+    content.append(heading);
+    if(id==='reference'){
+      heading.append(element('p',item.intro,'course-lead'));
+      stages = referencePage(item);
+    }else{
+      stages = cache.get(itemId) ?? (grade?lessonPage(section,item):methodPage(item));
+      // Never retain an iframe from another document when changing sections.
+      if(grade)cache.set(itemId,stages);
+      if(!stages[0].node.querySelector('.course-lead')){
+        stages[0].node.prepend(element('p',item.idea??item.cue,'course-lead'));
+      }
+      content.append(...stages.map(page=>page.node));
+    }
+    const group = element('div','',grade?'grade-numbers':'topic-list');
+    for(const entry of listFor(id)){
+      const choice = link(grade?lessonNumber(entry.id):entry.title,id,entry.id);
+      if(grade)choice.setAttribute('aria-label','Занятие '+lessonNumber(entry.id)+' – '+entry.title);
+      if(entry===item)choice.setAttribute('aria-current','page');
+      group.append(choice);
+    }
+    items.push(back(section),group);
+  }
+  const label = item && grade ? section.title+', урок '+lessonNumber(itemId) : item?section.title:'';
+  shell({label,title:item?.title??section?.title??'Планиметрия',nav,items,stages,
+    url:i=>url(current,item?i:undefined),end,id:itemId||id||'home'});
+  const heading = content.querySelector('h1');
+  document.title = heading.textContent+' – Аксиома';
+  if(focus){
+    heading.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+
+document.addEventListener('click',e=>{
+  const a = e.target.closest('a');
+  if(!a || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || e.button!==0 ||
+    a.pathname!==location.pathname || !a.hash.startsWith('#/'))return;
+  e.preventDefault();
+  if(a.href===location.href)return;
+  history.pushState(null,'',a.href);
+  render(true);
+});
+window.addEventListener('popstate',()=>render(true));
+window.addEventListener('hashchange',()=>render(true));
 render();

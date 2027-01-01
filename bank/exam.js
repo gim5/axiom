@@ -1,10 +1,11 @@
+import { mountWorkspace, resetWorkspace, symbol } from './workspace.js?v=1';
 import catalogData from './catalog.js';
 import { load } from './load.js';
 import { read, save, reset, valid, evaluate, normalize } from './study.js';
 import { practiceMenu } from './rounds.js';
 import { diagram } from './diagrams.js';
 
-import { practical, practicalIndex, practicalExercise } from './practical.js?v=study1';
+import { practical, practicalIndex, practicalExercise } from './practical.js?v=studio2';
 
 const main = document.querySelector('#main');
 const arrow = '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
@@ -36,7 +37,6 @@ function sectionCard(section) {
     <span class="exam-label">
       <span class="exam-name">${title}</span>
       <small class="exam-count">${solved || errors ? 'Решено ' + solved + ' из ' + count + (errors ? ' / Повторить ' + errors : '') : label}</small>
-      ${solved || errors ? `<progress value="${solved}" max="${count}" aria-label="Решено"></progress>` : ''}
     </span>`;
   return `<a class="exam ${subject}" href="#/oge/${number}">${content}${arrow}</a>`;
 }
@@ -52,11 +52,11 @@ function catalog() {
       </label>
     </div>
     <div class="tools">
-      <a href="#/review">Ошибки (${entries().filter(([,v]) => v.correct === false).length})</a>
-      <a href="#/stars">Избранное</a>
-      <a href="#/stats">Прогресс</a>
-      <a href="#/set">Подборка</a>
-      <a href="#/mock">Пробный вариант</a>
+      <a href="#/review">${symbol('review')}Ошибки (${entries().filter(([,v]) => v.correct === false).length})</a>
+      <a href="#/stars">${symbol('stars')}Избранное</a>
+      <a href="#/stats">${symbol('stats')}Прогресс</a>
+      <a href="#/set">${symbol('set')}Подборка</a>
+      <a href="#/mock">${symbol('mock')}Пробный вариант</a>
     </div>
     <div class="subjects-filter" role="group" aria-label="Фильтр по разделу">
       <button value="all">Все задания</button>
@@ -65,8 +65,8 @@ function catalog() {
       <button value="geometry">Геометрия</button>
       <button value="statistics">Вероятность и статистика</button>
     </div>
+    <div id="results" class="rows" aria-live="polite"></div>
     <div class="exam-grid">${available.map(sectionCard).join('')}</div>
-    <div id="results" class="rows"></div>
     <p id="empty" role="status" hidden>Ничего не найдено. Попробуй другую тему или номер.</p>`;
   const input = main.querySelector('input');
   input.value = history.state?.search || '';
@@ -171,7 +171,7 @@ function answerForm(number, part) {
   const field = `<label>${label}<input type="text" name="answer" inputmode="${mode}" ${numeric ? `aria-describedby="${hintId}"` : ''} autocomplete="off" maxlength="32" required></label>`;
   return `<form novalidate>
     <div class="entry">${field}<button class="primary" type="submit">Проверить</button></div>
-    ${numeric ? `<small id="${hintId}" class="format">` + (session?.mock ? 'Целое число или десятичная дробь' : 'Число или дробь через /') + '</small>' : ''}
+    ${numeric ? `<small id="${hintId}" class="format">` + (session?.mock ? 'Целое число или десятичная дробь' : 'Число или обыкновенная дробь') + '</small>' : ''}
     <output aria-live="polite"></output>
   </form>`;
 }
@@ -253,7 +253,6 @@ function exercise(section, position, similar) {
       ${section.groups ? practiceMenu(section, task, similar) : ''}
       ${navigation}
       <article class="exercise-card sheet">
-
         <div class="exercise-content">${problem(number, task)}</div>
       </article>
       ${neighbors(section)}
@@ -267,6 +266,7 @@ function exercise(section, position, similar) {
     const feedback = form.querySelector('output');
     form.addEventListener('input', () => {
       feedback.textContent = '';
+      form.querySelector('.clue')?.remove();
       form.elements.answer.removeAttribute('aria-invalid');
       delete form.dataset.ok;
       main.querySelector('#advance').hidden = !session;
@@ -278,8 +278,8 @@ function exercise(section, position, similar) {
       const result = evaluate(number, part, form.elements.answer.value, session?.mock);
       feedback.className = result.correct ? 'right-text' : 'wrong-text';
       feedback.textContent = result.error || (result.correct
-        ? result.fraction ? 'Верно! На ОГЭ запиши ответ десятичной дробью.' : 'Верно!'
-        : 'Пока неверно. Проверь решение и попробуй ещё раз.');
+        ? result.fraction ? 'Верно! На ОГЭ запиши ответ десятичной дробью.' : 'Верно'
+        : 'Пока неверно');
       form.elements.answer.setAttribute('aria-invalid', String(Boolean(result.error)));
       if (result.error) {
         form.elements.answer.focus();
@@ -359,34 +359,24 @@ function bindStudy(section, task, position) {
   const actions = document.createElement('div');
   actions.className = 'tools exercise-tools';
   actions.innerHTML = `<a id="advance" ${session ? '' : 'hidden'} href="${next}">${label} →</a>
-    <button id="star"></button><button id="collect"></button>
-    <button id="project">На проектор</button>`;
+    <button id="star"></button><button id="collect"></button>`;
   const content = main.querySelector('.block-layout,article.sheet');
   content.after(actions);
   for (const [id,prop,on,off] of [['star','star','В избранном','В избранное'],['collect','selected','В подборке','В подборку']]) {
     const button = actions.querySelector('#'+id);
     function paint() {
-      button.textContent = item[prop] ? on : off;
+      button.innerHTML = symbol(id === 'star' ? 'stars' : 'set');
+      button.setAttribute('aria-label', button.title = item[prop] ? on : off);
       button.setAttribute('aria-pressed', !!item[prop]);
     }
     button.onclick = () => { item[prop] = !item[prop]; save(data); paint(); };
     paint();
   }
-  const project = actions.querySelector('#project');
-  project.setAttribute('aria-pressed', 'false');
-  project.onclick = () => {
-    const active = document.body.classList.toggle('project');
-    project.setAttribute('aria-pressed', active);
-    project.textContent = active ? 'Обычный вид' : 'На проектор';
-    content.scrollIntoView();
-  };
   if (block && !session) {
     const duplicate = main.querySelector('.exam-pager .next');
     if (duplicate) duplicate.remove();
     actions.querySelector('#advance').hidden = false;
   }
-  if (session) main.querySelector('h1').insertAdjacentHTML('afterend',
-    `<p>${session.mock ? 'Пробный вариант' : 'Подборка'} – ${index+1} из ${session.ids.length}</p>`);
   const check = main.querySelector('.self-check');
   if (check) {
     const attempt = document.createElement('button');
@@ -465,7 +455,7 @@ function library(page) {
   const all = entries();
   const items = all.filter(([,v]) => page === 'review' ? v.correct === false : page === 'stars' ? v.star : v.selected);
   const title = {review:'Работа над ошибками', stars:'Избранное', set:'Подборка для класса'}[page];
-  const empty = {review:'Здесь появятся задания с ошибками.',stars:'Нажми «В избранное» под задачей.',set:'Нажми «В подборку» под нужными задачами. Здесь появится общая ссылка.'};
+  const empty = {review:'Здесь появятся задания с ошибками.',stars:'Отметьте нужные задачи звёздочкой.',set:'Добавьте задачи в подборку. Здесь появится общая ссылка.'};
   panel(title, items.length ? `<div class="tools"><button id="start">Начать</button>
     ${page === 'set' ? '<button id="copy">Скопировать ссылку</button><input id="url" aria-label="Ссылка на подборку" readonly>' : ''}</div>
     <div class="rows">${items.map(([id,item]) => `<a href="${linkTo(id)}">${escapeHtml(item.title)}</a>`).join('')}</div>` : `<p>${empty[page]}</p>`);
@@ -515,7 +505,8 @@ async function render(event) {
   const stamp = ++generation;
   main.onclick = null;
   if (!document.querySelector('#storage-warning:not([hidden])')) data = read();
-  document.body.classList.remove('project','catalog');
+  resetWorkspace(main);
+  document.body.classList.remove('catalog');
   const hash = location.hash;
   if (hash === '#/random') history.replaceState(null, '', linkTo(randomId(pick(available))));
   let path = location.hash.slice(2);
@@ -553,7 +544,7 @@ async function render(event) {
     const topic = practical.tasks.find(item => item.id === route[1]);
     if (topic) {
       const position = Number(route[2] || 1);
-      await practicalExercise(main, topic, position, controls, (n,q,v) => evaluate(n,q,v, session?.mock), record);
+      await practicalExercise(main, topic, position, controls, (n,q,v) => evaluate(n,q,v, session?.mock), record, session?.started);
       if (stamp !== generation) return;
       if (main.querySelector('.block-layout')) bindStudy(practical,topic,position);
     } else practicalIndex(main, arrow, neighbors(practical));
@@ -580,6 +571,12 @@ async function render(event) {
     picker.onchange = () => { location.hash = picker.value; };
     main.querySelector('.crumb').append(picker);
   }
+  if (main.querySelector('.exercise-tools')) {
+    mountWorkspace(main, current, session);
+  } else {
+    document.body.classList.remove('project');
+    if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {});
+  }
   if (event) main.querySelector('h1')?.focus({preventScroll:true});
   window.scrollTo(0, document.body.classList.contains('catalog') ? history.state?.y || 0 : 0);
 }
@@ -603,9 +600,6 @@ async function openPage(event) {
     main.querySelector('button').onclick = () => location.reload();
   }
 }
-addEventListener('keydown', event => {
-  if (event.key === 'Escape' && document.body.classList.contains('project')) main.querySelector('#project')?.click();
-});
 history.scrollRestoration = 'manual';
 addEventListener('hashchange', openPage);
 openPage();
