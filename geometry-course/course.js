@@ -1,63 +1,39 @@
-import { referenceFigures, referenceCaptions } from './reference-figures.js?v=resources1';
-import { examples, bookExamples } from './examples.js?v=dec21';
-import { figures } from './diagrams.js';
-import { appendText, searchable } from './math.js?v=dec21';
-import { checks } from './checks.js';
-import {units, edition, appendixPages} from './edition.js?v=dec21';
-import { challenges, lessons as warmups } from './lessons.js?v=dec21';
-import { methods } from './methods.js?v=dec21';
-import { references } from './reference.js?v=dec21';
+import {contents} from './book/contents.js?v=full1';
+import {mountShell} from './studio.js?v=resources1';
+import {openPad,pencil} from '../quadratic/pad.js?v=6';
+import {searchable} from './math.js?v=dec21';
 
-import {mountShell,padButton} from './studio.js?v=resources1';
-import {practiceFigure} from './practice-figures.js?v=1';
-
-const lessons=warmups.map(item=>({...item,...units[item.id]}));
-let book;
-async function loadBook(){
-  const [{workbookStage},{drills},{tasks},{workbookFigure}]=await Promise.all([
-    import('./workbook.js?v=resources1'),import('./workbook-drills.js?v=dec21'),
-    import('./workbook-tasks.js?v=dec21'),import('./workbook-figures.js?v=dec21')
-  ]);
-  return {workbookStage,drills,tasks,workbookFigure};
+const content=document.querySelector('#course-content');
+const shell=mountShell();
+const titles={intro:'Введение', methods:'Методы', 'grade-8':'8 класс', 'grade-9':'9 класс', reference:'Справочник'};
+const chapters=contents.filter(c=>c.slug);
+const sections=Object.entries(titles).map(([id,title])=>({id,title}));
+const chapterById=id=>contents[id-1];
+const inGroup=group=>chapters.filter(c=>c.group===group);
+const dataCache=new Map();
+const resourcePositions=new Map();
+const saved=readProgress();
+function readProgress(){
+  try{return new Set(JSON.parse((globalThis.axiomStore||localStorage).getItem('pixel.planimetry-course.v1')||'[]'));}
+  catch{return new Set();}
 }
-
-const content = document.querySelector('#course-content');
-const shell = mountShell();
-const progressKey = 'pixel.planimetry-course.v1';
-const saved = readProgress();
-const sections = [
-  { id: 'methods', title: 'Методы', description: 'Как выбрать построение, уравнение или теорему.' },
-  { id: 'grade-8', title: '8 класс', description: '9 занятий. Площади, трапеции, касание и подобие.' },
-  { id: 'grade-9', title: '9 класс', description: '7 занятий. Окружности, высоты и биссектрисы.' },
-  { id: 'reference', title: 'Справочник', description: 'Формулы, признаки, свойства и теоремы.' }
-];
-
-function readProgress() {
-  try {
-    const seen = JSON.parse((globalThis.axiomStore || localStorage).getItem(progressKey));
-    return new Set(Array.isArray(seen) ? seen : []);
-  } catch {
-    return new Set();
+function load(name){
+  if(!dataCache.has(name)){
+    const request=fetch(new URL('./book/'+name+'.json?v=full1',import.meta.url)).then(response=>{
+      if(!response.ok)throw Error(response.statusText);
+      return response.json();
+    }).catch(error=>{dataCache.delete(name);throw error;});
+    dataCache.set(name,request);
   }
+  return dataCache.get(name);
 }
 
-function finish(id) {
-  saved.add(id);
-  try {
-    (globalThis.axiomStore || localStorage).setItem(progressKey, JSON.stringify([...saved]));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function element(tag, label = '', className = '') {
-  const node = document.createElement(tag);
-  if (label) appendText(node, label);
-  if (className) node.className = className;
+function element(tag,label='',className=''){
+  const node=document.createElement(tag);
+  if(label)node.textContent=label;
+  if(className)node.className=className;
   return node;
 }
-
 function route(section = '', item = '') {
   return '#/' + section + (item ? '/' + item : '');
 }
@@ -85,32 +61,6 @@ function intro(title, text = '', label = '') {
   if (text) block.append(element('p', text, 'muted course-lead'));
   return block;
 }
-
-function panel(title, className = 'course-panel') {
-  const block = element('section', '', className);
-  block.append(element('h2', title));
-  return block;
-}
-
-function details(label, ...nodes) {
-  const block = element('details', '', 'course-fold');
-  block.append(element('summary', label), ...nodes);
-  return block;
-}
-
-function ordered(items) {
-  const list = element('ol');
-  items.forEach(text => list.append(element('li', text)));
-  return list;
-}
-
-function listFor(section) {
-  if (section === 'methods') return methods;
-  if (section === 'reference') return references;
-  return lessons.filter(lesson => lesson.id.startsWith(section.at(-1) + '-'));
-}
-
-const lessonNumber = id => id.split('-')[1];
 
 function sectionDrawing(id) {
   const fill='url(#wash-'+id+')';
@@ -141,24 +91,165 @@ function rememberTopic(id){
   lastTopic.set(lastGrade,id);
 }
 
-function home(grade=lastGrade) {
-  const lessons=listFor(grade);
+function destination(chapter,part){
+  if(!chapter.slug)chapter=chapters.find(c=>c.parent===chapter.id);
+  const target=url(route(chapter.group,chapter.slug),chapter.card);
+  if(part){
+    const match=part.match(/^(exercise|variant)-(\d+)$/);
+    if(match)target.searchParams.set(match[1],match[2]);
+    else target.searchParams.set('part',part);
+  }
+  return target;
+}
+function chapterLink(chapter,label=chapter.title,part){
+  const a=element('a',label);
+  a.href=destination(chapter,part);
+  return a;
+}
+function pageRange(c){return 'с. '+c.start+(c.end>c.start?'–'+c.end:'');}
+function contentsLinks(current){
+  const list=element('div','','book-index');
+  for(const entry of contents){
+    const a=chapterLink(entry,'');
+    if(!entry.parent)a.className='chapter';
+    a.append(element('span',entry.title),element('small',entry.start));
+    if(entry===current)a.setAttribute('aria-current','page');
+    list.append(a);
+  }
+  return list;
+}
+function topTools(group){
   const controls=element('nav','','course-tools');
-  controls.setAttribute('aria-label','Классы и материалы');
-  const tabs=element('div','','class-picks');
-  for(const section of sections.filter(s=>s.id.startsWith('grade-'))){
-    const tab=link(section.title,section.id);
-    if(grade===section.id)tab.setAttribute('aria-current','page');
-    tabs.append(tab);
+  controls.setAttribute('aria-label','Разделы задачника');
+  if(group.startsWith('grade-')||group==='home'){
+    const tabs=element('div','','class-picks');
+    for(const id of ['grade-8','grade-9']){
+      const a=link(titles[id],id);
+      if(group===id)a.setAttribute('aria-current','page');
+      tabs.append(a);
+    }
+    controls.append(tabs);
+  }else controls.append(link('← К занятиям','','','course-back'));
+  for(const id of ['methods','reference']){
+    const a=link('',id,'','course-resource');
+    if(resourcePositions.has(id))a.href=resourcePositions.get(id);
+    if(id===group)a.setAttribute('aria-current','page');
+    a.append(sectionDrawing(id),element('span',titles[id]));
+    controls.append(a);
   }
-  controls.append(tabs);
-  for(const section of sections.filter(s=>!s.id.startsWith('grade-'))){
-    const resource=link('',section.id,'','course-resource');
-    if(resourcePositions.has(section.id))resource.href=resourcePositions.get(section.id);
-    resource.append(sectionDrawing(section.id),element('span',section.title));
-    controls.append(resource);
-  }
+  return controls;
+}
+function topLinks(group){
+  const row=element('nav','','book-links');
+  const first=link('Введение','intro');
+  if(group==='intro')first.setAttribute('aria-current','page');
+  row.append(first,link('Полное оглавление','contents'));
+  return row;
+}
+function titlePage(){
+  const title=intro('Задачник по №25, ОГЭ (сложные геометрические задачи)');
+  const author=element('p','Яковличев Андрей Юрьевич','course-lead');
+  const date=element('p','21 декабря 2026 г.','course-credit');
+  title.append(author,date);
+  return title;
+}
+function showContents(){
+  const layout=element('div','','full-toc');
+  layout.append(link('← К занятиям','','','course-back'),titlePage(),element('h2','Содержание'),contentsLinks());
+  content.append(layout);
+}
 
+function magnify(svg,drawing){
+  const dialog=element('dialog','','book-zoom');
+  dialog.setAttribute('aria-label',drawing?'Чертёж':'Формула');
+  const controls=element('div');
+  const smaller=element('button','−'),larger=element('button','+'),close=element('button','Закрыть');
+  smaller.setAttribute('aria-label','Уменьшить');
+  larger.setAttribute('aria-label','Увеличить');
+  controls.append(smaller,larger,close);
+  const viewport=element('div','','zoom-viewport');
+  viewport.tabIndex=0;
+  const copy=svg.cloneNode(true);
+  copy.classList.add('zoom-content');
+  viewport.append(copy);
+  dialog.append(controls,viewport);
+  document.body.append(dialog);
+  dialog.onclose=()=>dialog.remove();
+  close.onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+  dialog.showModal();
+  const base=svg.viewBox.baseVal.width;
+  let scale=Math.max(base*3,Math.min(base*5,viewport.clientWidth-8));
+  const redraw=()=>{
+    copy.style.width=scale+'px';
+    smaller.disabled=scale<=base*1.5;
+    larger.disabled=scale>=base*12;
+  };
+  smaller.onclick=()=>{scale=Math.max(base*1.5,scale/1.35);redraw();};
+  larger.onclick=()=>{scale=Math.min(base*12,scale*1.35);redraw();};
+  redraw();
+  close.focus();
+}
+
+// Every glyph is defined once. The tuples retain the original TeX positions,
+// including indices, nested radicals and fraction bars. The surrounding prose reflows.
+function typeset(container,glyphs){
+  const ns='http://www.w3.org/2000/svg';
+  const symbols=document.getElementById('book-glyphs');
+  for(const frame of container.querySelectorAll('[data-g]')){
+    const [x,y,width,height,descent]=frame.dataset.box.split(' ').map(Number);
+    const drawing=frame.localName==='figure';
+    const svg=frame.querySelector('svg');
+    svg.setAttribute('viewBox',[x,y,width,height].join(' '));
+    frame.style.width=width/(drawing?9:10.35)+'em';
+    if(!drawing)frame.style.verticalAlign=-descent/10.35+'em';
+    const values=frame.dataset.g.split(',').map(Number);
+    const group=document.createElementNS(ns,'g');
+    group.setAttribute('fill','currentColor');
+    for(let i=0;i<values.length;i+=4){
+      const id='book-char-'+values[i];
+      if(!document.getElementById(id)){
+        const path=document.createElementNS(ns,'path');
+        path.id=id;
+        path.setAttribute('d',glyphs[values[i]]);
+        symbols.append(path);
+      }
+      const use=document.createElementNS(ns,'use');
+      use.setAttribute('href','#'+id);
+      use.setAttribute('transform','translate('+values[i+1]+' '+values[i+2]+') scale('+values[i+3]+' -'+values[i+3]+')');
+      group.append(use);
+    }
+    svg.append(group);
+    frame.removeAttribute('data-g');
+    if(drawing||width>=110||frame.closest('.equation,.identity')){
+      frame.tabIndex=0;
+      frame.setAttribute('role','button');
+      frame.title=drawing?'Увеличить чертёж':'Увеличить формулу';
+      frame.setAttribute('aria-label',frame.title+'. '+svg.getAttribute('aria-label'));
+      frame.onclick=()=>magnify(svg,drawing);
+      frame.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();frame.click();}
+      };
+    }
+  }
+}
+function fragment(lines,glyphs){
+  const article=element('div','','book-text');
+  // Only the local, versioned book fragments contain markup.
+  article.innerHTML=lines.join('\n');
+  typeset(article,glyphs);
+  for(const td of article.querySelectorAll('.cases td')){
+    td.dataset.heading=td.closest('table').tHead.rows[0].cells[td.cellIndex].textContent;
+  }
+  for(const a of article.querySelectorAll('a[data-to]')){
+    const target=chapterById(Number(a.dataset.to));
+    a.href=destination(target);
+  }
+  return article;
+}
+function home(grade,data,glyphs){
+  const lessons=inGroup(grade).map(c=>({...c,id:c.slug}));
+  const controls=topTools(grade);
   const layout=element('div','','course-browser');
   const list=element('div','','lesson-picks');
   list.id='lesson-choices';
@@ -178,7 +269,7 @@ function home(grade=lastGrade) {
     const number=lesson.id.replace('-','.');
     const done=saved.has(lesson.id);
     const button=element('button');
-    button.append(element('span',number),element('strong',lesson.title));
+    button.append(element('span',number),element('strong',lesson.topic));
     if(done){
       const tick=element('span','✓','lesson-tick');
       tick.setAttribute('aria-label','Пройдено');
@@ -195,23 +286,18 @@ function home(grade=lastGrade) {
     select.setAttribute('aria-expanded','false');
     if(save && select.offsetWidth)select.focus();
     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-    const meta=element('p','Занятие '+lesson.id.replace('-','.')+'　с. '+lesson.pages,'meta');
+    const current=inGroup(grade)[i];
+    const lines=data[current.id];
+    const questionStart=lines.findIndex(line=>line.includes('id="variant-1"'));
+    const questionEnd=lines.findIndex((line,index)=>index>questionStart&&(/<h3|<em>Методы|<p>Методы|<p><strong>Методы|page-mark/.test(line)));
+    const task=fragment(lines.slice(questionStart,questionEnd),glyphs);
     const actions=element('div','','lesson-actions');
-    const start=link('К занятию',grade,lesson.id);
-    start.href=url(start.hash,1);
-    actions.append(start);
-    for(const [key,title,count] of [
-      ['exercise','Упражнения',book.drills[lesson.id].length],
-      ['variant','Задачи № 25',book.tasks[lesson.id].length]
-    ]){
-      const a=link(title+' ('+count+')',grade,lesson.id);
-      const target=new URL(a.href);
-      target.searchParams.set(key,1);
-      a.href=target;
-      actions.append(a);
+    actions.append(chapterLink(current,'К занятию'));
+    for(const [kind,title] of [['exercise','Упражнения'],['variant','Задачи']]){
+      const count=lines.filter(line=>line.includes('id="'+kind+'-')).length;
+      actions.append(chapterLink(current,title+' ('+count+')',kind+'-1'));
     }
-    preview.replaceChildren(meta,element('h2',lesson.title),element('p',lesson.lead),
-      book.workbookFigure(lesson.id,0),actions);
+    preview.replaceChildren(element('p',lesson.title+'　'+pageRange(lesson),'meta'),element('h2',lesson.topic),task,actions);
     if(save)history.replaceState(history.state,'',topicURL());
   }
   function topicURL(){
@@ -223,483 +309,250 @@ function home(grade=lastGrade) {
   const index=lessons.findIndex(l=>l.id===(requested||lastTopic.get(grade)));
   choose(Math.max(index,0));
   layout.append(select,list,preview);
+  const heading=intro('Сложная планиметрия');
+  heading.append(topLinks(grade));
   const credit=element('p','','course-credit');
-  const author=element('a','Андрея Яковличева');
+  const author=element('a','А. Ю. Яковличев');
   author.href='https://yakovlichev.ru/p/workbooks/';
-  credit.append('По задачнику ',author,' для ОГЭ № 25, редакция от '+edition+'.');
+  credit.append(author,', «Задачник по №25, ОГЭ (сложные геометрические задачи)», 21.12.2026.');
   content.classList.add('course-home');
-  content.append(intro('Сложная планиметрия','','ОГЭ № 25'),controls,layout,credit);
+  content.append(heading,controls,layout,credit);
   return topicURL;
 }
 
-function back(section, item = '', title = section.title) {
-  return link('← ' + title, section.id, item, 'course-back');
-}
-
-function quiz(model,key,figure) {
-  const block = panel('Проверь первый ход');
-  const form = element('form', '', 'stack');
-  const choices = element('fieldset', '', 'course-choices');
-  choices.append(element('legend', model.question));
-  model.choices.forEach((value, index) => {
-    const label = element('label');
-    const radio = element('input');
-    radio.type = 'radio';
-    radio.name = 'choice';
-    radio.value = String(index);
-    radio.required = true;
-    label.append(radio, element('span', value));
-    choices.append(label);
-  });
-  const output = element('p', '', 'flag');
-  output.hidden = true;
-  output.setAttribute('role', 'status');
-  const explanation = details('Разбор',element('p',model.explanation));
-  explanation.hidden = true;
-  form.append(choices, element('button', 'Проверить ход','primary'), output, explanation);
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const correct = Number(new FormData(form).get('choice')) === model.correct;
-    output.classList.toggle('bad', !correct);
-    output.textContent = correct ? 'Верно' : 'Пока неверно';
-    explanation.hidden = !correct;
-    output.hidden = false;
-  });
-  form.addEventListener('change', () => {
-    output.hidden = explanation.hidden = true;
-    explanation.open = false;
-  });
-  block.querySelector('h2').append(padButton('quiz-'+key,model.question,figure));
-  if(figure){
-    block.classList.add('with-figure');
-    block.append(figure);
-  }
-  block.append(form);
-  return block;
-}
-
-function practice(task, id, extra=false) {
-  const lessonId = extra?'':id;
-  const key = id+(extra?'-extra':'');
-  const figure = practiceFigure(key,task.task);
-  const block = panel(lessonId ? 'Разминка' : 'Задача на несколько шагов');
-  const fieldId = lessonId ? 'course-answer' : 'course-challenge-answer';
-  block.classList.add('with-figure');
-  block.querySelector('h2').append(padButton('task-'+key,task.task,figure));
-  const form = element('form', '', 'stack');
-  const label = element('label', 'Числовой ответ', 'course-answer-label');
-  label.htmlFor = fieldId;
-  const input = element('input');
-  input.id = fieldId;
-  input.name = 'answer';
-  input.inputMode = 'decimal';
-  input.autocomplete = 'off';
-  input.placeholder = 'Введи число';
-  const output = element('p', '', 'flag');
-  output.setAttribute('role', 'status');
-  output.hidden = true;
-  const controls = element('div', '', 'course-answer');
-  controls.append(input, element('button', 'Проверить ответ', 'primary'));
-  form.append(label, controls, output);
-  form.addEventListener('input', () => { output.hidden = true; input.removeAttribute('aria-invalid'); });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const value = input.value.trim().replace(',', '.').replace('−', '-');
-    const numeric = /^[+-]?\d+(?:\.\d+)?$/u.test(value);
-    const correct = numeric && Number(value) === Number(task.answer);
-    output.classList.toggle('bad', !correct);
-    input.setAttribute('aria-invalid',String(!correct));
-    output.textContent = correct?'Верно':'Пока неверно';
-    output.hidden = false;
-  });
-  const work = element('div','','course-work');
-  work.append(element('p', task.task,'course-task'),form);
-  task.hints.forEach((hint,i)=>work.append(details('Подсказка '+(i+1),element('p',hint))));
-  work.append(details('Разбор',element('p',task.solution)));
-  block.append(figure,work);
-  return block;
-}
-
-const oldRoutes = {
-  '#page-1': route(),
-  '#page-21': route('methods', 'areas'),
-  '#page-45': route('grade-8', '8-1'),
-  '#page-94': route('grade-9', '9-1'),
-  '#page-50': route('grade-8', '8-1'),
-  '#page-100': route('grade-9', '9-1')
-};
-
-function stage(key,node,legacy) {
-  node.dataset.card = key;
-  return {key,node,legacy,title:node.querySelector('h2').textContent};
-}
-
-function areaModel() {
-  const block = panel('Подвижный чертёж');
-  const direct = element('a','Открыть чертёж на отдельной странице','course-text-link');
-  direct.href = 'geometry25.html';
-  const page = stage('model',block);
-  page.activate = () => {
-    if(block.querySelector('iframe'))return;
-    const frame = element('iframe','','course-model');
-    frame.title = 'Интерактивная модель метода площадей';
-    frame.src = 'geometry25.html?embed=1';
-    frame.addEventListener('load',()=>{
-      const main = frame.contentDocument.querySelector('main');
-      if(!main)return;
-      const resize = () => {
-        const height = Math.ceil(main.getBoundingClientRect().height);
-        if(height>0)frame.style.height = height+'px';
-      };
-      new frame.contentWindow.ResizeObserver(resize).observe(main);
-      resize();
-      const canvas = main.querySelector('#diagram');
-      block.querySelector('h2').append(padButton(()=> 'area-D'+main.querySelector('#point-d').value,
-        main.querySelector('.geometry-model p').textContent,canvas));
-    });
-    block.append(frame,direct);
-  };
-  return page;
-}
-
-function addFigurePads(grid,key,prompt) {
-  for(const [index,figure] of [...grid.children].entries()){
-    const caption = figure.querySelector('figcaption');
-    const svg = figure.querySelector('svg');
-    caption.append(padButton(key+'-'+index,prompt||caption.textContent,svg));
-  }
-}
-
-function methodPage(method) {
-  const steps = panel('Как применять');
-  steps.append(ordered(method.steps));
-  const example = examples[method.id];
-  const worked = panel('Разбор задачи');
-  const drawings = figures(method.id);
-  if(method.id==='trapezoid'){
-    steps.append(element('h3','Четыре построения при AD > BC'),drawings);
-    addFigurePads(drawings,'method-trapezoid');
-  } else if(drawings.childElementCount>1){
-    addFigurePads(drawings,'method-'+method.id,example.task);
-  }
-  const task = element('p',example.task,'course-task');
-  const proof = details('Разбор',element('p',example.idea),ordered(example.proof),element('p',example.trap,'course-tip'));
-  const work = element('div');
-  const more = element('p',method.example);
-  more.append(padButton('method-more-'+method.id,method.example));
-  work.append(task,proof);
-  const extra = bookExamples[method.id];
-  if(extra){
-    const prompt = element('p',extra.task);
-    prompt.append(padButton('method-book-'+method.id,extra.task));
-    work.append(details('Пример № '+extra.number+' из задачника, с. '+extra.page,
-      prompt,details('Разбор примера',ordered(extra.steps))));
-  }
-  work.append(details('Ещё один пример',more));
-  const hasDrawing = method.id!=='trapezoid' && drawings.childElementCount;
-  if(hasDrawing) {
-    if(drawings.childElementCount===1)worked.classList.add('with-figure');
-    worked.append(drawings);
-  }
-  const figure = hasDrawing?drawings.querySelector('svg'):null;
-  if(!hasDrawing||drawings.childElementCount===1){
-    worked.querySelector('h2').append(padButton('method-'+method.id,example.task,figure));
-  }
-  worked.append(work);
-  const related = panel('Связанные темы');
-  const ref = references.find(item=>item.id===method.reference);
-  related.append(link(ref.title,'reference',ref.id,'course-text-link'));
-  for(const l of lessons.filter(item=>item.methods.includes(method.id))){
-    related.append(link(l.id[0]+' класс, занятие '+lessonNumber(l.id)+' – '+l.title,
-      'grade-'+l.id[0],l.id,'course-text-link'));
-  }
-  related.append(element('p','По материалам задачника А. Ю. Яковличева по ОГЭ № 25 ('+edition+'), с. '+
-    example.pages+'. Задачи и решения адаптированы и дополнены.','course-credit'));
-  const stages = [stage('steps',steps,1),stage('example',worked,2)];
-  if(method.model)stages.push(areaModel());
-  if(checks.has(method.id))stages.push(stage('quiz',quiz(checks.get(method.id),method.id),3));
-  stages.push(stage('related',related,checks.has(method.id)?4:3));
-  return stages;
-}
-
-function lessonPage(section,lesson) {
-  const related = panel('Что повторить');
-  const relevant=lesson.methods.map(id=>methods.find(m=>m.id===id));
-  for(const method of relevant)related.append(link(method.title,'methods',method.id,'course-text-link'));
-  const refs=new Set(relevant.map(m=>m.reference));
-  for(const ref of references.filter(r=>refs.has(r.id))){
-    related.append(link('Справочник. '+ref.title,'reference',ref.id,'course-text-link'));
-  }
-  related.append(element('p','А. Ю. Яковличев, задачник по № 25 ОГЭ, '+edition+', с. '+lesson.pages+'.','course-credit'));
-  const items = listFor(section.id), i = items.indexOf(lesson);
-  const next = element('nav','','course-neighbors');
-  next.setAttribute('aria-label','Соседние занятия');
-  if(i>0)next.append(link('← Предыдущее занятие',section.id,items[i-1].id,'btn'));
-  if(i+1<items.length)next.append(link('Следующее занятие →',section.id,items[i+1].id,'btn'));
-  related.append(next);
-  const model = checks.get(lesson.id);
-  const figure = ['8-2','8-4','8-5','8-8','9-2','9-3','9-6','9-7'].includes(lesson.id)
-    ? practiceFigure(lesson.id,model.question) : null;
-  const pages = [stage('quiz',quiz(model,lesson.id,figure),1),stage('task',practice(lesson,lesson.id),2)];
-  const challenge = challenges[lesson.id];
-  if(challenge)pages.push(stage('challenge',practice(challenge,lesson.id,true),3));
-  const relatedPage=stage('related',related,pages.length+1);
-  pages.push(
-    book.workbookStage(lesson.id,'exercise',book.drills[lesson.id],null,finish),
-    book.workbookStage(lesson.id,'variant',book.tasks[lesson.id],book.workbookFigure,finish),
-    relatedPage
-  );
-  return pages;
-}
-
-function referencePage(ref) {
-  return ref.entries.map((entry,i)=>{
-    const diagrams = referenceFigures(entry.figures);
-    addFigurePads(diagrams,'reference-'+ref.id+'-'+entry.figures.join('-'));
-    const block = panel(entry.title);
-    block.append(diagrams,...entry.lines.map(s=>element('p',s)));
-    block.append(element('p','А. Ю. Яковличев, '+edition+', с. '+appendixPages[ref.id][i]+'.','course-credit'));
-    return stage('entry-'+(i+1),block);
-  });
-}
-
-const resourcePositions=new Map();
-function resourceBrowser(section,item,heading,pages){
-  pages.forEach((page,index)=>{
-    const activate=page.activate;
-    page.activate=()=>{
-      resourcePositions.set(section.id,url(route(section.id,item.id),index+1));
-      activate?.();
-    };
-  });
-  const isRef=section.id==='reference';
-  content.classList.add('resource-browser');
-  const bar=element('nav','','course-tools');
-  bar.setAttribute('aria-label','Разделы курса');
-  bar.append(link('← К занятиям','','','course-back'));
-  for(const s of sections.filter(s=>s.id==='methods'||s.id==='reference')){
-    const tab=link('',s.id,'','course-resource');
-    tab.append(sectionDrawing(s.id),element('span',s.title));
-    if(section===s){
-      tab.href=location.href;
-      tab.setAttribute('aria-current','page');
-      tab.onclick=e=>{e.preventDefault();expand(true);search.focus();};
-    }else if(resourcePositions.has(s.id))tab.href=resourcePositions.get(s.id);
-    bar.append(tab);
-  }
-  const layout=element('div','','resource-layout');
-  const sidebar=element('aside','','resource-sidebar');
-  const work=element('div','','resource-work');
+function sidebar(chapter,data){
+  const group=chapter.group;
+  const isGrade=group.startsWith('grade-');
+  const aside=element('aside','','resource-sidebar');
   const search=element('input','','course-search');
-  search.id='course-search';
   search.type='search';
-  search.placeholder=isRef?'Найти статью':'Найти метод';
+  search.placeholder=group==='methods'?'Найти метод':isGrade?'Найти занятие':'Найти статью';
   search.setAttribute('aria-label',search.placeholder);
-  const toggle=element('button',isRef?'Все статьи':'Все методы','resource-toggle');
   const menu=element('nav','','resource-index');
   menu.id='resource-index';
-  menu.setAttribute('aria-label',section.title);
+  menu.setAttribute('aria-label',titles[group]);
+  const toggle=element('button',group==='methods'?'Все методы':isGrade?'Все занятия':'Все статьи','resource-toggle');
   toggle.setAttribute('aria-controls',menu.id);
-  toggle.setAttribute('aria-expanded','false');
   const expand=open=>toggle.setAttribute('aria-expanded',String(open));
+  expand(false);
   toggle.onclick=()=>expand(toggle.getAttribute('aria-expanded')!=='true');
+  const rows=[], groups=new Map();
+  for(const entry of inGroup(group)){
+    let parent=menu;
+    if(entry.card){
+      if(!groups.has(entry.parent)){
+        const details=element('details');
+        details.append(element('summary',chapterById(entry.parent).title));
+        details.open=entry.parent===chapter.parent;
+        groups.set(entry.parent,details);
+        menu.append(details);
+      }
+      parent=groups.get(entry.parent);
+    }
+    const a=chapterLink(entry,'');
+    a.className='resource-choice';
+    if(entry===chapter)a.setAttribute('aria-current','page');
+    const label=entry.topic||entry.title;
+    if(!entry.card)a.append(element('small',isGrade?entry.slug.replace('-','.'):entry.start));
+    a.append(element('span',label));
+    parent.append(a);
+    const words=data[entry.id].join(' ').replace(/<svg aria-label="([^"]*)"[^>]*>/g,' $1 ').replace(/<[^>]+>/g,'');
+    rows.push({a,title:searchable(label+' '+entry.title),text:searchable(words)});
+  }
   const empty=element('p','Совпадений нет.','muted');
   empty.setAttribute('role','status');
   empty.hidden=true;
-  const rows=[], groups=[];
-  function add(parent,control,title,words){
-    control.className='resource-choice';
-    control.append(element('span',title));
-    parent.append(control);
-    rows.push({control,title:searchable(title),text:searchable(words.join(' '))});
-  }
-  function reveal(control){
-    const group=control.closest('details');
-    if(group)group.open=true;
-    expand(false);
-    if(!menu.clientHeight)return;
-    const top=control.getBoundingClientRect().top-menu.getBoundingClientRect().top;
-    if(top<0 || top+control.offsetHeight>menu.clientHeight)
-      menu.scrollTop+=top-menu.clientHeight/2;
-  }
-  if(isRef){
-    for(const ref of references){
-      const group=element('details');
-      group.open=ref===item;
-      group.append(element('summary',ref.title));
-      groups.push(group);
-      menu.append(group);
-      ref.entries.forEach((entry,i)=>{
-        const local=ref===item;
-        const pick=local?element('button'):link('',section.id,ref.id);
-        if(local){
-          pages[i].pick=pick;
-          const activate=pages[i].activate;
-          pages[i].activate=()=>{
-            activate();
-            if(pick.hidden){search.value='';filter();}
-            reveal(pick);
-          };
-        }else pick.href=url(pick.hash,i+1);
-        add(group,pick,entry.title,[ref.title,...entry.lines,...referenceCaptions(entry.figures)]);
-      });
-    }
-  }else{
-    for(const [i,method] of methods.entries()){
-      const a=link('',section.id,method.id);
-      a.append(element('small',String(i+1).padStart(2,'0')));
-      if(method===item){
-        a.setAttribute('aria-current','page');
-        a.onclick=e=>{
-          if(e.ctrlKey||e.metaKey||e.shiftKey)return;
-          e.preventDefault();
-          search.value='';
-          filter();
-          reveal(a);
-          heading.querySelector('h1').focus();
-        };
-      }
-      add(menu,a,method.title,[method.cue,...method.steps,method.example]);
-    }
-    const stages=element('div','','method-tabs');
-    const names={steps:'Шаги',example:'Разбор',model:'Чертёж',quiz:'Проверка',related:'По теме'};
-    for(const page of pages){
-      page.pick=element('button',names[page.key]);
-      stages.append(page.pick);
-    }
-    heading.append(stages);
-  }
-  function filter(){
+  menu.append(empty);
+  search.oninput=()=>{
     const term=searchable(search.value);
-    let count=0;
-    for(const row of rows){
-      row.control.hidden=!(row.title.includes(term)||row.text.includes(term));
-      if(!row.control.hidden)count++;
+    for(const r of rows)r.a.hidden=!r.title.includes(term)&&!r.text.includes(term);
+    for(const [id,d] of groups){
+      d.hidden=!d.querySelector('a:not([hidden])');
+      d.open=term?!d.hidden:id===chapter.parent;
     }
-    for(const group of groups){
-      group.hidden=!group.querySelector('.resource-choice:not([hidden])');
-      group.open=term?!group.hidden:!!group.querySelector('button');
-    }
-    empty.hidden=count!==0;
+    empty.hidden=rows.every(r=>r.a.hidden);
     menu.scrollTop=0;
     expand(true);
-  }
-  search.oninput=filter;
+  };
   search.onkeydown=e=>{
     if(e.key==='Enter'){
       e.preventDefault();
-      const term=searchable(search.value);
-      const best=rows.find(r=>r.title.includes(term))||rows.find(r=>!r.control.hidden);
-      best?.control.click();
+      (rows.find(r=>r.title.includes(searchable(search.value)))||rows.find(r=>!r.a.hidden))?.a.click();
     }
   };
-  sidebar.onkeydown=e=>{
-    if(e.key==='Escape'){
-      e.preventDefault();
-      search.value='';
-      filter();
-      expand(false);
-      if(toggle.offsetWidth)toggle.focus();
-    }
+  aside.onkeydown=e=>{
+    if(e.key==='Escape'){search.value='';search.oninput();expand(false);search.focus();}
   };
-  menu.append(empty);
-  sidebar.append(search,toggle,menu);
-  work.append(heading,...pages.map(p=>p.node));
-  layout.append(sidebar,work);
-  content.append(bar,layout);
-  if(!isRef)reveal(menu.querySelector('[aria-current]'));
+  aside.append(search,toggle,menu);
+  return aside;
+}
+function readingTools(article,chapter){
+  const nav=element('nav','','reading-links');
+  nav.setAttribute('aria-label','В этом разделе');
+  const sections=article.querySelectorAll('h2,details#answers');
+  let i=0;
+  for(const heading of sections){
+    if(heading.classList.contains('field')||heading.classList.contains('statement'))continue;
+    if(!heading.id)heading.id='section-'+(++i);
+    const name=heading.localName==='details'?'Ответы':heading.textContent;
+    if(chapter.group.startsWith('grade-')||chapter.slug==='trapezoid'&&name.startsWith('Построение')||
+       chapter.slug==='variables'&&['Идея метода','Устоявшиеся традиции','Неявное преимущество метода','Важное замечание'].includes(name)){
+      nav.append(chapterLink(chapter,name,heading.id));
+    }
+  }
+  for(const heading of article.querySelectorAll('.problem')){
+    const button=element('button','','ax-pencil');
+    button.type='button';
+    button.title='Открыть черновик';
+    button.setAttribute('aria-label','Черновик для '+heading.textContent);
+    button.innerHTML=pencil;
+    const label=heading.textContent;
+    button.onclick=()=>{
+      const condition=element('div');
+      condition.append(label+' ');
+      for(let node=heading.nextElementSibling;node?.matches('p, .equation');node=node.nextElementSibling){
+        if(/^(Методы|Формулы|Теоремы):/.test(node.textContent))break;
+        condition.append(node.cloneNode(true));
+      }
+      openPad('planimetry-book-'+chapter.slug+'-'+heading.id,condition,null,{geometry:true});
+    };
+    heading.append(button);
+  }
+  for(const id of ['exercises','tasks']){
+    const anchor=article.querySelector('#'+id);
+    if(!anchor)continue;
+    const picks=element('nav','','task-links');
+    picks.setAttribute('aria-label',anchor.textContent);
+    const type=id==='tasks'?'variant':'exercise';
+    for(const heading of article.querySelectorAll('[id^="'+type+'-"]')){
+      const label=heading.textContent.split('-').pop().replace('УПР','');
+      const a=chapterLink(chapter,label,heading.id);
+      a.setAttribute('aria-label',heading.textContent);
+      picks.append(a);
+    }
+    anchor.after(picks);
+  }
+  return nav;
+}
+function showChapter(chapter,data,glyphs){
+  const group=chapter.group;
+  if(group.startsWith('grade-'))rememberTopic(chapter.slug);
+  resourcePositions.set(group,destination(chapter));
+  content.classList.add('resource-browser');
+  const tools=topTools(group.startsWith('grade-')?'reading':group);
+  const links=topLinks(group);
+  if(group.startsWith('grade-')){
+    const back=tools.querySelector('.course-back');
+    const target=url(route(group));
+    target.searchParams.set('topic',chapter.slug);
+    back.href=target;
+  }
+  const layout=element('div','','resource-layout');
+  const aside=sidebar(chapter,data);
+  const work=element('article','','resource-work');
+  const heading=intro(chapter.title);
+  const meta=element('div','','chapter-meta');
+  meta.append(element('span','А. Ю. Яковличев'),element('span',pageRange(chapter)));
+  heading.prepend(meta);
+  const text=fragment(data[chapter.id],glyphs);
+  const quick=readingTools(text,chapter);
+  if(quick.childElementCount)heading.append(quick);
+  const neighbors=element('nav','','reader-next');
+  const pos=chapters.indexOf(chapter);
+  const prev=chapters[pos-1],next=chapters[pos+1];
+  if(prev)neighbors.append(chapterLink(prev,'← '+prev.title));
+  if(next)neighbors.append(chapterLink(next,next.title+' →'));
+  else neighbors.append(link('К оглавлению','contents'));
+  work.append(heading,text,neighbors);
+  aside.append(links);
+  layout.append(aside,work);
+  content.append(tools,layout);
+  const menu=aside.querySelector('.resource-index');
+  const current=menu.querySelector('[aria-current]');
+  if(menu.clientHeight)menu.scrollTop+=current.getBoundingClientRect().top-menu.getBoundingClientRect().top-menu.clientHeight/3;
+  return text;
 }
 
-// Keep forms and open explanations alive when following a cross-reference.
-const cache = new Map();
-let renderId=0;
-async function render(focus=false) {
-  const request=++renderId;
-  let current = oldRoutes[location.hash] ?? (location.hash || route());
-  if(current===route('methods')||current===route('reference')){
-    const sectionId=current.slice(2);
-    current=route(sectionId,listFor(sectionId)[0].id);
-    history.replaceState(history.state,'',url(current,1));
+function getPart(params,article,group){
+  for(const kind of ['exercise','variant']){
+    if(params.has(kind))return kind+'-'+Number(params.get(kind));
   }
-  if(oldRoutes[location.hash])history.replaceState(null,'',current);
-  const [,id,itemId] = current.match(/^#\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/u) ?? [];
-  const section = sections.find(entry=>entry.id===id);
-  const item = itemId && section ? listFor(id).find(entry=>entry.id===itemId) : undefined;
-  const grade = id?.startsWith('grade-');
-  const browsing=current===route() || (grade && section && !itemId);
-  if((browsing || (grade && item)) && !book){
+  if(params.has('part'))return params.get('part');
+  if(group.startsWith('grade-')&&params.has('card')){
+    const offset=group==='grade-9'?4:3;
+    return ['exercises','tasks'][Number(params.get('card'))-offset];
+  }
+  if(params.has('page')){
+    const n=Number(params.get('page'));
+    const mark=article.querySelector('[data-page="'+n+'"]');
+    if(mark&&!mark.matches(':first-child')){mark.id='page-'+n;return mark.id;}
+  }
+}
+function jump(article,part){
+  if(!part)return;
+  const target=document.getElementById(part);
+  if(!target||!article.contains(target))return;
+  const details=target.closest('details');
+  if(details)details.open=true;
+  if(target.matches('.problem')){
+    for(const a of article.querySelectorAll('.task-links a')){
+      if(a.getAttribute('aria-label')===target.textContent)a.setAttribute('aria-current','location');
+    }
+  }
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+}
+const legacy={'#page-1':'#/','#page-21':'#/methods/areas','#page-45':'#/grade-8/8-1',
+  '#page-94':'#/grade-9/9-1','#page-50':'#/grade-8/8-1','#page-100':'#/grade-9/9-1'};
+let version=0;
+async function render(focus=false){
+  const token=++version;
+  document.querySelector('.book-zoom[open]')?.close();
+  if(legacy[location.hash])history.replaceState(null,'',legacy[location.hash]);
+  const params=new URLSearchParams(location.search);
+  const [,group='',slug='']=(location.hash||'#/').split('/');
+  const catalog=!group||(!slug&&group.startsWith('grade-')&&group in titles);
+  const grade=catalog?(group||lastGrade):null;
+  const index=group==='contents';
+  const candidates=inGroup(group).filter(c=>!slug||c.slug===slug);
+  const chapter=(!catalog&&!index)&&(candidates.find(c=>c.card===Number(params.get('card')))||candidates[0]);
+  let data,glyphs;
+  if(grade||chapter){
     content.setAttribute('aria-busy','true');
-    try{book=await loadBook();}
-    catch{
-      if(request===renderId){
-        content.replaceChildren(intro('Не удалось загрузить занятие'),link('К занятиям',id,'','btn'));
-        content.removeAttribute('aria-busy');
-      }
+    try{[data,glyphs]=await Promise.all([load(grade||group),load('glyphs')]);}
+    catch(error){
+      if(token!==version)return;
+      content.removeAttribute('aria-busy');
+      const retry=element('button','Повторить');
+      retry.onclick=()=>render(true);
+      content.replaceChildren(intro('Не удалось загрузить раздел'),retry,link('К оглавлению','contents'));
       return;
     }
-    if(request!==renderId)return;
   }
+  if(token!==version)return;
   content.removeAttribute('aria-busy');
-  const nav = [link('Курс',''),...sections.map(s=>link(s.title,s.id))];
-  nav.find(a=>a.hash===route(section?.id))?.setAttribute('aria-current','page');
   content.replaceChildren();
-  content.className = item?'reading':'catalog';
-  const items = [], end = grade && section?back(section,'','К урокам'):link('К занятиям','');
-  let stages = [];
-  let topicURL;
-  if(browsing)topicURL=home(id);
-  else if(!section||(itemId&&!item))content.append(intro('Страница не найдена'),link('К разделам курса','','','btn'));
-  else {
-    if(grade)rememberTopic(item.id);
-    const heading = intro(item.title);
-    if(grade)content.append(heading);
-    if(id==='reference'){
-      heading.append(element('p',item.intro,'course-lead'));
-      stages = referencePage(item);
-    }else{
-      stages = cache.get(itemId) ?? (grade?lessonPage(section,item):methodPage(item));
-      // Never retain an iframe from another document when changing sections.
-      if(grade)cache.set(itemId,stages);
-      if(!stages[0].node.querySelector('.course-lead')){
-        stages[0].node.prepend(element('p',item.idea??item.cue,'course-lead'));
-      }
-      if(grade)content.append(...stages.map(page=>page.node));
-    }
-    if(!grade)resourceBrowser(section,item,heading,stages);
-    const group = element('div','',grade?'grade-numbers':'topic-list');
-    for(const entry of listFor(id)){
-      const choice = link(grade?lessonNumber(entry.id):entry.title,id,entry.id);
-      if(grade)choice.setAttribute('aria-label','Занятие '+lessonNumber(entry.id)+' – '+entry.title);
-      if(entry===item)choice.setAttribute('aria-current','page');
-      group.append(choice);
-    }
-    items.push(grade?back(section):link('← К занятиям','','','course-back'),group);
-  }
-  const label = item && grade ? section.title+', урок '+lessonNumber(itemId) : item?section.title:'';
-  shell({label,title:item?.title??section?.title??'Планиметрия',nav,items,stages,
-    url:i=>{
-      if(topicURL)return topicURL();
-      const target=url(current,item?i:undefined);
-      const query=stages[i-1]?.query?.();
-      if(query)target.searchParams.set(...query);
-      return target;
-    },end,id:itemId||id||'home'});
-  content.querySelector('.resource-work')?.append(content.querySelector('.ax-bottom'));
-  const heading = content.querySelector('h1');
-  document.title = heading.textContent+' – Аксиома';
-  if(focus){
-    heading.focus({preventScroll:true});
-    window.scrollTo(0,0);
-  }
+  content.className=chapter?'reading':'catalog';
+  let currentURL=()=>new URL(location.href),article;
+  if(index)showContents();
+  else if(grade)currentURL=home(grade,data,glyphs);
+  else if(chapter)article=showChapter(chapter,data,glyphs);
+  else content.append(intro('Раздел не найден'),link('К оглавлению','contents'));
+  const nav=[link('Полное оглавление','contents'),link('К занятиям',''),...sections.map(s=>link(s.title,s.id))];
+  nav.find(a=>a.hash===route(group))?.setAttribute('aria-current','page');
+  const h1=content.querySelector('h1');
+  shell({label:titles[group]||'',title:'А. Ю. Яковличев',nav,items:[contentsLinks(chapter)],url:currentURL,id:chapter?.slug||group});
+  document.title=h1.textContent+' – Аксиома';
+  if(focus){h1.focus({preventScroll:true});window.scrollTo(0,0);}
+  if(article)jump(article,getPart(params,article,group));
 }
-
-document.addEventListener('click',e=>{
-  const a = e.target.closest('a');
-  if(!a || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || e.button!==0 ||
-    a.pathname!==location.pathname || !a.hash.startsWith('#/'))return;
-  e.preventDefault();
-  if(a.href===location.href)return;
-  history.pushState(null,'',a.href);
+document.addEventListener('click',event=>{
+  const a=event.target.closest('a');
+  if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button||
+    a.origin!==location.origin||a.pathname!==location.pathname||!a.hash.startsWith('#/'))return;
+  event.preventDefault();
+  if(a.href!==location.href)history.pushState(null,'',a.href);
   render(true);
 });
 window.addEventListener('popstate',()=>render(true));
