@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {assignment,lessons,lookup,registry} from '../systems/content.js';
 import {equal,number,checkPairs,pastePair} from '../systems/check.js';
 import {intersections,graph} from '../systems/graphs.js';
-import {evaluate,init,home} from '../systems/view.js';
+import {evaluate,init,home,book} from '../systems/view.js';
 import {store,resumeLessons} from '../systems/state.js';
 
 const spec=id=>registry.get(id).stages.at(-1).spec;
@@ -346,5 +346,11 @@ test('№453. Общие точки принадлежат обоим графи
       assert.doesNotMatch(html,/NaN|class="solution"/);
     }
   }
-  assert.deepEqual(lessons[1].queue.filter(t=>t.n===453).map(t=>t.mode),['У доски','В тетради','Самостоятельно']);
+  const original=globalThis.formatMath;
+  globalThis.formatMath=String;
+  try {
+    const html=book(lessons[1],true);
+    assert.doesNotMatch(html,/Устно|В парах|Вместе|Самостоятельно|У доски|В тетради/);
+    assert.equal(html.split('data-act="plot"').length-1,3);
+  } finally {globalThis.formatMath=original;}
 });
