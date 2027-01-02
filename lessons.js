@@ -10,7 +10,9 @@ const subjects = [
     { title: 'Решение квадратных неравенств', url: 'quadratic-inequalities.html', icon: 'parabola',
       detail: '8 уроков' },
     { title: 'Системы уравнений с двумя переменными', url: 'systems.html#l1-c01', icon: 'systems',
-      detail: '5 уроков' }
+      detail: '5 уроков' },
+    { title: 'Числовые последовательности', url: 'sequences.html#l1-c01', icon: 'sequences',
+      detail: '20 уроков о последовательностях и прогрессиях' }
   ] },
   { id: 'statistics', name: 'Вероятность и статистика', lessons: [
     { title: 'Испытания Бернулли', url: 'bernoulli.html', icon: 'dice',

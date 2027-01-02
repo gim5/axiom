@@ -5,13 +5,14 @@ async function readClasswork(file){
  if(parts.length!==3||parts[0]||!parts[1].trim()||!parts[2].trim())throw Error()
  return parts.slice(1).map(text=>text.trim())
 }
-function mountClasswork(root,minutes){
+function mountClasswork(root,minutes,{title,format,allowPaper=false}={}){
  root.classList.add('classwork')
  const timerTools=minutes ? '<time role="timer"></time><label><input type="number" min="1" max="90" value="'+minutes+'"> мин</label><button data-clock>Старт</button><button data-reset>Сброс</button>' : ''
  root.innerHTML='<div class="paper-tools"><strong>Самостоятельная работа</strong>'+timerTools+'<button data-expand>Развернуть</button><div class="paper-zoom" hidden><button data-less aria-label="Уменьшить текст">А−</button><button data-fit title="Автоматический размер текста">Авто</button><button data-more aria-label="Увеличить текст">А+</button></div></div>'+
  '<div class="paper-select"><label>Выбрать файл с вариантами <input type="file" accept=".txt,text/plain"></label><p>Файл открывается только на этом устройстве. После обновления страницы выбери его снова.</p><output role="status"></output></div>'+
  '<div class="paper-views" hidden><button>Оба варианта</button><button>Вариант 1</button><button>Вариант 2</button><button>Скрыть</button><button>Закрыть работу</button></div><div class="papers" hidden><article></article><article></article></div>'
  const find=s=>root.querySelector(s)
+ if(title)find('.paper-tools strong').textContent=title
  const file=find('[type=file]'),duration=find('[type=number]'),clock=find('time'),play=find('[data-clock]'),expand=find('[data-expand]')
  const sheets=find('.papers'),views=find('.paper-views'),select=find('.paper-select')
  let left,deadline=0,interval,loaded=false
@@ -21,7 +22,7 @@ function mountClasswork(root,minutes){
   clock.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
   clock.classList.toggle('ending',s<=60)
   play.textContent=deadline?'Пауза':left===0?'Время вышло':duration.disabled?'Продолжить':'Старт'
-  play.disabled=left===0||!loaded
+  play.disabled=left===0||(!loaded&&!allowPaper)
   if(!sheets.hidden&&clock.dataset.phase!==play.textContent){clock.dataset.phase=play.textContent;schedule()}
  }
  function pause(){
@@ -129,7 +130,8 @@ function mountClasswork(root,minutes){
     a.append(h)
     for(const text of parts[i].split(/\r?\n\s*\r?\n/)){
      const p=document.createElement('p')
-     p.textContent=text
+     if(format)p.append(format(text))
+     else p.textContent=text
      a.append(p)
     }
    })
@@ -149,5 +151,13 @@ function mountClasswork(root,minutes){
  }
  document.addEventListener('fullscreenchange',sync)
  close()
- return ()=>{if(deadline)pause();view(3);if(document.fullscreenElement===root)document.exitFullscreen()}
+ return ()=>{
+  if(deadline)pause()
+  view(3)
+  cancelAnimationFrame(frame)
+  window.removeEventListener('resize',schedule)
+  document.fonts?.removeEventListener('loadingdone',schedule)
+  document.removeEventListener('fullscreenchange',sync)
+  if(document.fullscreenElement===root)document.exitFullscreen()
+ }
 }
