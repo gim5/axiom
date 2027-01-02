@@ -45,7 +45,7 @@ function linked({link,ang:a,beta:b}){
  }
 }
 function mini(i){
- const path=['M30 7V20','M6 20H30','M30 4V20','M6 6H30'][i];
+ 
  return `<svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true">
  <circle cx="19" cy="19" r="15" opacity=".23"/><path d="M3 20H35M17 3V35" opacity=".53"/>
  <path d="M17 20 30 7M17 7h13v13" stroke-dasharray="2 3" opacity=".56"/>
@@ -83,7 +83,7 @@ function frame(id){
  <div class="tiles">${funcs.map((key,i)=>`<div class="tilewrap" style="--c:${['#ca393d','#007d73','#7042bc','#a26009'][i]};--tint:${['#fff0ef','#e5f8f5','#f2edff','#fff5df'][i]}">${btn(key,titles[i],'','tile')}</div>`).join('')}</div>
  </section>
  <section class="sheet box layers">
- <div class="title"><h2>Слои</h2>${btn('fold','Свернуть слои','down','mobpanel')}</div>
+ <div class="title"><h2>Слои</h2><div class="labels">${btn('deg','Подписи в градусах','','','°')}${btn('rad','Подписи в радианах','','','рад')}</div>${btn('fold','Свернуть слои','down','mobpanel')}</div>
  <div class="layerlist">${layerRows.map(r=>row(...r)).join('')}</div>
  <div class="more">${btn('options','Другие построения','more','','Другие построения')}</div>
  </section></aside>
@@ -92,7 +92,7 @@ function frame(id){
  <dialog class="popup"></dialog><div class="toast" role="status" hidden></div>`;
 }
 let serial=0;
-const fresh=()=>({ang:T.fromDeg(30),beta:T.fromDeg(60),unit:'deg',layers:[],link:'none',sign:'',speed:1,dir:1,snap:true,hide:false,approx:[],trace:null,fn:'sin',a:'1/2',scene:'',step:1,locked:false});
+const fresh=()=>({ang:T.fromDeg(30),beta:T.fromDeg(60),unit:'deg',layers:['rad'],link:'none',sign:'',speed:1,dir:1,snap:true,hide:false,approx:[],trace:null,fn:'sin',a:'1/2',scene:'',step:1,locked:false});
 function mount(root){
  const id='tc'+(++serial),$=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)],b=key=>$('[data-do="'+key+'"]');
  root.innerHTML=frame(id);
@@ -111,7 +111,7 @@ function mount(root){
  }
  function options(){
   dialog('Другие построения',
-    row('deg','Градусы','marks')+row('rad','Радианы','marks')+row('unroll','Развёртка','line')+
+    row('unroll','Развёртка','line')+
     '<label>Знаки<select data-pick="sign">'+opt({'':'Нет',sin:'sin α',cos:'cos α',tg:'tg α',ctg:'ctg α'},s.sign)+'</select></label><hr>'+
     '<label>Точка Q<select data-pick="link">'+opt(links,s.link)+'</select></label><label class="beta">Угол β<input aria-label="Угол β" size="9"></label>'+
     btn('trace','След точки P','','outline',s.trace==null?'Оставить след P':'Убрать след P')+
@@ -151,12 +151,12 @@ function mount(root){
   const join=n=>n.startsWith('≈')?' '+n:' = '+n;
   let formula='<i>α</i>'+join(deg);
   if(!s.hide&&rad.length<110&&deg.length<20)formula+=join(rad);
-  if(has('coord')&&!s.hide&&!demo)formula='<i>P</i> ('+G.colorVal(s.ang,'cos')+'&#8239;; '+G.colorVal(s.ang,'sin')+')';
+  if(has('coord')&&!s.hide&&!demo)formula=coords('P',s.ang);
   if(demo)formula=s.hide?'':demo.formula;
   set($('.formula'),'<span>'+formula+'</span>');
   const turnsLabel=turns?(turns>0?'+':'−')+Math.abs(turns)+' об. '+(rest>0?'+ ':'')+(rest?T.format(T.add(s.ang,-360*turns),s.unit):''):'';
   set($('.turns'),demo?'':turnsLabel);
-  set($('.footerTip'),demo?'':s.q&&!s.hide?'<span class="math" style="color:#7142c0">Q ('+G.colorVal(s.q,'cos')+'&#8239;; '+G.colorVal(s.q,'sin')+')</span>':s.sign?'Знаки '+s.sign+' α':has('tri')&&!quadrant?'На оси один из катетов равен нулю.':'');
+  set($('.footerTip'),demo?'':s.q&&!s.hide?'<span class="math" style="color:#7142c0">'+coords('Q',s.q)+'</span>':s.sign?'Знаки '+s.sign+' α':has('tri')&&!quadrant?'На оси один из катетов равен нулю.':'');
   if(document.activeElement!==field)field.value=editField();
   $('.needle').style.left=(onEnd?100:pos/3.6)+'%';
   rail.setAttribute('aria-valuenow',String(onEnd?360:pos));
@@ -171,6 +171,10 @@ function mount(root){
    b(k).classList.toggle('small',active&&(val.startsWith('≈')||val.startsWith('не')));
   });
   renderLine();
+ }
+ function coords(name,a){
+  const x=T.value(a,'cos'),y=T.value(a,'sin');
+  return '<i>'+name+'</i>'+(x.startsWith('≈')||y.startsWith('≈')?' ≈ ':' = ')+'(<span style="color:#007d73">'+x.slice(2)+'</span>&#8239;; <span style="color:#ca393d">'+y.slice(2)+'</span>)';
  }
  function editField(){
   const v=T.edit(s.ang,s.unit);

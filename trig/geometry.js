@@ -17,17 +17,16 @@ function backdrop(id){
  for(let i=0;i<360;i+=5){
    if(i%90===0)continue;
    const major=table.includes(i);
-   ticks+=line(...pt(major?189:194,i),...pt(197,i),major?'#6d9cff':'#adcbff',major?1.7:1.05);
+   ticks+=line(...pt(major?189:194,i),...pt(197,i),major?'#595d69':'#b0b4c1',major?1.7:1.05);
  }
  return `<defs>
- <linearGradient id="edge${id}" x1=".2" y1="0" x2=".95" y2="1"><stop stop-color="#529dff"/><stop offset=".47" stop-color="#2874fa"/><stop offset="1" stop-color="#365aea"/></linearGradient>
  <linearGradient id="wedge${id}"><stop stop-color="#759efe" stop-opacity=".08"/><stop offset="1" stop-color="#458aff" stop-opacity=".24"/></linearGradient>
  <radialGradient id="pin${id}" cx=".34" cy=".2" r=".9"><stop stop-color="#61afff"/><stop offset=".57" stop-color="#2a77fc"/><stop offset="1" stop-color="#184adb"/></radialGradient>
  <pattern id="grid${id}" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#cad8ed" stroke-width="1.25" fill="none"/></pattern>
  </defs>
  ${dot(0,0,200,'#fff')}
  <g data-grid></g>
- <circle r="200" stroke="url(#edge${id})" stroke-width="3.15" fill="none"/>
+ <circle r="200" stroke="#000" stroke-width="2.65" fill="none"/>
  ${ticks}
  <g data-layer="dynamic"></g>
  <g data-ink></g>`;
@@ -38,11 +37,11 @@ function marker(x,y,key,id,target){
 }
 function axes(skip,scale){
  let out=line(-248,0,248,0,C.axis,1.8)+line(0,248,0,-248,C.axis,1.8)+head(251,0,0,C.axis,1.15)+head(0,-251,-90,C.axis,1.15);
- out+=label(246,18,'x',C.axis,'label')+label(17,-243,'y',C.axis,'label');
+ out+=label(246,18,'x',C.axis,'label')+label(-16,-244,'y',C.axis,'label');
  for(const k of [-1,1]){
   out+=line(k*200,-5,k*200,5,C.axis,1.8)+line(-5,k*200,5,k*200,C.axis,1.8);
   if(!skip){
-    out+=label(k*(scale?178:198),20,k<0?'−1':'1')+label(-20,-k*(scale?177:199),k<0?'−1':'1');
+    out+=label(k*174,18,k<0?'−1':'1')+label(-19,-k*174,k<0?'−1':'1');
   }
  }
  return out;
@@ -51,9 +50,8 @@ function sector(a,rest,turns,id){
  if(!rest&&!turns)return '';
  const angle=rest||Math.sign(turns)*359.9999;
  const end=pt(200,angle), size=Math.abs(angle),dir=Math.sign(angle);
- const big=arc(200,0,angle);
+ const big=arc(198.5,0,angle);
  let out='<path d="'+big+' L0 0Z" fill="url(#wedge'+id+')" opacity="'+(size>200?.48:1)+'"/>';
- if(size>1)out+='<path d="'+big+'" stroke="#1958ee" stroke-width="4" fill="none"/>';
  const r=size<15?111:66;
  out+='<path d="'+arc(r,0,angle)+'" fill="none" stroke="#2764eb" stroke-width="2.6"/>';
  if(size>2)out+=head(...pt(r,angle),-angle-dir*85,C.p,Math.min(1.13,size/8));
@@ -77,19 +75,27 @@ function tangents(v,tg,ctg,hide){
  }
  return out;
 }
-function scaleLabels(degrees,radians,marks,p,q){
+function scaleLabels(degrees,radians,marks,p,q,tg,ctg){
  let out='';
- for(let a of table){
-   const near=[p,q].some(u=>u!=null&&Math.abs(Trig.delta(a,u))<7);
-   if(marks)out+=dot(...pt(200,a),4.3,'#4679f4','stroke="white" stroke-width="1.3"');
-   if(near)continue;
-   const r=a%90?222:223;
-   if(degrees)out+=label(...pt(r,a),a+'°','#42527c','degree',15);
-   if(radians){
-    const val=Trig.edit(Trig.fromDeg(a),'rad'), [n,d]=val.split('/');
-    const [x,y]=pt(degrees?160:r,a);
-    if(!d)out+=label(x,y,n,'#6241ac','',19);
-    else out+=label(x,y-8,n,'#6241ac','',15)+line(x-13,y,x+13,y,'#6241ac',1.25)+label(x,y+8,d,'#6241ac','',15);
+ for(const a of table){
+   const active=Math.abs(Trig.delta(a,p))<.0000001;
+   const color=active?C.p:'#262d48';
+   const shiftX=tg&&(a===30||a===330)?29:0,shiftY=ctg&&(a===60||a===120)?-27:0;
+   if(marks)out+=dot(...pt(200,a),4.3,'#222636','stroke="white" stroke-width="1.3"');
+   const axis={0:[221,-17],90:[19,-225],180:[-222,-15],270:[22,223]};
+   let [x,y]=axis[a]||pt(231,a);
+   x+=shiftX;y+=shiftY;
+   if(degrees){
+     let [dx,dy]=radians?pt(151,a):[x,y];
+     if(radians&&a%90===0){if(a%180===0)dy=-16;else dx=27}
+     out+=label(dx,dy,a+'°',radians?'#6e7890':color,'degree',16);
+   }
+   if(!radians)continue;
+   const [n,d]=Trig.edit(Trig.fromDeg(a),'rad').split('/');
+   if(!d)out+=label(x,y,n,color,'',22);
+   else {
+    const w=2+n.length*5.25;
+    out+=label(x,y-10.7,n,color,'',19)+line(x-w,y+1,x+w,y+1,color,1.35)+label(x,y+11.5,d,color,'',18);
    }
  }
  return out;
@@ -99,13 +105,13 @@ function render(svg,s,demo,id){
  const x=v.cos*200,y=-v.sin*200,q=s.q&&Trig.split(s.q).pos;
  const eq=!!demo?.points,show=!s.hide,scaled=show&&(h('deg')||h('rad'));
  const hasX=h('x')||h('cos'),hasY=h('y')||h('sin');
- const both=hasX&&hasY;
+ 
  let g='';
  if(h('quarter')||s.sign){
   for(let i=0;i<4;i++){
     const a=45+i*90,sign=s.sign?Math.sign(Trig.values(Trig.fromDeg(a))[s.sign]):0;
     if(sign||quadrant===i+1)g+='<path d="'+arc(197,i*90,i*90+90)+'L0 0Z" fill="'+(sign<0?'#ffe9e8':sign>0?'#d7f9ef':'#e6eeff')+'" opacity=".65"/>';
-    if(h('quarter'))g+=label(...pt(139,a),['I','II','III','IV'][i],quadrant===i+1?C.p:'#647498','',22);
+    if(h('quarter'))g+=label(...pt(125,a),['I','II','III','IV'][i],quadrant===i+1?C.p:'#647498','',22);
     if(sign)g+=label(...pt(100,a),sign>0?'+':'−',sign>0?C.cos:C.sin,'',32);
   }
  }
@@ -116,7 +122,7 @@ function render(svg,s,demo,id){
  }
  g+=axes(eq||!!demo?.suppressP,scaled);
  if(!eq){
-   if(scaled||h('marks'))g+=scaleLabels(show&&h('deg'),show&&h('rad'),h('marks'),pos,q);
+   if(scaled||h('marks'))g+=scaleLabels(show&&h('deg'),show&&h('rad'),h('marks'),pos,q,h('tg'),h('ctg'));
    if(s.trace!=null){const end=pt(200,s.trace);g+=line(0,0,...end,'#8894b5',1.9,dash)+dot(...end,6,'#a1aacc')}
    if(h('tg')||h('ctg'))g+=tangents(v,h('tg'),h('ctg'),!show);
    if(hasX){
@@ -127,7 +133,7 @@ function render(svg,s,demo,id){
    if(hasY){
     if(Math.abs(y)>1)g+=line(x,y,0,y,C.sin,2.1,dash)+line(0,0,0,y,C.sin,4.7);
     if(Math.abs(y)>22&&Math.abs(x)>18)g+=dot(0,y,4.6,C.sin);
-    if(Math.abs(y)>64)g+=label(x<0?31:-31,y*.54,'sin α',C.sin,'',19);
+    if(Math.abs(y)>64)g+=label(x<0?32:-32,y*.45,'sin α',C.sin,'',19);
    }
  }
  if(demo?.svg)g+=demo.svg;
@@ -148,9 +154,21 @@ function render(svg,s,demo,id){
  if(h('grid')!==grid.hasChildNodes())grid.innerHTML=h('grid')?'<rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#grid'+id+')"/>':'';
  svg.querySelector('[data-layer]').innerHTML=g;
  function letter(a,str,c){
+   if(scaled||h('tg')||h('ctg')){
+     const candidates=[9,-9,14,-14,19,-19];
+     const dr=str.length>1?154:172;
+     const good=t=>{
+       const [u,v]=pt(dr,a+t);
+       return Math.min(Math.abs(u),Math.abs(v))>30 &&
+         (!hasX||Math.abs(u-x)>14||v*y<0)&&(!hasY||Math.abs(v-y)>16||u*x<0)&&
+         (!q||Math.abs(Trig.delta(a+t,str==='Q'?pos:q))>5);
+     };
+     const diff=candidates.find(good)??9;
+     return label(...pt(dr,a+diff),str,c,'point-label',str.length>1?20:24);
+   }
    const n=Math.round(a/90)*90, dist=Trig.delta(n,a);
    const shift=Math.abs(dist)<8?(dist<0?-1:1)*(9-Math.abs(dist)):0;
-   return label(...pt(str.length>1?219:229,a+shift),str,c,'point-label',str.length>1?21:26);
+   return label(...pt(str.length>1?237:229,a+shift),str,c,'point-label',str.length>1?21:26);
  }
 }
 globalThis.Geometry={render,backdrop,arc,pt,dot,line,C,table,colorVal};
