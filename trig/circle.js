@@ -106,6 +106,7 @@ function mount(root){
  const set=(el,text)=>{if(el._tc!==text){el._tc=text;el.innerHTML=text}};
  const title=(el,name)=>{el.title=name;el.setAttribute('aria-label',name)};
  function dialog(heading,html){
+  sceneUI?.pause?.();
   popup.innerHTML='<div class="title"><h2>'+heading+'</h2>'+btn('close','Закрыть','close')+'</div>'+html;
   popup.showModal();
  }
@@ -122,6 +123,7 @@ function mount(root){
  function sync(){
   const many=!!s.scene;
   root.classList.toggle('demo',many);
+  root.classList.toggle('intro',!!globalThis.NumberCircleModel?.find(s.scene));
   panel.hidden=many;$('.demonstration').hidden=!many;
   if(!many){$(".dock").hidden=false;$(".demoDock").hidden=true;b("magnet").hidden=false}title(b("modes"),many?"Демонстрации":"Исследование");set(b("modes"),icon(many?"slides":"compass"));
   pressed('explore',!many);pressed('demo',many);pressed('magnet',s.snap);
@@ -146,6 +148,7 @@ function mount(root){
  function draw(){
   s.q=linked(s);
   demo=s.scene?sceneUI.draw(s):null;
+  if(demo?.intro){$('.unroll').hidden=true;return}
   const {pos,turns,rest,quadrant}=T.split(s.ang),onEnd=pos===0&&s.ang.deg>0;
   G.render(svg,s,demo,id);
   const deg=T.format(s.ang),rad=T.format(s.ang,'rad');
@@ -207,7 +210,7 @@ function mount(root){
   stop();try{s.ang=T.add(s.ang,d)}catch(e){toast(e.message)}draw();
  }
  function stop(){
-  play=false;cancelAnimationFrame(now);set(b('play'),icon('play'));title(b('play'),'Воспроизвести');
+  sceneUI?.pause?.();play=false;cancelAnimationFrame(now);set(b('play'),icon('play'));title(b('play'),'Воспроизвести');
  }
  function start(){
   if(s.locked)return;
@@ -281,6 +284,13 @@ function mount(root){
   url.search='';url.hash='';
   const q=url.searchParams;
   if(s.scene){q.set('scene',s.scene);q.set('step',s.step)}
+  if(demo?.intro){
+   q.set('progress',s.progress);
+   if(s.scene==='number')q.set('t',T.edit(s.ang,'rad'));
+   if(s.hide)q.set('hide','1');
+   if(s.speed!==1)q.set('speed',s.speed);
+   return url.href;
+  }
   q.set('v','1');q.set('alpha',fmtAngle(s.ang));q.set('beta',fmtAngle(s.beta));
   for(const k of ['unit','link','sign','layers','approx','dir','speed','a','fn','trace'])if(s[k]!=null)q.set(k,String(s[k]));
   if(s.hide)q.set('hide','1');if(!s.snap)q.set('snap','0');
@@ -288,6 +298,15 @@ function mount(root){
  }
  function restore(){
   if(params.get('scene')&&!s.scene)return;
+  if(globalThis.NumberCircleModel?.find(s.scene)){
+   s.progress=NumberCircleModel.bound(Number(params.get('progress'))||0);
+   if(s.scene==='number'&&params.has('t')){
+    try{s.ang=NumberCircleModel.parse(params.get('t'))}catch{toast('Проверьте число t')}
+   }
+   if(['0.5','2'].includes(params.get('speed')))s.speed=Number(params.get('speed'));
+   s.hide=params.get('hide')==='1';
+   return;
+  }
   if(params.get('v')!=='1'){
    if(s.scene&&params.has('fn')&&['sin','cos','tg'].includes(params.get('fn')))s.fn=params.get('fn');
    if(s.scene&&params.has('a')&&Eq.parse(params.get('a'))!=null)s.a=params.get('a');
@@ -366,7 +385,7 @@ function mount(root){
  new ResizeObserver(()=>{if(!$(".unroll").hidden)renderLine()}).observe(svg);
  // Demonstrations are loaded only in the complete build.
  if(globalThis.Demonstrations){
-   sceneUI=Demonstrations({root,$,b,btn,icon,dialog,toast,set,stop,sync,draw,board,params,popup,opt,title,field,linked,
+   sceneUI=Demonstrations({id,root,$,b,btn,icon,dialog,toast,set,stop,sync,draw,board,params,popup,opt,title,field,linked,
     get:()=>s,replace:x=>{s=x},fresh,clearPrev:()=>prev=null});
    sceneUI.init();
  }else{$('.mode').hidden=true;$('.compact').hidden=true}

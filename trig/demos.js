@@ -1,7 +1,8 @@
 /* Each instance retains its own construction, strokes and step history. */
 (()=>{
 'use strict';
-const catalog=[...Scenes.list.map(({id,title,steps})=>({id,title,n:steps.length,steps})),
+const introModel=globalThis.NumberCircleModel;
+const catalog=[...(introModel?.list||[]),...Scenes.list.map(({id,title,steps})=>({id,title,n:steps.length,steps})),
  ...['inverse','equations','compound'].map(id=>({id,title:Eq.build(id,1).title,n:6}))];
 const find=id=>catalog.find(c=>c.id===id);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -9,7 +10,8 @@ const T=Trig;
 function Demonstrations(api){
  const {root,$,b,btn,icon,dialog,toast,set,stop,sync,draw,board,params,popup,opt,title,get,replace,fresh,clearPrev}=api;
  const aside=$('.demonstration'), dock=$('.demoDock');
- const history=new Map(), firstChoice='radian';
+ const history=new Map(), firstChoice=introModel?'track':'radian';
+ const intro=globalThis.NumberCircleIntro?.(api,go);
  let last='',animation=0,progress=1,sceneTag='';
  const key=(id,step)=>id+'-'+step;
  const fallback=()=>({s:fresh(),ink:[]});
@@ -23,11 +25,13 @@ function Demonstrations(api){
   s.beta=T.fromDeg(p.beta??60);s.layers=[...(p.layers||[])];
   s.unit=p.unit||'deg';s.locked=!!p.locked;s.link=p.link||'none';
   if(scene==='inverse'){s.fn='cos';s.a='-1/2'}
+  if(introModel?.find(scene))introModel.init(s);
   return s;
  }
  function go(scene='',number=null,reset=false,init=false){
   stop();cancelAnimationFrame(animation);progress=1;
   const old=get(),id=find(scene)?.id||'';
+  if(introModel?.find(old.scene))intro.leave();
   if(!init&&!reset){store();clearPrev()}
   let entry;
   if(!id)entry=history.get('')||fallback();
@@ -42,6 +46,9 @@ function Demonstrations(api){
       entry.s.ang=old.ang;entry.s.beta=old.beta;
     }
    }
+  }
+  if(introModel?.find(id)&&old.scene===id&&!init){
+   entry.s.speed=old.speed;entry.s.hide=old.hide;
   }
   board.close();board.load(entry.ink);replace(clone(entry.s));sceneTag='';
   if(init)return;
@@ -61,7 +68,20 @@ function Demonstrations(api){
  }
  const content=(s,t=progress)=>find(s.scene).steps?Scenes.build(s.scene,s.step,s,t):Eq.build(s.scene,s.step,s);
  function list(){
-  dialog('Демонстрации','<div class="sceneList">'+catalog.map(({id,title})=>btn('scene-'+id,title,'','row',title+(get().scene===id?icon('check'):''))).join('')+'</div>');
+  const groups=[
+   ['Числовая окружность','compass',introModel?.list.map(c=>c.id)||[]],
+   ['Координаты и функции','projections',['coordinates','table','tangent','symmetry','radian']],
+   ['Обратные функции и уравнения','line',['inverse','equations','compound']],
+   ['Формулы','tri',['addition','reduction','double']]
+  ];
+  const current=get().scene||last||firstChoice;
+  const html=groups.filter(g=>g[2].length).map(([name,symbol,ids])=>
+   '<details '+(ids.includes(current)?'open':'')+'><summary>'+icon(symbol)+'<span>'+name+'</span>'+icon('down')+'</summary>'+
+    ids.map((id,i)=>btn('scene-'+id,find(id).title,'','row',
+      '<small>'+String(i+1).padStart(2,'0')+'</small>'+find(id).title+(id===current?icon('check'):'')
+    )).join('')+'</details>'
+  ).join('');
+  dialog('Демонстрации','<div class="sceneList">'+html+'</div>');
  }
  function notebook(){
   dialog('В тетрадь','<div class="notebook">'+icon('check')+'<div>'+content({...get(),hide:false},1).note+'</div></div>');
@@ -105,6 +125,10 @@ function Demonstrations(api){
    }
  }
  function render(s){
+  if(introModel?.find(s.scene)){
+   $('.dock').hidden=true;b('magnet').hidden=true;
+   return intro.render(s);
+  }
   const def=find(s.scene),data=content(s),tag=key(s.scene,s.step);
   if(sceneTag!==tag){fill(s,def);sceneTag=tag}
   $('.goal').textContent=data.goal;
@@ -131,6 +155,7 @@ function Demonstrations(api){
  }
  function handle(k){
   const s=get();
+  if(intro?.handle(k))return;
   if(k.startsWith('scene-')){popup.close();go(k.slice(6));return}
   if(k.startsWith('fn-')){s.fn=k.slice(3);if(s.fn==='tg')s.a='1';else if(s.a==='1')s.a='1/2';draw();return}
   if(k.startsWith('constant-')){s.a=k.slice(9);popup.close();draw();return}
@@ -154,7 +179,7 @@ function Demonstrations(api){
   }
  }
  return {
-   handle,draw:render,refresh(){sceneTag=''},
+   handle,draw:render,pause(){intro?.pause()},refresh(){sceneTag=''},
    init(){if(find(params.get('scene')))go(params.get('scene'),params.get('step')||1,false,true)},
    reset(){go(get().scene,get().step,true)}
  };
