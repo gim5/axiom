@@ -1,0 +1,137 @@
+/* The header, forms, type and glass controls use the same styles as tires.html. */
+body{
+  background:
+    radial-gradient(ellipse at 82% 35%,#fff 0%,#ffffff98 22%,transparent 55%),
+    radial-gradient(ellipse at 22% 64%,#d1e6f9 0%,transparent 47%),
+    radial-gradient(ellipse at 28% 100%,#e0dbff 0%,transparent 56%),
+    linear-gradient(128deg,#fbfcff 5%,#f0f3ff 58%,#f7f5ff 100%);
+  background-attachment:fixed;
+}
+main{grid-template-columns:59% 41%}
+#content{padding:0 0 0 7%}
+#scene{position:relative;margin-left:-4%;align-self:center}
+.estate{width:100%;aspect-ratio:4/3;position:relative;cursor:grab;user-select:none;touch-action:none;border-radius:20px;isolation:isolate}
+.estate:before{content:'';position:absolute;inset:30% 6% 6% 6%;background:#27254747;filter:blur(28px);border-radius:46%;transform:rotate(12deg) scale(.93,.88);transition:opacity .4s}
+.estate.top:before{opacity:0}
+.estate canvas,#map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:0}
+.estate canvas{filter:drop-shadow(0 11px 9px #37305925);clip-path:inset(0 round 18px)}
+#map{opacity:0;filter:drop-shadow(0 9px 10px #2c266310)}
+#reset{position:absolute;top:3%;left:3%;color:var(--accent)}
+.viewbar,.toggle,.viewbar button,.zoom,.notice,.offer,.answers-list{display:flex;align-items:center}
+.viewbar{position:relative;justify-content:center;gap:14px;margin-top:8px;min-height:54px}
+.toggle,.zoom{background:#ffffffb8;border:1px solid white;padding:4px;border-radius:35px;box-shadow:var(--glass)}
+.viewbar button{height:42px;font-size:16px;font-weight:625;border-radius:24px;padding:0 17px;color:#55597b;gap:8px;justify-content:center}
+.viewbar svg{width:19px;height:19px}
+.viewbar [aria-pressed=true]{color:white;background:linear-gradient(135deg,#8154ed,#5e32c2);box-shadow:0 3px 8px #502abc30}
+.zoom button{width:44px;padding:0}
+.zoom svg{width:22px;height:22px}
+.zoom button+button{position:relative}
+.zoom button+button:before{content:'';height:19px;width:1px;background:#d9d9eb;position:absolute;left:0}
+.estate.top+.viewbar .zoom{display:none}
+@media(hover:hover){
+  .viewbar button:not(:disabled,[aria-pressed=true]):hover,.offer:hover{color:var(--accent);background:#f2efff}
+}
+.estate.top+.viewbar{margin-top:-2%}
+#map,.blueprint{fill:none;stroke:none;stroke-width:.075;stroke-linecap:round;stroke-linejoin:round}
+.sheet{fill:#fff}
+.grid-line{stroke:#7987ab;opacity:.49;stroke-width:.043}
+.border,.rail{stroke:#292b54;stroke-width:.102}
+.opening{stroke:white;stroke-width:.13}
+.foot{fill:#d6d9ee;stroke:#51547a;stroke-width:.102}
+.garden .foot{fill:#f4faec;stroke:#467448;stroke-dasharray:.27 .22}
+.crop{stroke:#c8dfb8;stroke-width:.66}
+.tree{fill:#62ae5d;stroke:#31764d;stroke-width:.087}
+.fruit{fill:#da543b}
+.flowers .foot{fill:#ffefef}
+.petal{fill:#e47f89}
+.slab{fill:#9ca8bd}
+.patio .slab{fill:#cbbaa7}
+.object.marked .foot,.object.marked .tree,.object.marked .crop{fill:#dcd0ff;stroke:#6439cf;stroke-width:.15}
+.laid .slab,.filled-cell{fill:#906be9;stroke:#f8f6ff;stroke-width:.056}
+.paving .slab{fill:#e9e4ff;stroke:#957bdb;stroke-width:.07}
+@media(prefers-reduced-motion:no-preference){
+ .placing .slab{animation:pave .26s ease-out both}
+ @keyframes pave{from{fill:#f5f0ff}}
+ .leg,.direct{animation:draw .55s ease-out both;stroke-dasharray:12}
+ @keyframes draw{from{stroke-dashoffset:12}}
+}
+.disc,.handle{fill:#fff;stroke:#353259;stroke-width:.093}
+.handle,.picked{stroke:#623ace;stroke-width:.16}
+.picked{fill:#623ace;stroke:white}
+#map text,.blueprint text{font:670 1.04px Inter,Arial,sans-serif;fill:var(--ink);stroke:none;dominant-baseline:central;text-anchor:middle}
+#map .scale,#map .gate,.blueprint .scale,.blueprint .gate{font-size:.875px}
+#map .gate,.blueprint .gate{font-size:.77px}
+#map .selected text,#map .value,.blueprint .selected text{fill:white}
+.selected .disc,.tag{fill:var(--accent);stroke:white;stroke-width:.074}
+#map .value{font-size:.76px}
+.triangle{fill:#b596fc66}
+.direct{stroke:#5a29c7;stroke-width:.24}
+.leg,.right-angle{stroke:#393065;stroke-width:.132}
+.blueprint{width:100%;height:auto}
+.key-target{stroke:#ff931a;stroke-width:.21;fill:none}
+.learn h1{font-size:clamp(34px,3.35vw,54px);max-width:18ch;text-wrap:balance}
+.learn.intro h1{font-size:clamp(43px,4.35vw,70px)}
+.learn .question{font-size:clamp(18px,1.47vw,24px);color:#393d5a;margin:22px 0 26px;max-width:33ch}
+.learn .tip{color:var(--accent);font-weight:580}
+.learn .eyebrow{font-size:clamp(12px,1.03vw,15px)}
+.notice{color:var(--accent);gap:8px;font-size:17px;font-weight:630;line-height:1.45}
+.notice.good,.notice.good svg{color:var(--good)}
+.learn .row{gap:12px}
+.back-link{margin-top:16px;font-size:15px;color:var(--muted)}
+.learn .primary{font-size:16px}
+#content .feedback{font-size:16px}
+.practice .row,.exam .row,.learn .row{gap:10px}
+.exam-top button{font-size:15px}
+.exam-top button:first-child{font-size:18px}
+.answers-list{gap:5px 12px;flex-wrap:wrap;margin:15px 0 20px;counter-reset:item}
+.answers-list span{font-weight:570;counter-increment:item;font-size:clamp(15px,1.31vw,19px)}
+.answers-list span:before{content:counter(item) ') ';color:#6041b2}
+.offer{gap:12px;justify-content:space-between;text-align:left;width:100%;padding:16px 18px;background:#ffffffc9;border-radius:18px;box-shadow:var(--glass);margin:14px 0;font-size:17px}
+.offer span{font-size:15px}
+.answers-list span.active{color:var(--accent);box-shadow:0 2px var(--accent)}
+#visual{padding:0 0 0 1%}
+#visual table{font-size:clamp(14px,1.18vw,19px)}
+#visual .table-wrap th:first-child{text-align:left;padding-left:9px}
+.exam .question,.practice .question{font-size:clamp(17px,1.36vw,22px)}
+.condition{margin-top:10px}
+.scale-tip{color:#5d5f80;font-size:15px;line-height:1.45;margin:12px 0 0}
+#content .solution{font-size:clamp(16px,1.28vw,21px)}
+.result{font-size:clamp(14px,1.1vw,18px)}
+@media(max-width:1050px) and (min-width:741px){
+  main{grid-template-columns:56% 44%}
+  #content{padding-left:4%}
+  .viewbar button{font-size:14px;height:36px}
+  .learn.intro h1{font-size:4.7vw}
+  .learn h1,.practice h1{font-size:30px}
+  .learn .question{font-size:17px}
+  .exam-top button:first-child,.exam-top button{font-size:15px}
+  .field{padding:0 11px}
+  .field input{font-size:17px}
+  .offer{font-size:15px}
+  .offer span{font-size:14px}
+}
+@media(max-width:740px){
+  main{padding-top:12px;gap:20px}
+  #content,#visual{padding:0;width:100%}
+  #scene,body[data-mode=exam] #scene{margin:0;width:min(99vw,525px);display:flex}
+  .estate{width:100%}
+  #reset{top:0;left:5%}
+  .viewbar{margin-top:0;gap:8px;min-height:42px}
+  .viewbar button{height:34px;font-size:14px;padding:0 14px;gap:5px}
+  .zoom button{width:36px;padding:0}
+  .learn{padding:0 3%;text-align:center}
+  .learn h1,.learn.intro h1{max-width:none;font-size:clamp(27px,7vw,36px)}
+  .learn .question{max-width:38ch;text-align:center;margin:14px auto;font-size:17px}
+  .learn .notice,.learn .row,.learn .back-link,.learn .tip{justify-content:center}
+  .learn .back-link{margin:10px auto 0}
+  .learn .eyebrow:before{display:none}
+  .learn .notice{font-size:15px}
+  body[data-mode=exam] main,body[data-mode=practice] main{padding-top:9px;gap:14px}
+  .exam .question,.practice .question{font-size:16px}
+  .practice h1{font-size:25px}
+  #visual table{font-size:clamp(12px,3.45vw,16px)}
+  .answers-list{gap:6px 12px;margin:12px 0 15px}
+  .answers-list span{font-size:14px}
+  .exam-top button,.exam-top button:first-child{font-size:15px}
+  .scale-tip{font-size:14px}
+}
