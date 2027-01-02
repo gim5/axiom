@@ -16,8 +16,16 @@
   ['twelfths','Второй макет',['От 0 до 2π','От 0 до −2π']],
   ['integers','Целые числа',['1','2','3','4','5','6','-7']],
   ['names','Имена одной точки',['π/4','5π/6','-π/4']],
-  ['large','Большие числа',['19π/4','-37π/6','20']]
- ].map(([id,title,choices])=>({id,title,choices,n:choices.length}));
+  ['large','Большие числа',['19π/4','-37π/6','20']],
+  ['axes','Окружность и оси',['A','B','C','D'],2],
+  ['radius','Уравнение окружности',['I','II','III','IV'],3],
+  ['diagonals','Первый макет. Координаты',['π/4','3π/4','5π/4','7π/4'],4],
+  ['thirds','Второй макет. Координаты',['π/6','π/3','2π/3','5π/6','7π/6','4π/3','5π/3','11π/6'],4],
+  ['cycles','Координаты после оборотов',['45π/4','-37π/3','45π','-18π'],3],
+  ['sections','Задана одна координата',['y = 1/2','x = −√2/2'],3],
+  ['arcs','От прямой к дуге',['y > 1/2','y < 1/2','x > −√2/2','x < −√2/2'],4]
+ ].map(([id,title,choices,parts])=>({id,title,choices,n:choices.length,parts,section:parts?12:11}));
+ const bounds=[[30,150],[-210,30],[-135,135],[135,225]];
  const find=id=>list.find(x=>x.id===id);
  const bound=x=>Math.max(0,Math.min(1,x));
  const ease=t=>t*t*(3-2*t);
@@ -53,10 +61,11 @@
    case 'integers':return s.step;
    case 'names':return 6;
    case 'large':return [3,4,4][i];
-   default:return 0;
+   default:return find(s.scene)?.parts||0;
   }
  }
  function duration(s){
+  if(find(s.scene)?.section===12)return steps(s)*1800;
   if(steps(s))return Math.min(15000,Math.max(2600,steps(s)*(s.scene==='large'?1900:1150)));
   if(s.scene==='track')return [2900,4400,6400,8700,15200][s.step-1];
   if(s.scene==='sense')return s.step===3?0:2800;
@@ -72,5 +81,5 @@
   const t=a*k*u;
   return [Math.sin(t)/k,2*Math.sin(t/2)**2/k];
  }
- globalThis.NumberCircleModel={list,find,tau,bound,ease,parse,init,distance,steps,duration,bend};
+ globalThis.NumberCircleModel={list,find,bounds,tau,bound,ease,parse,init,distance,steps,duration,bend};
 })();

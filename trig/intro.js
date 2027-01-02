@@ -225,6 +225,112 @@ function points(s){
  return {g,caption,formula,insight,completed:n};
 }
 
+// § 12. Draw in screen coordinates, but compute signs and labels in the mathematical plane.
+const half=frac(1,2),root2=frac('√2',2),root3=frac('√3',2);
+const math=text=>'<span class="planeMath">'+text+'</span>';
+const horizontal='#07877c',vertical='#d34440';
+const tint=(axis,text)=>'<span class="plane'+axis+'">'+text+'</span>';
+const condition=(k,i)=>k==='sections'?(i?'x = −'+root2:'y = '+half):
+ ['y &gt; '+half,'y &lt; '+half,'x &gt; −'+root2,'x &lt; −'+root2][i];
+Object.assign(choiceTitle,{axes:'Точка',radius:'Четверть',diagonals:'Число t',thirds:'Число t',cycles:'Число t',sections:'Уравнение',arcs:'Неравенство'});
+Object.assign(notes,{
+ axes:'Центр окружности совпадает с началом координат. Радиус равен 1.'+math('A(1; 0), B(0; 1), C(−1; 0), D(0; −1)')+'Для каждой точки M(x; y) выполняются неравенства −1 ≤ x ≤ 1 и −1 ≤ y ≤ 1.',
+ radius:'Расстояние от начала координат до M(x; y) равно 1. По теореме Пифагора получаем уравнение единичной окружности.'+math('x² + y² = 1'),
+ diagonals:'В записи M(t) число t задаёт положение точки на окружности. В записи M(x; y) указаны её координаты на плоскости. В середине каждой четверти'+math('|x| = |y| = '+root2+'.'),
+ thirds:'Угол 30° лежит напротив катета, равного половине гипотенузы. Для углов 30° и 60° получаем'+math('M('+sixth+') = M('+root3+'; '+half+')')+math('M('+exact(60)+') = M('+half+'; '+root3+').')+'В других четвертях учитываем знаки координат.',
+ cycles:'Числам t и t + 2πk при целом k соответствует одна точка. Координаты при полном обороте не меняются.',
+ sections:'Уравнение y = a задаёт горизонтальную прямую, x = a – вертикальную. Каждой точке пересечения с окружностью соответствует серия чисел t₀ + 2πk, где k ∈ ℤ.',
+ arcs:'Для y &gt; a выбираем часть окружности выше прямой, для y &lt; a – ниже. Для x &gt; a берём часть справа, для x &lt; a – слева. Строгое неравенство исключает концы дуги. К обеим границам прибавляем одно и то же число 2πk, где k ∈ ℤ.'
+});
+function plane(s,def){
+ const k=s.scene,i=s.step-1,v=def.choices[i];
+ const u=Math.round(s.progress*def.parts*1e8)/1e8;
+ const phase=m=>ease(bound((u-m+1)/.78));
+ const n=Math.floor(u+.220000001);
+ const axis='#697795',dash='stroke-dasharray="6 6"';
+ let g='',caption='',insight='',formula='';
+ for(let a=-150;a<=150;a+=50)if(a)g+=line(a,-200,a,200,'#e6eaf4',1.25)+line(-200,a,200,a,'#e6eaf4',1.25);
+ g+=line(-243,0,244,0,axis)+line(0,243,0,-244,axis)+
+  '<path fill="'+axis+'" d="M248 0l-14 -6v12Z M0 -248l-6 14h12Z"/>'+
+  label(239,21,'x')+label(-19,-238,'y')+ring()+anchors(200);
+ const axisLabels=()=>['A','B','C','D'].map((l,j)=>label(...[[211,23],[19,-214],[-217,21],[20,215]][j],l,ink,23)).join('');
+ const origin=(x=-16,y=18)=>dot(0,0,4,ink)+label(x,y,'O',ink,22);
+ if(k==='sections'||k==='arcs'){
+  const arc=k==='arcs',x=arc?i>=2:i===1;
+  const [a,b]=M.bounds[arc?i:2*i],h=x?-Math.sqrt(2)*100:-100;
+  const side=['выше','ниже','правее','левее'][i],p=phase(1),q=phase(2);
+  formula=condition(k,i);
+  caption=x?'Зададим абсциссу. Проведём прямую параллельно оси Oy.':'Зададим ординату. Проведём прямую параллельно оси Ox.';
+  g+=x?line(h,226,h,226-452*p,horizontal,4):line(-226,h,-226+452*p,h,vertical,4);
+  g+=fade(pin(x?h:0,x?0:h,x?horizontal:vertical),p);
+  if(arc&&phase(3)>0)g+=path(G.arc(200,a,a+(b-a)*phase(3)),violet,9);
+  for(const angle of [a,b]){
+   const [X,Y]=pt(200,angle);
+   g+=fade(dot(X,Y,9,arc?'white':violet,'stroke="'+violet+'" stroke-width="4"')+
+    label(...pt(234,angle),x?(Y<0?'M':'P'):(X>0?'M':'P'),violet),q);
+  }
+  g+=origin();
+  if(n===1)insight='Прямая пересекает окружность в двух точках.';
+  if(n>=2){
+   if(arc){
+    caption='Выберем часть окружности '+side+' прямой. Концы дуги исключаем, так как неравенство строгое.';
+    insight='Обходим дугу против часовой стрелки.'+math(exact(a)+' &lt; t &lt; '+exact(b));
+    if(n===4)insight='Учитываем все полные обороты.'+math(exact(a)+' + 2πk &lt; t &lt; '+exact(b)+' + 2πk')+'k ∈ ℤ';
+   }else{
+    const first=x?135:30,other=x?225:150;
+    insight=math('M &nbsp; t = '+exact(first)+(n===3?' + 2πk':''))+math('P &nbsp; t = '+exact(other)+(n===3?' + 2πk':''));
+    if(n===3)insight+=x?math('t = ±'+exact(135)+' + 2πk, k ∈ ℤ'):'k ∈ ℤ';
+   }
+  }
+ }else{
+  const axes=k==='axes',rad=k==='radius',cycles=k==='cycles',diagonal=k==='diagonals';
+  const d=axes?i*90:rad?[37,143,217,323][i]:M.parse(v).deg;
+  const a=((d%360)+360)%360, [X,Y]=pt(200,a);
+  const ang=T.fromDeg(a),coords='('+tint('X',T.value(ang,'cos').slice(2))+'; '+tint('Y',T.value(ang,'sin').slice(2))+')';
+  const start=cycles?[225,-60,180,0][i]:a;
+  const p=phase(1),q=phase(2);
+  if(axes||cycles)g+=axisLabels();
+  if(axes){
+   caption='Совместим центр с началом координат. Один радиус примем за единицу длины.';
+   g+=line(0,0,X*p,Y*p,i%2?vertical:horizontal,6)+fade(pin(X,Y,blue),p);
+   formula=n===2?v+coords:'O'+v+' = 1';
+   insight=n===2?'На оси '+(i%2?'Oy абсцисса':'Ox ордината')+' равна нулю.':'Ось Ox горизонтальна, ось Oy вертикальна.';
+  }else if(cycles){
+   const laps=[5,-6,22,-9][i],rem=[' + '+exact(225),' − '+exact(60),' + π',''][i];
+   caption='Выделим полные обороты и отложим оставшуюся дугу от A.';
+   formula=n===3?'M'+coords:tLabel(M.parse(v))+(n?' = '+fmt(2*laps)+'π'+rem:'');
+   g+=trace(200,Math.sign(laps)*360*p,'#657cbb',4)+trace(200,start*q,blue,6)+pin(...pt(200,start*q),blue);
+   insight=n?'Полных оборотов '+Math.abs(laps)+'. '+(laps<0?'Движение по часовой стрелке.':'Движение против часовой стрелки.'):'';
+   if(n===3 && a%90)g+=line(X,Y,X,0,horizontal,2,dash)+line(X,Y,0,Y,vertical,2,dash)+line(0,0,X,0,horizontal,5)+line(0,0,0,Y,vertical,5);
+   if(n>=2)insight=math('M('+tLabel(M.parse(v))+') = M('+exact(a)+')');
+  }else{
+   const sx=Math.sign(X),sy=Math.sign(Y),ref=Math.round(Math.atan2(Math.abs(Y),Math.abs(X))*180/Math.PI);
+   const from=sx>0?0:180;
+   caption=rad?'Проведём радиус OM. Из M опустим перпендикуляр на Ox.':'Опустим из M перпендикуляр на Ox. Получим прямоугольный треугольник OPM.';
+   g+=line(0,0,X,Y,blue,3)+label(...pt(231,a),'M',blue)+pin(X,Y,blue);
+   g+=fade('<path d="M0 0 L'+X+' 0 L'+X+' '+Y+'Z" fill="#326cdd" opacity=".06"/>'+
+    line(X,0,X-13*sx,0,horizontal)+line(X-13*sx,0,X-13*sx,13*sy,axis)+line(X-13*sx,13*sy,X,13*sy,axis)+
+    label(X,-21*sy,'P',ink,22)+label(X/2,-21*sy,'|x|',horizontal,22)+label(X+(Math.abs(X)>135?52:26)*sx,Y/2,'|y|',vertical,22)+
+    label(X*.55-16*sx,Y*.55+16*sy,'1',ink,22,false),p);
+   g+=line(0,0,X*p,0,horizontal,6)+line(X,Y,X,Y*(1-p),vertical,5);
+   g+=fade(line(X,Y,0,Y,vertical,2,dash)+line(0,0,0,Y,vertical,5),q);
+   if(!rad)g+=fade(path(G.arc(38,from,from-sx*sy*ref),violet,2.5)+label(...pt(79,from-sx*sy*ref/2),ref+'°',violet,21,false),p);
+   if(rad){
+    formula=['OM = 1','OP = |x|, MP = |y|','OP² + MP² = OM²','x² + y² = 1'][n];
+    insight=['Точка M лежит на окружности.','Длины катетов равны модулям координат.','Применим теорему Пифагора.','В любой четверти −1 ≤ x ≤ 1 и −1 ≤ y ≤ 1.'][n];
+   }else{
+    formula=n===4?'M'+coords:'t = '+exact(a);
+    const small=ref===30?'y':'x',big=ref===30?'x':'y';
+    const signs='В '+['I','II','III','IV'][Math.floor(a/90)]+' четверти '+(X>0?'x &gt; 0':'x &lt; 0')+', '+(Y<0?'y &gt; 0':'y &lt; 0')+'.';
+    insight=diagonal?['','Углы при O и M равны 45°. Поэтому |x| = |y|.',math('2x² = 1, &nbsp; x² = '+half),math('|x| = |y| = '+root2),signs][n]:
+     ['','Против угла 30° лежит катет, равный половине гипотенузы.'+math('|'+small+'| = '+half),math(big+'² = 1 − '+frac(1,4)+' = '+frac(3,4)),math('|'+big+'| = '+root3+', &nbsp; |'+small+'| = '+half),signs][n];
+    if(n===4)insight+=math('M('+exact(a)+') = M'+coords);
+   }
+  }
+  g+=axes||cycles?origin():origin(-18*Math.sign(X),-18*Math.sign(Y));
+ }
+ return {g,caption,formula,insight,completed:n};
+}
 function choices(def,btn){
  return def.choices.map((v,i)=>{
   let name=v,html=v;
@@ -232,6 +338,8 @@ function choices(def,btn){
   if(def.id==='sense')name=html=['Против часовой стрелки','По часовой стрелке','Остаться в A'][i];
   if(def.id==='length')name=html=['Вся окружность','Половина','Четверть'][i];
   if(['number','basic','repeat','large','names','integers'].includes(def.id))html=tLabel(M.parse(v));
+  if(['diagonals','thirds','cycles'].includes(def.id))html=tLabel(M.parse(v));
+  if(['sections','arcs'].includes(def.id))html=condition(def.id,i);
   return btn('pick-'+(i+1),name,'','outline',html);
  }).join('');
 }
@@ -245,10 +353,10 @@ function Intro(api,go){
  const field=stage.firstElementChild, motion=stage.lastElementChild;
  let frame=0,playing=false,drag=null,screen='',cachedChoice='';
  function fill(s,def){
-  const n=M.list.indexOf(def)+1,k=s.scene;
+  const section=M.list.filter(d=>d.section===def.section),n=section.indexOf(def)+1,k=s.scene;
   if(!field.hasChildNodes()&&['track','sense','unit'].includes(k))field.innerHTML=TrigStadium.field(id);
-  aside.innerHTML='<div class="selectDemo">'+btn('list','Выбрать демонстрацию','layers','choose','<span>'+(n>5?'Отыскание точек':'Числовая окружность')+'</span>'+icon('down'))+'</div>'+
-   '<div class="introBody"><div class="stepcount">§ 11 &nbsp; / &nbsp; '+n+' из '+M.list.length+'</div><h2 class="caption">'+def.title+'</h2>'+
+  aside.innerHTML='<div class="selectDemo">'+btn('list','Выбрать демонстрацию','layers','choose','<span>'+(def.section===12?'§ 12. Координаты':n>5?'Отыскание точек':'Числовая окружность')+'</span>'+icon('down'))+'</div>'+
+   '<div class="introBody"><div class="stepcount">§ '+def.section+' &nbsp; / &nbsp; '+n+' из '+section.length+'</div><h2 class="caption">'+def.title+'</h2>'+
    '<p class="introText"></p><h3>'+choiceTitle[k]+'</h3>'+
    '<div class="introOptions '+k+'">'+choices(def,btn)+'</div>'+
    (k==='number'?'<form class="introInput"><label>t = <input aria-label="Число t" maxlength="18" spellcheck="false"></label><button class="outline" type="submit">Показать</button></form><p class="numError" role="alert" hidden></p>':'')+
@@ -257,8 +365,8 @@ function Intro(api,go){
    '<div class="lessonButtons">'+btn('formula','Скрыть формулу','eye','row','Скрыть формулу')+
    btn('note','В тетрадь','book','row','В тетрадь')+
    '<div class="navigate">'+btn('introPrev','Предыдущая демонстрация','back','outline','Назад')+
-   (n===M.list.length?btn('list','Все демонстрации','','primary','К темам'):btn('introNext','Следующая демонстрация','','primary','Далее'+icon('back')))+'</div></div>';
-  b('introPrev').disabled=n===1;
+   (btn('introNext','Следующая демонстрация','','primary','Далее'+icon('back')))+'</div></div>';
+  b('introPrev').disabled=def===M.list[0];
   dock.hidden=false;
   dock.innerHTML=btn('introStart','В начало','prev')+btn('introPlay','Воспроизвести','play','play')+
    '<input class="timeline" type="range" min="0" max="10000" value="0" aria-label="Ход демонстрации">'+
@@ -281,7 +389,7 @@ function Intro(api,go){
   const k=s.scene,i=s.step-1,p=s.progress,done=p===1,def=M.find(k);
   let result,formula='',insight='',caption=descriptions[k],readable=def.title;
   if(M.steps(s)){
-   result=points(s);
+   result=def.section===12?plane(s,def):points(s);
    ({formula,insight,caption}=result);
    const count=M.steps(s),part=result.completed;
    set($('.pointSteps span'),'Шаг '+part+' из '+count);
@@ -389,7 +497,7 @@ function Intro(api,go){
    case 'introStart':case 'introEnd':pause();s.progress=k==='introStart'?0:1;paint(s);break;
    case 'introPrev':case 'introNext':{
     const next=M.list[M.list.indexOf(def)+(k==='introNext'?1:-1)];
-    if(next)go(next.id);
+    if(next)go(next.id);else if(k==='introNext')go('coordinates');
     break;
    }
    case 'formula':s.hide=!s.hide;paint(s);break;
