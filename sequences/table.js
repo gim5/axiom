@@ -1,5 +1,5 @@
 import {m,prose,range} from './math.js';
-import {tasks} from './tasks.js';
+import {taskName,tasks} from './tasks.js';
 
 const sets={
   multiples:['Кратные 19','Двузначные числа, кратные 19',[19,38,57,76,95],'a',true],
@@ -13,7 +13,7 @@ const sets={
   constant:['Постоянная','$c_n = 7$',[7,7,7,7,7],'c',false,()=>7],
   negative:['Отрицательные','Отрицательные целые числа',[-1,-2,-3,-4,-5]],
   triple:['По одному члену','$a_1 = 1$, $a_{n+1} = 3a_n$',[1,3,9,27,81]],
-  two:['По двум членам','№ 698. '+tasks['698.2'].text,[-2,6,0,18,18]]
+  two:['По двум членам',taskName('698.2')+'. '+tasks['698.2'].text,[-2,6,0,18,18]]
 };
 const choices={
   index:['multiples','even','primes','cubes'],describe:['words','cubes'],
@@ -66,5 +66,5 @@ export function table(id,s) {
     '<div class="columns" style="--num:'+count+'"><div class="labels"><span>Номер '+m('n')+'</span><span>Значение '+m(at('n'))+'</span></div>'+
     slots+(finite?'':'<div class="tail"><span>…</span><span>…</span></div>')+'</div>'+
     '<div class="result" aria-live="polite">'+result+'</div><div class="row">'+actions+'<button data-reset>Сброс</button></div>'+
-    (note?'<p>'+note+'</p>':''),pad:prose(title)+' &emsp; '+result,key,n:number,page:key==='two'?212:undefined};
+    (note?'<p>'+note+'</p>':''),pad:prose(title)+' &emsp; '+result,key,n:number};
 }

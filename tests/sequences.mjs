@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {groups,lessons,cards,lookup,rules} from '../sequences/course.js';
-import {tasks} from '../sequences/tasks.js';
+import {taskName,tasks} from '../sequences/tasks.js';
 import {activity,practice} from '../sequences/practice.js';
 import {modelControls,modelView} from '../sequences/models.js';
 import {check,distance,grains,hallRow,hallSum,prose,race,range,thickness} from '../sequences/math.js';
@@ -53,6 +53,39 @@ test('Открытая практика. Все подпункты имеют и
   assert.deepEqual(seen,new Set(Object.keys(tasks)));
   assert.match(activity(tasks[917],{}),/viewBox="0 0 240 240"/);
   assert.doesNotMatch(activity(tasks[848],{}),/Проверить/);
+});
+
+test('Условие и дополнительная работа по учебнику показаны раздельно',()=>{
+  const withBook=cards.filter(c=>c.kind==='practice'&&c.book);
+  assert.equal(withBook.length,11);
+  const first=lookup('#l1-c04');
+  assert.deepEqual(first.ids,['693']);
+  assert.equal(first.book,'№ 692 (1, 3)');
+  assert.match(practice(first,{}).body,/трёхзначных чисел, кратных числу 5/);
+  const pages=/(?<!\p{L})с(?:тр)?\.\s*\d{2,3}\b/iu;
+  for(const card of cards.filter(c=>c.kind==='practice')){
+    const state={};
+    for(const [idx,id] of card.ids.entries()){
+      state.idx=idx;
+      const task=practice(card,state);
+      const label=taskName(id);
+      assert.ok(task.body.includes('>'+label+'<')&&task.pad.startsWith(label+'. '),id);
+      assert.doesNotMatch(task.body+task.pad,pages);
+      if(!card.book)continue;
+      assert.ok(!task.body.includes(card.book)&&!task.pad.includes(card.book),id);
+      assert.match(card.book,/^№ \d{3}(?: \([\d, –]+\))?$/);
+      task.s.values=['123'];
+      const extra=practice(card,state,true);
+      assert.ok(extra.body.includes(card.book)&&extra.pad.includes(card.book),id);
+      assert.doesNotMatch(extra.body+extra.pad,pages);
+      assert.doesNotMatch(extra.body,/<form|data-job=|data-entry=/);
+      assert.ok(!extra.body.includes(label)&&!extra.pad.includes(label),id);
+      const restored=practice(card,state);
+      assert.equal(restored.id,id);
+      assert.deepEqual(restored.s.values,['123']);
+    }
+  }
+  assert.ok(modelView('recursive',{mode:1}).pad.startsWith(taskName('698.2')));
 });
 
 test('Ввод с запятой, дробная черта, корректное раскрытие подстановки',()=>{

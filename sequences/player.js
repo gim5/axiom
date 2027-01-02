@@ -1,7 +1,6 @@
 import {cards,groups,lessons,lookup} from './course.js';
 import {modelControls,modelView} from './models.js';
 import {practice,feedback} from './practice.js';
-import {taskName} from './tasks.js';
 import {fmt,prose,race} from './math.js';
 import {pencil,openPad} from '../quadratic/pad.js';
 
@@ -24,6 +23,7 @@ function save(name=card.id,value=state) {
   if(!clean)try{localStorage.setItem(key+name,raw)}catch{warn()}
 }
 let card,state,lesson,data,dispose,animation=0,running=false;
+let bookOpen=false;
 let manual=read('options').manual??matchMedia('(prefers-reduced-motion: reduce)').matches;
 const presenting=()=>document.fullscreenElement===document.documentElement||document.documentElement.classList.contains('board-view');
 function screenPosition(){
@@ -53,6 +53,7 @@ function load() {
   if(drawer.open)drawer.close();
   dispose?.();
   dispose=null;
+  bookOpen=false;
   const url=new URL(location.href);
   card=lookup(location.hash||'l'+(query.get('lesson')||1)+'-c'+(query.get('card')||1));
   url.hash=card.id;
@@ -68,6 +69,13 @@ function load() {
   $('#prev').disabled=card===cards[0];
   $('#next').textContent=card===cards.at(-1)?'К урокам →':card===lesson.cards.at(-1)?'К уроку '+(card.lesson+1)+' →':'Далее →';
   $('#tools').innerHTML=card.kind==='exam'||card.kind==='home'?'':'<button id="pad" aria-label="Открыть доску">'+pencil+'<span>Доска</span></button>';
+  if(card.book){
+    const extra=document.createElement('button');
+    extra.id='textbook';
+    extra.setAttribute('aria-controls','work');
+    extra.onclick=()=>{bookOpen=!bookOpen;paint()};
+    $('#tools').prepend(extra);
+  }
   screenPosition();
   if($('#pad'))$('#pad').onclick=board;
   work.dataset.kind=card.kind;
@@ -75,6 +83,15 @@ function load() {
   paint();
   window.scrollTo(0,0);
   $('h1').focus({preventScroll:true});
+}
+
+function showBookControl() {
+  const button=$('#textbook');
+  const label=bookOpen?'К заданию':'Ещё из учебника';
+  const path=bookOpen?'M5 5l14 14M19 5L5 19':'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14';
+  button.title=label;
+  button.setAttribute('aria-label',label);
+  button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span>'+label+'</span>';
 }
 
 function board() {
@@ -120,7 +137,6 @@ function paint() {
   if(card.kind==='exam'){
     work.innerHTML='<div id="classwork"></div>';
     dispose=mountClasswork($('#classwork'),card.minutes,{title:card.title,allowPaper:true,format:paperText});
-    $('#source').textContent='';
     data={};
     return;
   }
@@ -135,16 +151,11 @@ function paint() {
       $('.rail span').animate([{left:oldRail},{left:$('.rail').style.getPropertyValue('--pos')}],{duration:360,easing:'ease-out'});
     }
   }else{
-    data=card.kind==='practice'?practice(card,state):lessonText();
+    if(card.book)showBookControl();
+    data=card.kind==='practice'?practice(card,state,bookOpen):lessonText();
     work.innerHTML=data.body;
     if(data.job)feedback(data.job,data.s,work.querySelector('form'));
   }
-  const page=data.page||card.page;
-  const source=[];
-  if(card.model&&!data.key)source.push('Модель');
-  if(page)source.push((source.length?'с. ':'С. ')+page);
-  if(data.id)source.push(taskName(data.id));
-  $('#source').textContent=source.join(', ');
   if(focus){
     const [key,val]=focus;
     const replacement=[...work.querySelectorAll('button')].find(el=>el.dataset[key]===val);

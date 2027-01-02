@@ -39,15 +39,19 @@ export function activity(item,s) {
     (attempted?'<button type="button" data-toggle="verify">Подстановка</button>':'')+'</div>'+
     '<output aria-live="polite"></output>'+(attempted&&s.verify?'<div class="verify">'+prose(item.verify)+'</div>':'');
 }
-export function practice(card,state) {
+export function practice(card,state,bookOpen=false) {
+  if(bookOpen&&card.book){
+    const text='Выполните по учебнику';
+    return {id:'book',body:'<div class="reading book"><p>'+text+'</p><b class="task-id">'+card.book+'</b></div>',
+      pad:text+' '+card.book};
+  }
   const id=card.ids[state.idx]||card.ids[0],job=tasks[id];
   const s=(state.entries??={})[id]??={};
   const nav=card.ids.map(i=>'<button data-job="'+i+'" aria-pressed="'+(id===i)+'">'+taskName(i)+'</button>').join('');
   const body=(card.ids.length>1?'<div class="row">'+nav+'</div>':'<b class="task-id">'+taskName(id)+'</b>')+
-    '<form novalidate>'+activity(job,s)+'</form>'+
-    (card.book?'<aside><small>По учебнику</small> '+card.book+'</aside>':'');
+    '<form novalidate>'+activity(job,s)+'</form>';
   const blank=job.table?'<br>'+m('n')+' &emsp; 1 &emsp; 2 &emsp; 3 &emsp; 4 &emsp; 5 &emsp; 6':'';
-  return {body,pad:taskName(id)+'. '+prose(job.text)+blank,job,s,id,page:job.page};
+  return {body,pad:taskName(id)+'. '+prose(job.text)+blank,job,s,id};
 }
 export function feedback(job,s,form) {
   if(!s.checked)return;
