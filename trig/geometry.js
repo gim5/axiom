@@ -86,8 +86,9 @@ function scaleLabels(degrees,radians,marks,p,q,tg,ctg){
    let [x,y]=axis[a]||pt(231,a);
    x+=shiftX;y+=shiftY;
    if(degrees){
-     let [dx,dy]=radians?pt(151,a):[x,y];
-     if(radians&&a%90===0){if(a%180===0)dy=-16;else dx=27}
+     const dual={0:[264,-17],90:[19,-271],180:[-266,-15],270:[22,271]};
+     let [dx,dy]=radians?(dual[a]||pt(277,a)):[x,y];
+     if(radians&&(shiftX||shiftY)){dx+=shiftX*.83;dy+=shiftY*.83}
      out+=label(dx,dy,a+'°',radians?'#6e7890':color,'degree',16);
    }
    if(!radians)continue;
@@ -104,6 +105,11 @@ function render(svg,s,demo,id){
  const h=key=>s.layers.includes(key),ang=s.ang, v=Trig.values(ang), {rest,turns,pos,quadrant}=Trig.split(ang);
  const x=v.cos*200,y=-v.sin*200,q=s.q&&Trig.split(s.q).pos;
  const eq=!!demo?.points,show=!s.hide,scaled=show&&(h('deg')||h('rad'));
+ const box=scaled&&h('deg')&&h('rad')?298:264;
+ if(svg.dataset.box!==String(box)){
+   svg.dataset.box=box;
+   svg.setAttribute('viewBox',[-box,-box,box*2,box*2].join(' '));
+ }
  const hasX=h('x')||h('cos'),hasY=h('y')||h('sin');
  
  let g='';

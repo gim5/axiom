@@ -7,12 +7,12 @@
   if((!s.layers.includes('unroll')&&!eq)||s.hide){el.hidden=true;return}
   el.hidden=false;
   const graph=el.parentElement.querySelector('.graph');
-  const r=Math.min(graph.clientWidth,graph.clientHeight)/528*200;
+  const r=Math.min(graph.clientWidth,graph.clientHeight)/graph.viewBox.baseVal.width*200;
   const unit=Math.max(.15,r*RAD),width=el.clientWidth||600;
   const pts=eq?[]:[s.ang,...(s.q?[s.q]:[])];
   const degs=pts.map(p=>p.deg);
   const mid=eq?0:s.ang.deg;
-  const from=eq?-360:Math.max(mid-360*16,Math.min(0,...degs)), to=eq?720:Math.min(mid+360*16,Math.max(0,...degs));
+  const from=eq?-360:Math.max(mid-360*64,Math.min(0,...degs)), to=eq?720:Math.min(mid+360*64,Math.max(0,...degs));
   const pad=eq?width/3:Math.max(70,(width-(to-from)*unit)/2);
   const X=d=>Math.round(pad+(d-from)*unit);
   const total=X(to)+pad;

@@ -123,6 +123,7 @@ function mount(root){
   const many=!!s.scene;
   root.classList.toggle('demo',many);
   panel.hidden=many;$('.demonstration').hidden=!many;
+  if(!many){$(".dock").hidden=false;$(".demoDock").hidden=true;b("magnet").hidden=false}title(b("modes"),many?"Демонстрации":"Исследование");set(b("modes"),icon(many?"slides":"compass"));
   pressed('explore',!many);pressed('demo',many);pressed('magnet',s.snap);
   pressed('degUnit',s.unit==='deg');pressed('radUnit',s.unit==='rad');
   pressed('projections',has('x')&&has('y'));
@@ -150,14 +151,19 @@ function mount(root){
   const deg=T.format(s.ang),rad=T.format(s.ang,'rad');
   const join=n=>n.startsWith('≈')?' '+n:' = '+n;
   let formula='<i>α</i>'+join(deg);
-  if(!s.hide&&rad.length<110&&deg.length<20)formula+=join(rad);
+  if(!s.hide&&rad.length<110&&deg.length<20)formula=rad.startsWith('≈')||!deg.startsWith('≈')?formula+join(rad):'<i>α</i>'+join(rad)+join(deg);
+  if(!s.hide&&deg.length>=20&&s.unit==='rad')formula='<i>α</i>'+join(rad);
   if(has('coord')&&!s.hide&&!demo)formula=coords('P',s.ang);
   if(demo)formula=s.hide?'':demo.formula;
   set($('.formula'),'<span>'+formula+'</span>');
   const turnsLabel=turns?(turns>0?'+':'−')+Math.abs(turns)+' об. '+(rest>0?'+ ':'')+(rest?T.format(T.add(s.ang,-360*turns),s.unit):''):'';
   set($('.turns'),demo?'':turnsLabel);
   set($('.footerTip'),demo?'':s.q&&!s.hide?'<span class="math" style="color:#7142c0">'+coords('Q',s.q)+'</span>':s.sign?'Знаки '+s.sign+' α':has('tri')&&!quadrant?'На оси один из катетов равен нулю.':'');
-  if(document.activeElement!==field)field.value=editField();
+  if(document.activeElement!==field){
+    field.value=editField();
+    field.style.fontSize=field.value.length>7?'14px':'';
+    field.title=T.edit(s.ang,s.unit);
+  }
   $('.needle').style.left=(onEnd?100:pos/3.6)+'%';
   rail.setAttribute('aria-valuenow',String(onEnd?360:pos));
   const readable=T.edit(s.ang,s.unit)+(s.unit==='deg'?'°':' рад');
@@ -198,7 +204,7 @@ function mount(root){
  };
  function change(d){
   if(s.locked)return;
-  stop();s.ang=T.add(s.ang,d);draw();
+  stop();try{s.ang=T.add(s.ang,d)}catch(e){toast(e.message)}draw();
  }
  function stop(){
   play=false;cancelAnimationFrame(now);set(b('play'),icon('play'));title(b('play'),'Воспроизвести');
@@ -277,7 +283,12 @@ function mount(root){
   return url.href;
  }
  function restore(){
-  if(params.get('v')!=='1')return;
+  if(params.get('scene')&&!s.scene)return;
+  if(params.get('v')!=='1'){
+   if(s.scene&&params.has('fn')&&['sin','cos','tg'].includes(params.get('fn')))s.fn=params.get('fn');
+   if(s.scene&&params.has('a')&&Eq.parse(params.get('a'))!=null)s.a=params.get('a');
+   return;
+  }
   try{
    for(let k of ['alpha','beta'])if(params.has(k))s[k==='alpha'?'ang':'beta']=readAngle(params.get(k));
    for(const [k,allowed] of Object.entries({link:Object.keys(links),sign:funcs,unit:['rad','deg'],fn:funcs.slice(0,3)}))if(allowed.includes(params.get(k)))s[k]=params.get(k);
