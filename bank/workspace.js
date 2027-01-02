@@ -109,19 +109,74 @@ function pencil(key, sources, name) {
   return b;
 }
 
-function addKeys(field, mock) {
+function answerCells(field) {
+  const decimal = field.hasAttribute('aria-describedby') || !!field.closest('.block-answer');
+  const ratio = !decimal && field.inputMode !== 'numeric';
+  if (decimal) field.inputMode = 'decimal';
+  const pattern = decimal ? /^-?\d*(,\d*)?$/ : ratio ? /^\d*(:\d*)?$/ : /^\d*$/;
+  const wrap = document.createElement('span');
+  wrap.className = 'answer-cells';
+  field.replaceWith(wrap);
+  wrap.append(field);
+  const grid = document.createElement('span');
+  grid.setAttribute('aria-hidden','true');
+  wrap.append(grid);
+  let previous = field.value;
+  let start = 0, end = 0;
+  function paint() {
+    start = field.selectionStart;
+    end = field.selectionEnd;
+    const count = Math.max(10, field.value.length + 1);
+    while (grid.childElementCount < count) grid.append(document.createElement('span'));
+    while (grid.childElementCount > count) grid.lastChild.remove();
+    Array.from(grid.children).forEach((cell,i) => {
+      cell.textContent = field.value[i] === '-' ? '−' : field.value[i] || '';
+      cell.className = i >= start && i < end ? 'selected' : i === start ? 'current' : '';
+    });
+    const active = grid.children[start];
+    wrap.scrollLeft = Math.max(0, active.offsetLeft + active.offsetWidth - wrap.clientWidth);
+  }
+  field.addEventListener('input', () => {
+    const value = field.value.replaceAll('.',',').replaceAll('−','-');
+    if (!pattern.test(value) || value.length > field.maxLength) {
+      if (value.includes('/')) {
+        field.setCustomValidity(ratio ? 'Запиши отношение через двоеточие' : 'Запиши ответ без дробной черты');
+        field.reportValidity();
+        field.setCustomValidity('');
+      }
+      field.value = previous;
+      field.setSelectionRange(start,end);
+    } else if (value !== field.value) {
+      const cursor = field.selectionStart;
+      field.value = value;
+      field.setSelectionRange(cursor,cursor);
+    }
+    previous = field.value;
+    paint();
+  }, true);
+  for (const event of ['focus','keyup','select','selectionchange']) field.addEventListener(event,paint);
+  grid.addEventListener('click', event => {
+    const index = Array.prototype.indexOf.call(grid.children,event.target);
+    if (index < 0) return;
+    field.focus({preventScroll:true});
+    field.setSelectionRange(index,index);
+    paint();
+  });
+  paint();
+}
+
+function addKeys(field) {
+  answerCells(field);
+  if (field.inputMode === 'numeric') return;
   const keys = document.createElement('div');
   keys.className = 'answer-keys';
   keys.setAttribute('role','group');
   keys.setAttribute('aria-label','Символы ответа');
-  const symbols = field.hasAttribute('aria-describedby') || field.closest('.block-answer') ? ['−',',',...(mock ? [] : ['/'])] : [':'];
+  const symbols = field.hasAttribute('aria-describedby') || field.closest('.block-answer') ? ['−',','] : [':'];
   for (const key of symbols) {
     const b = document.createElement('button');
     b.type = 'button';
-    if (key === '/') {
-      b.setAttribute('aria-label','Дробная черта');
-      b.innerHTML = '<math><mfrac><mo>□</mo><mo>□</mo></mfrac></math>';
-    } else b.textContent = key;
+    b.textContent = key;
     b.onpointerdown = e => e.preventDefault();
     b.onclick = () => {
       field.focus({preventScroll:true});
@@ -136,13 +191,13 @@ function addKeys(field, mock) {
 // Retain unsubmitted input across changes of problem in the current document.
 // A fresh test never reuses answers from practice or a previous test.
 const drafts = new Map();
-function prepareInput(content, key, mock) {
+function prepareInput(content, key) {
   const fields = content.querySelectorAll('input[name=answer]');
   fields.forEach((field, i) => {
     const id = key + '/' + i;
     field.value = drafts.get(id) || '';
     field.addEventListener('input', () => drafts.set(id,field.value));
-    if (field.inputMode !== 'numeric') addKeys(field,mock);
+    addKeys(field);
   });
   const choices = content.querySelectorAll('.task-options > div');
   if (!choices.length || fields.length !== 1) return;
@@ -308,12 +363,12 @@ export function mountWorkspace(main, key, session) {
   bar.append(find('#star'),find('#collect'));
   if (!block) {
     bar.append(pencil(padId,[content],'Открыть черновик'));
-    prepareInput(content, (session?.started || 'study')+'/'+key,session?.mock);
+    prepareInput(content, (session?.started || 'study')+'/'+key);
     positionDiagrams(content);
   } else {
     block.querySelectorAll('.block-question').forEach((section,i) => {
       const sources = [section.querySelector('.exercise-content'),content];
-      addKeys(section.querySelector('input'),session?.mock);
+      addKeys(section.querySelector('input'));
       section.querySelector('h2').append(pencil(padId+'-'+(i+1),sources,'Черновик задания '+(i+1)));
     });
   }

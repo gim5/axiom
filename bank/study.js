@@ -48,7 +48,7 @@ export function normalize(text) {
     .replace(/дроб(?:и|ей|ями|ях|ь|ью)/gu,'дроб');
 }
 
-export function evaluate(number, part, raw, strict = false) {
+export function evaluate(number, part, raw) {
   const value = raw.trim().replace('−', '-').replace(',', '.');
   if (!value) return { error: 'Сначала введи ответ' };
   if (number === 19) {
@@ -66,7 +66,7 @@ export function evaluate(number, part, raw, strict = false) {
     return { correct: digits === part.key.join('') };
   }
   if (part.label === 'а:б') {
-    const pair = /^([1-9]\d*)\s*[:/]\s*([1-9]\d*)$/.exec(value);
+    const pair = /^([1-9]\d*)\s*[:]\s*([1-9]\d*)$/.exec(value);
     if (!pair) return { error: 'Введи отношение в виде а:б' };
     const [a,b] = part.answer.split(':').map(BigInt);
     return { correct: BigInt(pair[1])*b === BigInt(pair[2])*a };
@@ -74,14 +74,7 @@ export function evaluate(number, part, raw, strict = false) {
   if (number === 13 || part.options) {
     if (!/^[1-9]\d*$/.test(value)) return { error: 'Введи номер варианта ответа' };
   }
-  const fraction = /^([+-]?\d+)\s*\/\s*(\d+)$/.exec(value);
-  if (fraction) {
-    if (!BigInt(fraction[2])) return { error: 'Знаменатель не может быть нулём' };
-    if (strict) return { error: 'На ОГЭ запиши целое число или десятичную дробь' };
-    const [whole, decimal = ''] = String(part.answer).split('.');
-    return { correct: BigInt(fraction[1])*10n**BigInt(decimal.length) ===
-      BigInt(whole + decimal)*BigInt(fraction[2]), fraction: true };
-  }
+  if (value.includes('/')) return { error: 'Запиши целое число или десятичную дробь' };
   if (!/^[+-]?\d+(?:\.\d+)?$/.test(value)) return { error: 'Введи число без единиц измерения' };
   const clean = value.replace(/^\+/, '').replace(/^(-?)0+(?=\d)/, '$1')
     .replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace(/^-0$/, '0');
