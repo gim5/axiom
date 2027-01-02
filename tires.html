@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7ff">
+  <title>Шины | Аксиома</title>
+  <link rel="icon" href="assets/axiom-64.png">
+  <link rel="stylesheet" href="tires/studio.css">
+  <script src="account.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html#practice" aria-label="Аксиома. Вернуться к тренажёрам">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+      <img src="assets/orbit.svg" width="38" height="38" alt="">Аксиома
+    </a>
+    <nav aria-label="Режим">
+      <button data-mode="learn" aria-current="page">Изучение</button>
+      <button data-mode="practice">Практика</button>
+      <button data-mode="exam">Экзамен</button>
+    </nav>
+    <div class="tools">ОГЭ № 1–5
+      <button id="fullscreen" class="round" title="На весь экран" aria-label="На весь экран">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <div id="scene">
+      <div class="stage">
+        <div class="shade"></div>
+        <svg class="orbit" viewBox="0 0 800 800" aria-hidden="true">
+          <ellipse cx="400" cy="687" rx="388" ry="62"/>
+          <path d="M31 706C108 746 243 751 400 751S690 743 770 706" stroke-dasharray="1 9" stroke-width="8"/>
+          <path d="M80 722c17 4 41 8 67 11m-51-20-18 9 10 14m632-14c-17 4-41 8-67 11m51-20 18 9-10 14" stroke-width="3"/>
+        </svg>
+        <canvas tabindex="0" role="img" aria-label="Модель колеса. Вращай мышью или стрелками"></canvas>
+        <svg id="dimensions" viewBox="0 0 800 800" aria-hidden="true"></svg>
+      </div>
+      <div id="rotate">
+        <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M9 7C-2 9-1 16 11 17m7-10c11 2 11 8 0 10m-9-4 4 4-4 3"/><path d="m14 2 5 3v6l-5 3-5-3V5zM9 5l5 3 5-3m-5 3v6"/></svg>
+        Вращай колесо
+      </div>
+      <button id="restore" class="text-btn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>
+        Вернуть вид
+      </button>
+    </div>
+    <section id="visual" hidden></section>
+    <section id="content"></section>
+  </main>
+  <dialog id="dialog" aria-labelledby="modal-title"></dialog>
+  <p id="storage-note" role="status" hidden>Браузер ограничил сохранение. Ответы доступны до закрытия страницы.</p>
+  <noscript>Для тренажёра включи JavaScript.</noscript>
+  <script type="module" src="tires/studio.js"></script>
+</body>
+</html>
