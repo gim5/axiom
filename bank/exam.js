@@ -1,7 +1,7 @@
-import { mountWorkspace, resetWorkspace, symbol } from './workspace.js?v=1';
+import { mountWorkspace, resetWorkspace, symbol } from './workspace.js?v=cells1';
 import catalogData from './catalog.js';
 import { load } from './load.js';
-import { read, save, reset, valid, evaluate, normalize } from './study.js';
+import { read, save, reset, valid, evaluate, normalize } from './study.js?v=cells1';
 import { practiceMenu } from './rounds.js';
 import { diagram } from './diagrams.js';
 
@@ -171,7 +171,7 @@ function answerForm(number, part) {
   const field = `<label>${label}<input type="text" name="answer" inputmode="${mode}" ${numeric ? `aria-describedby="${hintId}"` : ''} autocomplete="off" maxlength="32" required></label>`;
   return `<form novalidate>
     <div class="entry">${field}<button class="primary" type="submit">Проверить</button></div>
-    ${numeric ? `<small id="${hintId}" class="format">` + (session?.mock ? 'Целое число или десятичная дробь' : 'Число или обыкновенная дробь') + '</small>' : ''}
+    ${numeric ? `<small id="${hintId}" class="format">Целое число или десятичная дробь</small>` : ''}
     <output aria-live="polite"></output>
   </form>`;
 }
@@ -275,10 +275,10 @@ function exercise(section, position, similar) {
       event.preventDefault();
       const next = main.querySelector('#advance');
       if (form.dataset.ok && !main.querySelector('form:not([data-ok])')) return next.click();
-      const result = evaluate(number, part, form.elements.answer.value, session?.mock);
+      const result = evaluate(number, part, form.elements.answer.value);
       feedback.className = result.correct ? 'right-text' : 'wrong-text';
       feedback.textContent = result.error || (result.correct
-        ? result.fraction ? 'Верно! На ОГЭ запиши ответ десятичной дробью.' : 'Верно'
+        ? 'Верно'
         : 'Пока неверно');
       form.elements.answer.setAttribute('aria-invalid', String(Boolean(result.error)));
       if (result.error) {
@@ -544,7 +544,7 @@ async function render(event) {
     const topic = practical.tasks.find(item => item.id === route[1]);
     if (topic) {
       const position = Number(route[2] || 1);
-      await practicalExercise(main, topic, position, controls, (n,q,v) => evaluate(n,q,v, session?.mock), record, session?.started);
+      await practicalExercise(main, topic, position, controls, evaluate, record, session?.started);
       if (stamp !== generation) return;
       if (main.querySelector('.block-layout')) bindStudy(practical,topic,position);
     } else practicalIndex(main, arrow, neighbors(practical));
