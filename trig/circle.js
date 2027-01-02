@@ -32,7 +32,7 @@ const row=(key,name,k)=>`<button class="row" data-do="${key}" aria-pressed="fals
 const opt=(values,current)=>Object.entries(values).map(([v,n])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+n+'</option>').join('');
 const funcs=['sin','cos','tg','ctg'],titles=['Синус','Косинус','Тангенс','Котангенс'];
 const links={none:'Нет',free:'Независимый угол β',neg:'−α','pi-a':'π − α','pi+a':'π + α','tau-a':'2π − α','tau+a':'2π + α','half+a':'π/2 + α','half-a':'π/2 − α',sum:'α + β',diff:'α − β',double:'2α'};
-const layers=['x','y','tri','coord','quarter','marks','deg','rad','grid','unroll',...funcs];
+const layers=['axisValues','x','y','tri','coord','quarter','marks','deg','rad','grid','unroll',...funcs];
 const plus=(a,b,k=1)=>a.p!=null&&b.p!=null?T.parse((BigInt(a.p)*BigInt(b.q)+BigInt(k)*BigInt(b.p)*BigInt(a.q))+'π/'+(BigInt(a.q)*BigInt(b.q))):T.fromDeg(a.deg+k*b.deg,false);
 function linked({link,ang:a,beta:b}){
  switch(link){
@@ -52,7 +52,7 @@ function mini(i){
  <path d="M17 20 30 7" opacity=".8"/><path d="${['M30 7V20','M17 20H30','M34 3V20','M17 4H33'][i]}" stroke-width="3.3"/>
  <circle cx="30" cy="7" r="2.7" fill="currentColor" stroke="none"/></svg>`;
 }
-const layerRows=[['projections','Проекции','projections'],['coord','Координаты точки','coord'],['tri','Треугольник','tri'],['quarter','Четверти','quarter'],['marks','Табличные углы','marks'],['grid','Сетка','grid']];
+const layerRows=[['axisValues','Значения на осях','line'],['projections','Проекции','projections'],['coord','Координаты точки','coord'],['tri','Треугольник','tri'],['quarter','Четверти','quarter'],['marks','Табличные углы','marks'],['grid','Сетка','grid']];
 function frame(id){
  return `<header class="head"><div class="top">
  <div class="brand"><a href="https://bazis5.ru/math/#practice" aria-label="К тренажёрам" title="К тренажёрам">${icon('back')}</a><img width="44" height="44" src="trig/circle.svg" alt=""><h1>Тригонометрическая окружность</h1></div>
@@ -92,7 +92,7 @@ function frame(id){
  <dialog class="popup"></dialog><div class="toast" role="status" hidden></div>`;
 }
 let serial=0;
-const fresh=()=>({ang:T.fromDeg(30),beta:T.fromDeg(60),unit:'deg',layers:['rad'],link:'none',sign:'',speed:1,dir:1,snap:true,hide:false,approx:[],trace:null,fn:'sin',a:'1/2',scene:'',step:1,locked:false});
+const fresh=()=>({ang:T.fromDeg(30),beta:T.fromDeg(60),unit:'deg',layers:['rad','axisValues'],link:'none',sign:'',speed:1,dir:1,snap:true,hide:false,approx:[],trace:null,fn:'sin',a:'1/2',scene:'',step:1,locked:false});
 function mount(root){
  const id='tc'+(++serial),$=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)],b=key=>$('[data-do="'+key+'"]');
  root.innerHTML=frame(id);

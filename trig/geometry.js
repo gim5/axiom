@@ -35,12 +35,34 @@ function marker(x,y,key,id,target){
  const c=key==='P'?C.p:C.q;
  return `<g ${target?'data-handle="'+key+'"':''}>`+dot(x,y,20,c,'opacity=".12"')+dot(x,y,14,c,'opacity=".14"')+dot(x,y,10,key==='P'?'url(#pin'+id+')':c,'stroke="white" stroke-width="3"')+dot(x,y,23,'transparent')+'</g>';
 }
-function axes(skip,x,y){
+// Six signed reference coordinates per axis, measured from the unit radius.
+function referenceValues(x,y,hasX,hasY){
+ const coords=[100,100*Math.SQRT2,100*Math.sqrt(3)];
+ const dx=x<0?1:-1, dy=y>0?-1:1;
+ let out='<g data-axis-values="">';
+ for(const sign of [-1,1])for(const [i,t] of coords.entries()){
+   const pos=t*sign;
+   for(const vertical of [false,true]){
+    const active=vertical?hasY&&Math.abs(pos+y)<1e-8:hasX&&Math.abs(pos-x)<1e-8;
+    const c=active?(vertical?C.sin:C.cos):'#343e58';
+    const u=vertical?dx*24:pos, v=vertical?-pos:dy*24;
+    const cx=u+(sign<0?5:0), half=i?10:6;
+    out+=vertical?line(-4,v,4,v,c,1.6):line(u,-4,u,4,c,1.6);
+    out+='<g data-axis="'+(vertical?'y':'x')+'" data-value="'+(sign<0?'−':'')+['1/2','√2/2','√3/2'][i]+'">';
+    if(sign<0)out+=line(cx-half-10,v,cx-half-3,v,c,1.3);
+    out+=label(cx,v-8,['1','√2','√3'][i],c,'',15)+line(cx-half,v,cx+half,v,c,1.25)+label(cx,v+8,'2',c,'',15)+'</g>';
+   }
+ }
+ return out+'</g>';
+}
+function axes(skip,x,y,refs){
  let out=line(-248,0,248,0,C.axis,1.8)+line(0,248,0,-248,C.axis,1.8)+head(251,0,0,C.axis,1.15)+head(0,-251,-90,C.axis,1.15);
  out+=label(246,18,'x',C.axis,'label')+label(-16,-244,'y',C.axis,'label');
  for(const k of [-1,1]){
   out+=line(k*200,-5,k*200,5,C.axis,1.8)+line(-5,k*200,5,k*200,C.axis,1.8);
-  if(!skip){
+  if(!skip&&refs){
+    out+=label(k*216,18,k<0?'−1':'1',C.axis,'',18)+label(-20,-k*215,k<0?'−1':'1',C.axis,'',18);
+  }else if(!skip){
     const hx=Math.abs(x-k*174)<15&&y>0?146:174;
     const hy=Math.abs(y+k*174)<15&&x<0?146:174;
     out+=label(k*hx,18,k<0?'−1':'1')+label(-19,-k*hy,k<0?'−1':'1');
@@ -129,7 +151,8 @@ function render(svg,s,demo,id){
   g+='<path d="M0 0 H'+x+' V'+y+'Z" fill="#61a0ff" fill-opacity=".12" stroke="#6086d7" stroke-width="2"/>';
   if(Math.min(Math.abs(x),Math.abs(y))>22)g+='<path d="M'+(x-Math.sign(x)*15)+' 0v'+(Math.sign(y)*15)+'h'+(Math.sign(x)*15)+'" fill="none" stroke="#51648f" stroke-width="1.5"/>';
  }
- g+=axes(eq||!!demo?.suppressP,hasX?x:0,hasY?y:0);
+ const refs=show&&h('axisValues')&&!demo;
+ g+=axes(eq||!!demo?.suppressP,hasX?x:0,hasY?y:0,refs);
  if(!eq){
    if(scaled||h('marks'))g+=scaleLabels(show&&h('deg'),show&&h('rad'),h('marks'),pos,q,h('tg'),h('ctg'));
    if(s.trace!=null){const end=pt(200,s.trace);g+=line(0,0,...end,'#8894b5',1.9,dash)+dot(...end,6,'#a1aacc')}
@@ -137,14 +160,15 @@ function render(svg,s,demo,id){
    if(hasX){
     if(Math.abs(x)>1)g+=line(x,y,x,0,C.cos,2.1,dash)+line(0,0,x,0,C.cos,4.7);
     if(Math.abs(x)>22&&Math.abs(y)>18)g+=dot(x,0,4.6,C.cos);
-    if(Math.abs(x)>70)g+=label(x*.54,y>0?-18:20,'cos α',C.cos,'',19);
+    if(Math.abs(x)>70)g+=label(refs?Math.sign(x)*53:x*.54,y>0?-18:20,'cos α',C.cos,'',19);
    }
    if(hasY){
     if(Math.abs(y)>1)g+=line(x,y,0,y,C.sin,2.1,dash)+line(0,0,0,y,C.sin,4.7);
     if(Math.abs(y)>22&&Math.abs(x)>18)g+=dot(0,y,4.6,C.sin);
-    if(Math.abs(y)>64)g+=label(x<0?32:-32,y*.45,'sin α',C.sin,'',19);
+    if(Math.abs(y)>64)g+=label(x<0?32:-32,refs?Math.sign(y)*52:y*.45,'sin α',C.sin,'',19);
    }
  }
+ if(refs)g+=referenceValues(x,y,hasX,hasY);
  if(demo?.svg)g+=demo.svg;
  if(!eq&&!demo?.suppressP){
    const close=q!=null&&Math.abs(Trig.delta(q,pos))<6;
@@ -169,7 +193,7 @@ function render(svg,s,demo,id){
      const dr=str.length>1?154:172;
      const good=t=>{
        const [u,v]=pt(dr,a+t);
-       return Math.min(Math.abs(u),Math.abs(v))>30 &&
+       return Math.min(Math.abs(u),Math.abs(v))>(refs?45:30) &&
          (!hasX||Math.abs(u-x)>14||v*y<0)&&(!hasY||Math.abs(v-y)>16||u*x<0)&&
          (!q||Math.abs(Trig.delta(a+t,str==='Q'?pos:q))>5);
      };

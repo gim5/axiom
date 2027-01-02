@@ -288,3 +288,10 @@
 @media(min-width:871px) and (max-width:1120px){
  .tc:not(.demo) .overlay{position:relative;max-width:100%;margin:8px 0 0 14px;padding-right:140px;inset:auto}
 }
+@media(min-width:871px) and (max-height:820px){
+ .tc .layers{padding-block:7px 10px}
+ .tc .funcs{padding-block:6px 12px}
+ .tc .tiles{margin-top:3px}
+ .tc .tile{height:60px}
+ .tc .more{padding-top:6px;margin-top:3px}
+}
