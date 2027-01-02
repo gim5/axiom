@@ -35,13 +35,15 @@ function marker(x,y,key,id,target){
  const c=key==='P'?C.p:C.q;
  return `<g ${target?'data-handle="'+key+'"':''}>`+dot(x,y,20,c,'opacity=".12"')+dot(x,y,14,c,'opacity=".14"')+dot(x,y,10,key==='P'?'url(#pin'+id+')':c,'stroke="white" stroke-width="3"')+dot(x,y,23,'transparent')+'</g>';
 }
-function axes(skip,scale){
+function axes(skip,x,y){
  let out=line(-248,0,248,0,C.axis,1.8)+line(0,248,0,-248,C.axis,1.8)+head(251,0,0,C.axis,1.15)+head(0,-251,-90,C.axis,1.15);
  out+=label(246,18,'x',C.axis,'label')+label(-16,-244,'y',C.axis,'label');
  for(const k of [-1,1]){
   out+=line(k*200,-5,k*200,5,C.axis,1.8)+line(-5,k*200,5,k*200,C.axis,1.8);
   if(!skip){
-    out+=label(k*174,18,k<0?'−1':'1')+label(-19,-k*174,k<0?'−1':'1');
+    const hx=Math.abs(x-k*174)<15&&y>0?146:174;
+    const hy=Math.abs(y+k*174)<15&&x<0?146:174;
+    out+=label(k*hx,18,k<0?'−1':'1')+label(-19,-k*hy,k<0?'−1':'1');
   }
  }
  return out;
@@ -55,7 +57,7 @@ function sector(a,rest,turns,id){
  const r=size<15?111:66;
  out+='<path d="'+arc(r,0,angle)+'" fill="none" stroke="#2764eb" stroke-width="2.6"/>';
  if(size>2)out+=head(...pt(r,angle),-angle-dir*85,C.p,Math.min(1.13,size/8));
- if(size>=16)out+=label(...pt(size<24?112:91,angle/2),'α',C.p,'label',25);
+ if(size>=16)out+=label(...pt(size<24?112:91,dir*Math.min(36,size/2)),'α',C.p,'label',25);
  return out;
 }
 function tangents(v,tg,ctg,hide){
@@ -117,8 +119,9 @@ function render(svg,s,demo,id){
   for(let i=0;i<4;i++){
     const a=45+i*90,sign=s.sign?Math.sign(Trig.values(Trig.fromDeg(a))[s.sign]):0;
     if(sign||quadrant===i+1)g+='<path d="'+arc(197,i*90,i*90+90)+'L0 0Z" fill="'+(sign<0?'#ffe9e8':sign>0?'#d7f9ef':'#e6eeff')+'" opacity=".65"/>';
-    if(h('quarter'))g+=label(...pt(125,a),['I','II','III','IV'][i],quadrant===i+1?C.p:'#647498','',22);
-    if(sign)g+=label(...pt(100,a),sign>0?'+':'−',sign>0?C.cos:C.sin,'',32);
+    const radius=([x,y].some(n=>Math.abs(Math.abs(n)-88)<15)&&(hasX||hasY))?103:125;
+    if(h('quarter'))g+=label(...pt(radius,a),['I','II','III','IV'][i],quadrant===i+1?C.p:'#647498','',22);
+    if(sign)g+=label(...pt(158,a),sign>0?'+':'−',sign>0?C.cos:C.sin,'',32);
   }
  }
  if(!eq&&!demo?.suppressSector)g+=sector(ang,rest,turns,id);
@@ -126,7 +129,7 @@ function render(svg,s,demo,id){
   g+='<path d="M0 0 H'+x+' V'+y+'Z" fill="#61a0ff" fill-opacity=".12" stroke="#6086d7" stroke-width="2"/>';
   if(Math.min(Math.abs(x),Math.abs(y))>22)g+='<path d="M'+(x-Math.sign(x)*15)+' 0v'+(Math.sign(y)*15)+'h'+(Math.sign(x)*15)+'" fill="none" stroke="#51648f" stroke-width="1.5"/>';
  }
- g+=axes(eq||!!demo?.suppressP,scaled);
+ g+=axes(eq||!!demo?.suppressP,hasX?x:0,hasY?y:0);
  if(!eq){
    if(scaled||h('marks'))g+=scaleLabels(show&&h('deg'),show&&h('rad'),h('marks'),pos,q,h('tg'),h('ctg'));
    if(s.trace!=null){const end=pt(200,s.trace);g+=line(0,0,...end,'#8894b5',1.9,dash)+dot(...end,6,'#a1aacc')}
@@ -149,7 +152,8 @@ function render(svg,s,demo,id){
      const Q=pt(200,q);
      g+=line(0,0,...Q,C.q,2.8,'stroke-dasharray="9 4"')+marker(...Q,'Q',id,s.link==='free')+letter(q,'Q',C.q);
    }
-   g+=line(0,0,x,y,C.p,3.55)+marker(x,y,'P',id,!s.locked)+letter(pos,close?'P, Q':'P',C.p);
+   const overlap=(!quadrant&&((hasX&&!v.sin)||(hasY&&!v.cos)));
+   g+=line(0,0,x,y,C.p,overlap?1.75:3.55,overlap?'stroke-dasharray="6 6"':'')+marker(x,y,'P',id,!s.locked)+letter(pos,close?'P, Q':'P',C.p);
  }
  g+=dot(0,0,4.6,'#293654');
  if(!eq){

@@ -179,7 +179,7 @@
  .tc .field{padding:0 5px}
  .tc .dock{padding:7px 8px 2px}
  .tc .rail{margin-inline:26px}
- .tc .tc .dock button{padding:0}
+ .tc .dock .transport button{padding:0}
  .tc .plot{height:min(94vw,48dvh)}
  .tc .field{min-height:46px}.tc .turns{font-size:13px}
  .tc .formula{font-size:24px}
@@ -242,7 +242,7 @@
 .tc.demo .dock{padding-block:10px;min-height:auto}
 .tc.demo .graph:not(:has([data-handle])){cursor:default}
 .tc.demo .plot:has(.graph[aria-label*="уравнения"]) .graph{cursor:crosshair}
-.tc .graph text[font-size]{font-size:revert-layer}
+
 @media(min-width:871px) and (max-width:1100px){
  .tc .demonstration{padding:14px;gap:12px}
  .tc .choose{font-size:16px}
@@ -278,4 +278,13 @@
  .tc.full .overlay,.tc .canvas:has([data-do=undo]:not([hidden])) .overlay{padding-right:154px}
  .tc.full .canvas:has([data-do=undo]:not([hidden])) .overlay{padding-right:0;margin-top:64px}
  .tc.demo .canvas .overlay{padding:0 12px 8px;margin-top:0}
+}
+
+.tc:not(.demo) .formula>span{background:white;border-radius:6px;box-shadow:0 0 0 3px white}
+.tc .turns:not(:empty){width:fit-content;background:white;border-radius:4px;box-shadow:0 0 0 2px white}
+.tc .plot .footerTip:not(:empty){padding:3px 6px;background:#fff;border-radius:6px;pointer-events:none}
+.tc.demo .explain .frac,.tc .notebook .frac{margin-block:3px}
+.tc .compact:after{font-size:14px}
+@media(min-width:871px) and (max-width:1120px){
+ .tc:not(.demo) .overlay{position:relative;max-width:100%;margin:8px 0 0 14px;padding-right:140px;inset:auto}
 }

@@ -168,7 +168,7 @@ function mount(root){
   rail.setAttribute('aria-valuenow',String(onEnd?360:pos));
   const readable=T.edit(s.ang,s.unit)+(s.unit==='deg'?'°':' рад');
   rail.setAttribute('aria-valuetext',readable);
-  svg.setAttribute('aria-label',demo?.points?demo.title+', '+demo.caption:'Угол '+readable+', '+(quadrant?quadrant+' четверть':'на оси')+'. Стрелки изменяют угол на 1°, с Shift на 15°.');
+  svg.setAttribute('aria-label',s.locked&&demo?demo.title+', '+demo.caption:'Угол '+readable+', '+(quadrant?quadrant+' четверть':'на оси')+'. Стрелки изменяют угол на 1°, с Shift на 15°.');
   if(!demo)funcs.forEach((k,i)=>{
    const val=T.value(s.ang,k,s.approx.includes(k));
    const active=has(k)&&!s.hide;
@@ -216,6 +216,7 @@ function mount(root){
   function frame(t){
    if(!play)return;
    const d=(t-last)/1000*30*s.dir*s.speed;last=t;
+   if(Math.abs(s.ang.deg+d)>Number.MAX_SAFE_INTEGER){stop();return}
    s.ang=T.fromDeg(s.ang.deg+d,false);draw();
    now=requestAnimationFrame(frame);
   }
@@ -237,9 +238,11 @@ function mount(root){
     const a=Math.atan2(-y,x)*180/Math.PI;
     if(drag.last==null){drag.last=a;return}
     drag.raw+=T.delta(drag.last,a);drag.last=a;
+    if(Math.abs(drag.raw)>Number.MAX_SAFE_INTEGER)return;
     ang=drag.raw;
   }
   drag.lock=s.snap?T.snap(ang,drag.lock):null;
+  if(Math.abs(ang)>Number.MAX_SAFE_INTEGER)return;
   const val=T.fromDeg(drag.lock??ang,drag.lock!=null||target==='rail');
   if(target==='Q')s.beta=val;else s.ang=val;
   draw();
@@ -253,7 +256,8 @@ function mount(root){
   const {x,y}=point(e),a=Math.atan2(-y,x)*180/Math.PI;
   const target=el===rail?'rail':level?'level':s.link==='free'&&Math.hypot(x-G.pt(200,s.beta.deg)[0],y-G.pt(200,s.beta.deg)[1])<28?'Q':'P';
   const base=(target==='Q'?s.beta:s.ang).deg;
-  const onHandle=Math.abs(T.delta(a,base))<13&&Math.hypot(x,y)>130;
+  const grab=Math.max(22,22/Math.abs(svg.getScreenCTM().a));
+  const onHandle=Math.hypot(x-G.pt(200,base)[0],y-G.pt(200,base)[1])<=grab;
   if(el===svg&&!level&&Math.hypot(x,y)<27)return;
   el.setPointerCapture(e.pointerId);
   svg.classList.add('dragging');
