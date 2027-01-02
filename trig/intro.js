@@ -1,5 +1,5 @@
 /* Number circle, § 11. The stadium stays in its own static SVG layer.
-   All five scenes use the same timeline and the board's existing ink layer. */
+   All scenes use the same timeline and the board's existing ink layer. */
 (()=>{
 'use strict';
 const M=NumberCircleModel,T=Trig,G=Geometry;
@@ -122,13 +122,116 @@ const descriptions={
 };
 const finish=['Половина круга. Финиш в точке C.','Один круг. Бегун вернулся в A.','Два круга. Финиш снова в A.','Финиш в точке D.','Финиш в точке M, за 5 м до C.'];
 const choiceTitle={track:'Дистанция',sense:'Движение от точки A',unit:'Построение',length:'Развернуть',number:'Число t'};
+// § 11.2. One step is one arc, or one complete turn when reducing a number.
+const eighth=frac('π',4),sixth=frac('π',6);
+Object.assign(notes,{
+ basic:'Началу A соответствует 0. Пройдя последовательно четыре четверти, получим B, C, D и снова A. Длина каждой четверти равна '+pi2+'.',
+ divide:'Половина первой четверти имеет длину '+eighth+', треть – '+sixth+'. Две трети составляют '+frac('π',3)+'.',
+ repeat:'Чтобы найти точку, соответствующую числу '+frac('mπ','n')+', отложим |m| дуг длины '+frac('π','n')+' в направлении, заданном знаком числа. Здесь m – целое число, n – натуральное.',
+ eighths:'Разделив каждую четверть пополам, получаем восемь точек. Шаг равен 2π : 8 = '+eighth+'.',
+ twelfths:'Разделив каждую четверть на три равные части, получаем двенадцать точек. Шаг равен 2π : 12 = '+sixth+'.',
+ integers:'На единичной окружности точку M(1) находим, отложив от A дугу длины 1 против часовой стрелки. '+eighth+' &lt; 1 &lt; '+frac('π',3)+'.',
+ names:'Одной точке соответствует бесконечно много чисел. Для любого целого k выполняется равенство M(t) = M(t + 2πk).',
+ large:'Если t = 2πk + r, где k – целое число, то M(t) = M(r). Полные обороты не меняют конечную точку.'
+});
+Object.assign(choiceTitle,{basic:'Число t',divide:'Разделить дугу AB',repeat:'Число t',eighths:'Обход',twelfths:'Обход',integers:'Число t',names:'Начальная точка',large:'Число t'});
+const exact=d=>tLabel(T.fromDeg(d));
+const pointName=d=>T.edit(T.fromDeg(d),'rad');
+function fractionAt(angle,d){
+ const raw=pointName(d),[n,q]=raw.replace('−','').split('/'),[x,y]=pt(232,angle);
+ if(!q)return label(x,y,raw,ink,24,false);
+ const w=n.length*6+3;
+ return label(x,y-13,n,ink,22,false)+line(x-w,y,x+w,y,ink,1.6)+label(x,y+13,q,ink,22,false)+
+ (raw.startsWith('−')?label(x-w-10,y,'−',ink,22,false):'');
+}
+function points(s){
+ const k=s.scene,i=s.step-1,v=M.find(k).choices[i],count=M.steps(s);
+ const u=Math.round(s.progress*count*1e8)/1e8,j=Math.floor(u);
+ // Pause briefly at each landmark so an exact label is visible.
+ const f=ease(bound((u-j)/.78)),n=j+(f===1?1:0),end=n===count;
+ const map=k==='eighths'||k==='twelfths',divide=k==='divide',ints=k==='integers',names=k==='names',large=k==='large';
+ const target=map?(i?-360:360):divide?90:M.parse(v).deg;
+ const sign=Math.sign(target),color=sign<0?violet:blue;
+ let g=ring()+diameters(200)+anchors(200),caption='',insight='',formula='',pos=0;
+ const drawArc=(a,b,c,w=6)=>{if(Math.abs(a-b)>1e-8)g+=Math.abs(b-a)>=359.999999?ring(200,c,w):path(G.arc(200,a,b),c,w)};
+ if(!map)g+=letters(232);
+ if(names){
+  const turn=j<3?j+f:-(j-3+f);
+  // Three positive and three negative turns start from the same fixed M.
+  const turns=n<=3?n:3-n;
+  pos=target+360*turn;
+  caption='Сделаем три оборота в одну сторону и три в другую, каждый раз начиная отсчёт от M.';
+  g+=line(0,0,...pt(200,target),'#9ca8c5',2,'stroke-dasharray="5 6"');
+  drawArc(target,target+(j<3?360:-360)*(f||Number(j>0)),j<3?blue:violet);
+  g+=dot(...pt(200,target),13,'#fff','stroke="#007c73" stroke-width="4"')+label(...pt(230,target),'M','#007c73');
+  formula='k = '+fmt(turns)+'　 t = '+exact(target+turns*360);
+  const a=exact(target);
+  insight='<div class="aliasList">'+Array.from({length:n+1},(_,m)=>'<span>'+exact(target+(m<=3?m:3-m)*360)+'</span>').join('')+'</div>';
+  if(end)insight+='<div class="decomp">t = '+a+' + 2πk,　k ∈ ℤ</div>';
+ }else if(large){
+  const laps=count-1,rest=target-sign*360*laps;
+  caption='Выделим полные обороты. Оставшуюся часть пути отложим от A.';
+  pos=j<laps?sign*360*f:rest*(end?1:f);
+  drawArc(0,pos,color);
+  const r=i===2?'20 − 6π':exact(rest);
+  formula=tLabel(M.parse(v))+' = '+(sign<0?'−':'')+2*laps+'π '+(rest<0?'− '+exact(-rest):'+ '+(i===2?'('+r+')':r));
+  insight='Полных оборотов '+Math.min(n,laps)+' из '+laps+'.';
+  if(end)insight=['Остаток '+r+'. Точка во II четверти.','Остаток '+r+'. Та же точка, что и '+exact(330)+' в IV четверти.','20 − 6π ≈ 1,15. Это число между 0 и '+pi2+', поэтому точка в I четверти.'][i];
+ }else{
+  const step=ints?sign*180/Math.PI:target/count;
+  pos=(j+f)*step;
+  if(ints){
+   caption='Один шаг по окружности равен её радиусу. Начинаем в A.';
+   if(sign>0)for(const a of [45,60])g+=line(0,0,...pt(200,a),'#94a3bc',1.8,'stroke-dasharray="5 5"')+
+    (s.hide?'':fractionAt(a,a));
+  }
+  if(divide)g+=trace(200,90,'#c7d7f8',6);
+  if(map&&!s.hide)g+=fractionAt(0,0);
+  for(let m=0;m<j+(f>0?1:0);m++){
+   const a=m*step,b=(m+(m<j?1:f))*step;
+   drawArc(a,b,m%2?'#008477':color);
+   if(m<n){
+    g+=dot(...pt(200,b),5,ink,'stroke="white" stroke-width="1.5"');
+    if(!s.hide){
+     if(map&&m+1<count)g+=fractionAt(b,(m+1)*step);
+     if(divide&&m+1<count)g+=fractionAt(b,(m+1)*step);
+     if(ints)g+=label(...pt(164,b),fmt((m+1)*sign),color,24,false);
+    }
+   }
+  }
+  if(map){
+   caption='Каждую четверть делим '+(count===8?'пополам.':'на три равные части.');
+   formula='Шаг '+exact(Math.abs(step))+'　 t = '+exact(n*step);
+   insight=end?'Вернулись в A. Отмечено '+count+' различных точек.':'Отложено дуг '+n+' из '+count+'.';
+  }else if(divide){
+   caption='Длина первой четверти равна половине π. Отложим равные дуги от A.';
+   formula=pi2+' : '+count+' = '+exact(step);
+   insight=i?'Первая отметка – '+sixth+', вторая – '+exact(60)+'.':'Середина дуги AB соответствует числу '+eighth+'.';
+  }else if(ints){
+   formula='t = '+fmt(n*sign);
+   insight=i===6?'7 − 2π ≈ 0,72. После полного оборота идём дальше по часовой стрелке.':eighth+' &lt; 1 &lt; '+exact(60)+'<br>0,785… &lt; 1 &lt; 1,047…';
+  }else{
+   const basic=k==='basic';
+   caption=basic?'От A движемся по четвертям. После каждого полного круга отсчёт продолжается.':'Откладываем одинаковые дуги '+(sign<0?'по часовой стрелке.':'против часовой стрелки.');
+   formula=fmt(sign*n)+' · '+exact(Math.abs(step))+' = '+exact(n*step);
+   insight='Отложено дуг '+n+' из '+count+'.';
+   if(end)insight=basic?'Конечная точка – '+'ABCD'[((target/90)%4+4)%4]+'. Полных оборотов '+Math.floor(Math.abs(target)/360)+'.':
+    ['Точка L во II четверти.','Точка N в III четверти.','Точка S в IV четверти.'][i];
+   if(end&&!basic)g+=label(...pt(231,pos),'LNS'[i],color);
+  }
+ }
+ if(!names&&Math.abs(pos)>10)g+=arrow(200,pos-7*sign,sign,color);
+ g+=pin(...pt(200,pos),names?(j<3?blue:violet):color);
+ return {g,caption,formula,insight,completed:n};
+}
+
 function choices(def,btn){
  return def.choices.map((v,i)=>{
   let name=v,html=v;
   if(def.id==='track')name=html=metres(v);
   if(def.id==='sense')name=html=['Против часовой стрелки','По часовой стрелке','Остаться в A'][i];
   if(def.id==='length')name=html=['Вся окружность','Половина','Четверть'][i];
-  if(def.id==='number')html=tLabel(M.parse(v));
+  if(['number','basic','repeat','large','names','integers'].includes(def.id))html=tLabel(M.parse(v));
   return btn('pick-'+(i+1),name,'','outline',html);
  }).join('');
 }
@@ -144,16 +247,17 @@ function Intro(api,go){
  function fill(s,def){
   const n=M.list.indexOf(def)+1,k=s.scene;
   if(!field.hasChildNodes()&&['track','sense','unit'].includes(k))field.innerHTML=TrigStadium.field(id);
-  aside.innerHTML='<div class="selectDemo">'+btn('list','Выбрать демонстрацию','layers','choose','<span>Числовая окружность</span>'+icon('down'))+'</div>'+
-   '<div class="introBody"><div class="stepcount">§ 11 &nbsp; / &nbsp; '+n+' из 5</div><h2 class="caption">'+def.title+'</h2>'+
+  aside.innerHTML='<div class="selectDemo">'+btn('list','Выбрать демонстрацию','layers','choose','<span>'+(n>5?'Отыскание точек':'Числовая окружность')+'</span>'+icon('down'))+'</div>'+
+   '<div class="introBody"><div class="stepcount">§ 11 &nbsp; / &nbsp; '+n+' из '+M.list.length+'</div><h2 class="caption">'+def.title+'</h2>'+
    '<p class="introText"></p><h3>'+choiceTitle[k]+'</h3>'+
    '<div class="introOptions '+k+'">'+choices(def,btn)+'</div>'+
    (k==='number'?'<form class="introInput"><label>t = <input aria-label="Число t" maxlength="18" spellcheck="false"></label><button class="outline" type="submit">Показать</button></form><p class="numError" role="alert" hidden></p>':'')+
+   (M.steps(s)?'<div class="pointSteps">'+btn('partBack','На шаг назад','prev','outline')+'<span></span>'+btn('partNext','На шаг вперёд','next','outline')+'</div>':'')+
    '<div class="insight" aria-live="polite"></div></div>'+
    '<div class="lessonButtons">'+btn('formula','Скрыть формулу','eye','row','Скрыть формулу')+
    btn('note','В тетрадь','book','row','В тетрадь')+
    '<div class="navigate">'+btn('introPrev','Предыдущая демонстрация','back','outline','Назад')+
-   (n===5?btn('list','Все демонстрации','','primary','К темам'):btn('introNext','Следующая демонстрация','','primary','Далее'+icon('back')))+'</div></div>';
+   (n===M.list.length?btn('list','Все демонстрации','','primary','К темам'):btn('introNext','Следующая демонстрация','','primary','Далее'+icon('back')))+'</div></div>';
   b('introPrev').disabled=n===1;
   dock.hidden=false;
   dock.innerHTML=btn('introStart','В начало','prev')+btn('introPlay','Воспроизвести','play','play')+
@@ -176,7 +280,14 @@ function Intro(api,go){
  function paint(s){
   const k=s.scene,i=s.step-1,p=s.progress,done=p===1,def=M.find(k);
   let result,formula='',insight='',caption=descriptions[k],readable=def.title;
-  if(k==='track'||k==='sense'){
+  if(M.steps(s)){
+   result=points(s);
+   ({formula,insight,caption}=result);
+   const count=M.steps(s),part=result.completed;
+   set($('.pointSteps span'),'Шаг '+part+' из '+count);
+   b('partBack').disabled=!p;b('partNext').disabled=done;
+   readable+=', '+def.choices[i]+', шаг '+part+' из '+count;
+  }else if(k==='track'||k==='sense'){
    result=track(s,p,id);
    const {read,laps,rest,sprint}=result;
    if(k==='track'){
@@ -267,6 +378,12 @@ function Intro(api,go){
    run(true);return true;
   }
   switch(k){
+   case 'partBack':case 'partNext':{
+    pause();
+    const count=M.steps(s),u=Math.round(s.progress*count*1e8)/1e8;
+    s.progress=bound((k==='partBack'?Math.ceil(u)-1:Math.floor(u+0.220000001)+1)/count);
+    paint(s);break;
+   }
    case 'introPlay':playing?pause():run();break;
    case 'introSpeed':s.speed=({1:2,2:.5,.5:1})[s.speed];paint(s);break;
    case 'introStart':case 'introEnd':pause();s.progress=k==='introStart'?0:1;paint(s);break;

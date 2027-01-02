@@ -8,7 +8,15 @@
   ['sense','Направление движения',[100,-100,0]],
   ['unit','Единичная окружность',['Стадион','Окружность','Радиус 1']],
   ['length','Длина окружности',[1,2,4]],
-  ['number','Число и точка',['π/2','-π/2','0','π','2π']]
+  ['number','Число и точка',['π/2','-π/2','0','π','2π']],
+  ['basic','Основные точки',['π/2','π','3π/2','2π','7π/2','9π','-3π/2']],
+  ['divide','Деление первой четверти',['Пополам','На три части']],
+  ['repeat','Отложение дуг',['-5π/4','7π/6','5π/3']],
+  ['eighths','Первый макет',['От 0 до 2π','От 0 до −2π']],
+  ['twelfths','Второй макет',['От 0 до 2π','От 0 до −2π']],
+  ['integers','Целые числа',['1','2','3','4','5','6','-7']],
+  ['names','Имена одной точки',['π/4','5π/6','-π/4']],
+  ['large','Большие числа',['19π/4','-37π/6','20']]
  ].map(([id,title,choices])=>({id,title,choices,n:choices.length}));
  const find=id=>list.find(x=>x.id===id);
  const bound=x=>Math.max(0,Math.min(1,x));
@@ -34,7 +42,22 @@
   if(p<.75)return 400+41600*ease((p-.25)*2);
   return 42000+195*((p-.75)*4);
  }
+ function steps(s){
+  const i=s.step-1;
+  switch(s.scene){
+   case 'basic':return [1,2,3,4,7,18,3][i];
+   case 'divide':return i+2;
+   case 'repeat':return [5,7,10][i];
+   case 'eighths':return 8;
+   case 'twelfths':return 12;
+   case 'integers':return s.step;
+   case 'names':return 6;
+   case 'large':return [3,4,4][i];
+   default:return 0;
+  }
+ }
  function duration(s){
+  if(steps(s))return Math.min(15000,Math.max(2600,steps(s)*(s.scene==='large'?1900:1150)));
   if(s.scene==='track')return [2900,4400,6400,8700,15200][s.step-1];
   if(s.scene==='sense')return s.step===3?0:2800;
   if(s.scene==='unit')return s.step===1?3600:s.step===2?2600:4300;
@@ -49,5 +72,5 @@
   const t=a*k*u;
   return [Math.sin(t)/k,2*Math.sin(t/2)**2/k];
  }
- globalThis.NumberCircleModel={list,find,tau,bound,ease,parse,init,distance,duration,bend};
+ globalThis.NumberCircleModel={list,find,tau,bound,ease,parse,init,distance,steps,duration,bend};
 })();

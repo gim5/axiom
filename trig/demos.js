@@ -69,7 +69,8 @@ function Demonstrations(api){
  const content=(s,t=progress)=>find(s.scene).steps?Scenes.build(s.scene,s.step,s,t):Eq.build(s.scene,s.step,s);
  function list(){
   const groups=[
-   ['Числовая окружность','compass',introModel?.list.map(c=>c.id)||[]],
+   ['Понятие числовой окружности','compass',introModel?.list.slice(0,5).map(c=>c.id)||[]],
+   ['Отыскание точек','marks',introModel?.list.slice(5).map(c=>c.id)||[]],
    ['Координаты и функции','projections',['coordinates','table','tangent','symmetry','radian']],
    ['Обратные функции и уравнения','line',['inverse','equations','compound']],
    ['Формулы','tri',['addition','reduction','double']]
@@ -78,7 +79,7 @@ function Demonstrations(api){
   const html=groups.filter(g=>g[2].length).map(([name,symbol,ids])=>
    '<details '+(ids.includes(current)?'open':'')+'><summary>'+icon(symbol)+'<span>'+name+'</span>'+icon('down')+'</summary>'+
     ids.map((id,i)=>btn('scene-'+id,find(id).title,'','row',
-      '<small>'+String(i+1).padStart(2,'0')+'</small>'+find(id).title+(id===current?icon('check'):'')
+      '<small>'+String((introModel?.list.indexOf(find(id))??-1)>=0?introModel.list.indexOf(find(id))+1:i+1).padStart(2,'0')+'</small>'+find(id).title+(id===current?icon('check'):'')
     )).join('')+'</details>'
   ).join('');
   dialog('Демонстрации','<div class="sceneList">'+html+'</div>');

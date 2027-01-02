@@ -109,3 +109,23 @@
  .tc.intro .navigate{grid-column:span 2;margin-top:1px;padding-top:7px}
 }
 .tc .numError{color:#aa2438;font-size:14px;margin-top:8px}
+.tc .pointSteps{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--sub);font-size:14px}
+.tc .introBody .introOptions:is(.basic,.integers){grid-template-columns:repeat(4,1fr)}
+.tc .introBody .introOptions:is(.repeat,.large,.names){grid-template-columns:repeat(3,1fr)}
+.tc .introOptions:is(.basic,.repeat,.integers,.large,.names) button{font:23px var(--math);min-height:54px;padding:0;gap:0}
+.tc .introOptions:is(.basic,.repeat,.large,.names) .frac{font-size:20px}
+.tc .aliasList{display:flex;gap:7px;flex-wrap:wrap;font:20px var(--math);align-items:center;margin-bottom:8px}
+.tc .aliasList>span:not(:last-child)::after{content:",";margin-left:2px}
+.tc .aliasList>span:last-child{color:#006e65}
+.tc.intro:has(.pointSteps) .introBody h3{margin:12px 0 7px}
+.tc.intro:has(.pointSteps) .insight{margin-top:10px}
+@media(min-width:871px) and (max-height:850px){
+ .tc.intro:has(.pointSteps) .lessonButtons{display:grid;grid-template-columns:1fr 1fr}
+ .tc.intro:has(.pointSteps) .lessonButtons .row{font-size:13px;gap:4px;justify-content:center;line-height:1.15}
+ .tc.intro:has(.pointSteps) .navigate{grid-column:span 2;margin-top:1px;padding-top:7px}
+}
+@media(max-width:870px){
+ .tc.intro .introOptions:is(.basic,.integers):not(.number){grid-template-columns:repeat(4,1fr)}
+ .tc.intro .introOptions:is(.eighths,.twelfths,.divide):not(.number){grid-template-columns:1fr 1fr}
+ .tc.intro .pointSteps{margin:0 4px}
+}
