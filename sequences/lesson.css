@@ -23,8 +23,7 @@ body.ax-one .ax-top #menu{gap:7px;margin-left:auto}
 #tools:empty,.row:empty,output:empty,small:empty{display:none}
 #work,.model-body,form,.reading,.explanation,.explain,.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,1.55vw,26px);min-width:0}
 #work{flex:1}
-.task-id{display:none}
-:root:is(:fullscreen,.board-view) .task-id{display:block;color:var(--accent);font-size:1.15em}
+.task-id{color:var(--accent);font-size:1.15em;line-height:1.3}
 #work>*,.model-body>*,form>*,.reading>*{max-width:100%;min-width:0}
 #work>form,.model-body{width:100%}
 #work,#work p{text-align:center}
@@ -93,8 +92,6 @@ body.ax-one .ax-top #menu{gap:7px;margin-left:auto}
 #work form input[aria-invalid=true]{border-color:#c0465c;background:#fff7f9}
 #work form output{font-size:1.1em;color:#994025}
 #work form output.ok{color:var(--green)}
-#work aside{padding:10px 0;border-top:1px solid var(--line);font-size:1.06em}
-aside small{margin-right:12px}
 #work .question :is(mark,strong,em){font-weight:inherit;font-style:normal;background:none;color:inherit}
 #work .question.lit :is(mark,strong,em){background:#e8dfff;border-radius:4px;box-decoration-break:clone}
 #work .question.lit em{background:#c9f3ea}
@@ -147,7 +144,6 @@ body.ax-one .ax-menu>button{margin:4px 0;font-size:14px;padding:8px}
  #tools button{padding:8px}
  #sheet{min-height:calc(100svh - 78px);padding:16px;border-radius:18px;gap:18px}
  .ax-bottom{gap:5px;flex-wrap:wrap}
- .ax-bottom #source{order:3;flex:0 0 100%;text-align:center;margin-top:8px}
  #work .model-body>.lead{font-size:18px}
  .question{flex-direction:column}
  .squares{width:min(82%,280px)}
@@ -159,6 +155,8 @@ body.ax-one .ax-menu>button{margin:4px 0;font-size:14px;padding:8px}
 }
 @media(max-width:540px){
  .ax-top a span{display:none}
+ :root:is(:fullscreen,.board-view) #heading:has(#textbook){flex-wrap:wrap}
+ :root:is(:fullscreen,.board-view) #heading:has(#textbook) #tools{margin-left:auto}
  #heading{gap:5px}
  #heading h1{font-size:21px;overflow-wrap:break-word}
  #sheet{padding:12px}
