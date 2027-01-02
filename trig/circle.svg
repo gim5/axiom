@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+ <defs>
+ <linearGradient id="glass" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f8ffff"/><stop offset=".44" stop-color="#c1eaff"/><stop offset="1" stop-color="#94a1fc"/></linearGradient>
+ <linearGradient id="edge" x2=".7" y2="1"><stop stop-color="#5cccff"/><stop offset=".6" stop-color="#2a76fa"/><stop offset="1" stop-color="#6242cf"/></linearGradient>
+ <linearGradient id="dot" x2=".6" y2="1"><stop stop-color="#b498ff"/><stop offset="1" stop-color="#6132c9"/></linearGradient>
+ <filter id="shade" x="-60%" y="-50%" width="220%" height="230%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#3c31be" flood-opacity=".24"/></filter>
+ </defs>
+ <g filter="url(#shade)">
+ <circle cx="49" cy="50" r="38" fill="url(#glass)" stroke="url(#edge)" stroke-width="6"/>
+ <circle cx="49" cy="50" r="34" stroke="white" opacity=".8" stroke-width="2"/>
+ <path d="M49 50 L78 25 A38 38 0 0 1 87 50Z" fill="#6278fc" fill-opacity=".4"/>
+ <path d="M49 25H78V50" stroke="#484699" stroke-width="2.7" stroke-dasharray="4.3 3.2"/>
+ <path d="M3 50H95M49 96V4" stroke="#243579" stroke-width="3.3" stroke-linecap="round"/>
+ <path d="M49 50 78 25" stroke="#4032b4" stroke-width="6" stroke-linecap="round"/>
+ <path d="M64 50A15 15 0 0 0 60 40" stroke="white" stroke-width="3"/>
+ <circle cx="78" cy="25" r="9" fill="url(#dot)" stroke="white" stroke-width="2.5"/>
+ <circle cx="49" cy="50" r="4" fill="#243579"/>
+ </g>
+</svg>

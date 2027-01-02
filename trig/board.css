@@ -1,0 +1,23 @@
+.tc .graph [data-ink]{stroke-linecap:round;stroke-linejoin:round;fill:none;pointer-events:none}
+.tc .graph.ink-active,.tc .graph.ink-active *{cursor:crosshair}
+.tc .graph.ink-eraser,.tc .graph.ink-eraser *{cursor:cell}
+.tc .ink-bar,.tc .ink-options{
+  position:absolute;z-index:3;left:14px;top:calc(50% + 28px);transform:translateY(-50%);
+  color:var(--sub);background:#fffffff5;border:1px solid var(--line);border-radius:16px;
+  padding:4px;box-shadow:0 6px 24px #26366511,0 1px 5px #26366509
+}
+.tc .ink-buttons{display:grid;grid-template-columns:44px}
+.tc .ink-buttons button,.tc .ink-colors button{padding:0;min-width:44px;min-height:44px}
+.tc .ink-paired .ink-buttons{grid-template-columns:repeat(2,44px)}
+.tc .ink-options{left:calc(100% + 8px);top:50%;width:260px;padding:12px 16px}
+.tc .ink-options label{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px;min-height:44px}
+.tc .ink-options input{width:108px;min-height:44px;accent-color:var(--violet);margin:0;cursor:pointer}
+.tc .ink-colors{display:flex;justify-content:space-between}
+.tc .ink-colors button::before{content:'';border-radius:50%;width:22px;height:22px;background:var(--swatch)}
+.tc .ink-colors button[aria-pressed=true]::before{box-shadow:0 0 0 2px white,0 0 0 4px var(--swatch)}
+.tc .ink-bar.ink-below{position:relative;inset:auto;transform:none;margin:4px auto 14px;flex-shrink:0;max-width:98%}
+.tc .ink-below .ink-buttons{grid-template-columns:repeat(10,44px)}
+.tc .ink-below .ink-options{left:50%;top:auto;bottom:calc(100% + 8px);transform:translateX(-50%)}
+@media(max-width:540px){
+  .tc .ink-below .ink-buttons{grid-template-columns:repeat(5, min(15vw,56px))}
+}

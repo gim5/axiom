@@ -97,6 +97,12 @@ body.light a.brand{color:var(--ink);font-size:20px;gap:5px}
   // Remove temporary styles even when both sheets came from memory cache.
   if (!document.querySelector('link[media=print]')) document.getElementById('first-paint')?.remove();
 </script>
+<style>
+#practice .activity.trig{background:linear-gradient(130deg,#fff,#e4edff)}
+#practice .activity.trig h3{overflow-wrap:anywhere}
+@media(min-width:801px) and (max-width:1279px){#practice .activities{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1280px){#practice .activities{grid-template-columns:repeat(4,minmax(0,1fr))}#practice .activity h3{font-size:clamp(20px,1.58vw,24px)}}
+</style>
 </head>
 <body class="light">
   <header>
@@ -141,6 +147,13 @@ body.light a.brand{color:var(--ink);font-size:20px;gap:5px}
     <section id="practice">
       <h2>Тренажёры</h2>
       <div class="activities">
+        <a class="activity trig" href="trig-circle.html">
+          <span class="type"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M1 12h22M12 1v22M12 12l7.8-4.5V12"/></svg>Модель</span>
+          <h3>Тригонометрическая<br> окружность</h3>
+          <p>Поворот точки, проекции и значения функций</p>
+          <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+          <img alt="" src="trig/circle.svg" width="82" height="82">
+        </a>
         <a class="activity square" href="trainers.html?task=19">
           <span class="type"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="15" rx="3"/><path d="M3 7v11q0 3 3 3h10m-5-11 2 2 4-4"/></svg>Карточки</span>
           <h3>Геометрические<br> утверждения</h3>
