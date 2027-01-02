@@ -17,7 +17,7 @@ test('Маршруты 20 уроков, порядок пар и границы 
     for(const c of lesson.cards){
       assert.equal(lookup('#'+c.id),c);
       assert.equal(lesson.cards[c.index],c);
-      for(const value of [c.text,c.formula,...(c.steps||[])].filter(Boolean)){
+      for(const value of [c.text,c.formula,c.example,...(c.sections||[]).flat()].filter(Boolean)){
         assert.doesNotMatch(prose(value),/undefined|\$|\[|\]|[_^]\{/);
       }
     }
@@ -87,21 +87,59 @@ test('Все модели открываются вручную, на грани
   for(const c of cards.filter(c=>c.kind==='model')){
     const init=modelView(c.model,{});
     assert.ok(init.body&&init.pad,c.id);
-    if(!init.unit){
+    if(init.min===undefined){
       assert.match(init.body,/data-reset/);
       continue;
     }
     const manual=modelControls(init,{},false,true);
     assert.match(manual,/data-reset/);
     assert.doesNotMatch(manual,/data-play/);
-    assert.match(modelControls(init,{},true,false),/Пауза/);
+    const playing=modelControls(init,{},true,false);
+    if(init.animate)assert.match(playing,/Пауза/);
+    else assert.doesNotMatch(playing,/data-play/);
     for(const n of [init.min-1,init.min,init.n,init.max,init.max+1]){
       const view=modelView(c.model,{n,formula:true,show:true});
       assert.ok(view.n>=view.min&&view.n<=view.max,c.id);
+      const screen=view.body+modelControls(view,{},false,false);
+      assert.doesNotMatch(screen,/type=["']?range|data-step|data-line|[Шш]аг|\u2014|\u2022/,c.id);
+      if(view.n===view.max)assert.doesNotMatch(screen,/data-action/,c.id);
       assert.doesNotMatch(view.body+view.pad,/undefined|NaN|Infinity|\$|\[|\]/,c.id);
     }
     assert.deepEqual(modelView(c.model,{}),init);
   }
+});
+
+test('Самостоятельные разделы разбора и оформление текста уроков',()=>{
+  const texts=cards.filter(c=>c.kind==='lines');
+  assert.equal(texts.length,14);
+  for(const card of texts){
+    assert.ok(card.sections.length>0,card.id);
+    assert.ok(card.sections.every(([name,...content])=>name&&content.length&&content.every(Boolean)),card.id);
+    assert.equal(new Set(card.sections.map(s=>s[0])).size,card.sections.length);
+  }
+  const content=JSON.stringify([groups,lessons,rules,tasks]);
+  assert.doesNotMatch(content,/\u2014|\u2022|[Шш]аг/);
+  const proseOnly=JSON.stringify([groups,lessons,rules,tasks],(k,v)=>k==='labels'?undefined:v);
+  assert.doesNotMatch(proseOnly.replace(/\$[^$]*\$/g,''),/\u00b7/);
+});
+
+test('Выбор на схеме, вычисления и доступ к модели без анимации',()=>{
+  for(const [name,count] of [['hall',9],['mirror',8],['allRows',16],['chess',64]]){
+    assert.equal(modelView(name,{}).body.match(/data-jump=/g).length,count,name);
+  }
+  assert.match(modelView('points',{}).body,/class="point-col" data-jump="3"/);
+  assert.match(modelView('recursive',{mode:1}).body,/data-compute="3"/);
+  assert.doesNotMatch(modelView('recursive',{n:5}).body,/data-compute/);
+  for(const name of ['paper','points','hall','mirror','allRows','limit','partial','race']){
+    const view=modelView(name,{});
+    assert.match(view.body+modelControls(view,{},false,true),/select data-param="n"/,name);
+  }
+  const controls=(name,n)=>modelControls(modelView(name,{n}),{},false,true);
+  assert.match(controls('paper',0),/Согнуть лист/);
+  assert.match(controls('bricks',1),/Повернуть/);
+  assert.match(controls('bricks',2),/Совместить/);
+  assert.match(controls('bricks',3),/data-undo/);
+  assert.doesNotMatch(controls('bricks',0),/data-undo/);
 });
 
 test('Число переходов, удвоение кладки и точные целые на 64 клетках',()=>{
@@ -119,7 +157,7 @@ test('Число переходов, удвоение кладки и точны
   assert.deepEqual(grains(64),{term:9223372036854775808n,total:18446744073709551615n});
 });
 
-test('Восьмиметровый путь, остановка в середине шага и точное прибытие',()=>{
+test('Восьмиметровый путь, остановка на отрезке и точное прибытие',()=>{
   assert.deepEqual(distance(0,.5),{last:null,covered:0,left:8});
   assert.deepEqual(distance(4,.5),{last:.5,covered:7.5,left:.5});
   assert.deepEqual(distance(1,.25),{last:6,covered:6,left:2});

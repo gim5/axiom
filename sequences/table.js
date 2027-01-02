@@ -33,8 +33,10 @@ export function table(id,s) {
     const active=k===number,known=!rec||k<=number;
     const prev=rec&&number>initial&&k<number&&k>=number-initial||order&&k===n-1;
     const masked=(!known||id==='direct'&&active&&!show);
-    return '<button class="column '+(prev?'used':'')+'" data-col="'+k+'" aria-pressed="'+active+'" '+
-      ((rec&&!known)||(order&&k===1)?'disabled':'')+'><span>'+k+'</span><span>'+
+    const pending=rec&&k===number+1;
+    const hint=pending?'aria-label="Вычислить член с номером '+k+'" ':'';
+    return '<button class="column '+(prev?'used':pending?'pending':'')+'" data-col="'+k+'" aria-pressed="'+active+'" '+hint+
+      ((rec&&k>number+1)||(order&&k===1)?'disabled':'')+'><span>'+k+'</span><span>'+
       (masked?'':value(values[k-1]))+'</span></button>';
   }).join('');
   const at=k=>symbol+'_'+k;
@@ -49,8 +51,7 @@ export function table(id,s) {
     const calc=number===initial?(initial===2?'a_1 = −2,   a_2 = 6':'a_1 = 1'):
       at(number)+' = '+(initial===1?'3'+at(number-1):'3'+at(number-2)+' + '+at(number-1))+' = '+v;
     result=m(calc);
-    actions='<button data-col="'+(number-1)+'" '+(number<=initial?'disabled':'')+'>На шаг назад</button>'+
-      '<button data-col="'+(number+1)+'" '+(number===count?'disabled':'')+'>Следующий член</button>';
+    if(number<count)actions='<button class="primary" data-compute="'+(number+1)+'">Вычислить '+m(at(number+1))+'</button>';
   }
   if(order){
     const a=values[n-2],b=values[n-1];
@@ -59,7 +60,7 @@ export function table(id,s) {
     if(show)result+='<p>'+({negative:'Значения убывают.',even:'Значения возрастают.',sign:'Знаки чередуются. Есть и рост, и убывание.',constant:'Все значения равны.'})[key]+'</p>';
   }
   if(id==='index')actions='<button data-toggle="show">'+(show?'Скрыть вид':'Конечная или бесконечная?')+'</button>';
-  const definition='Последовательности бывают конечными и бесконечными. Например, последовательность чётных натуральных чисел — это бесконечная последовательность, а последовательность двузначных чисел, кратных 19, — это конечная последовательность.';
+  const definition='Последовательности бывают конечными и бесконечными. Например, последовательность чётных натуральных чисел является бесконечной последовательностью, а последовательность двузначных чисел, кратных 19, является конечной последовательностью.';
   const note=show&&id==='index'?(['even','multiples'].includes(key)?definition:(finite?'Конечная последовательность. Последний член '+m(at(count)+' = '+values.at(-1))+'.':'Бесконечная последовательность. Последнего члена нет.')):'';
   return {body:'<div class="row">'+tabs+'</div><div class="lead">'+prose(title)+'</div>'+
     '<div class="columns" style="--num:'+count+'"><div class="labels"><span>Номер '+m('n')+'</span><span>Значение '+m(at('n'))+'</span></div>'+

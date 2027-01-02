@@ -11,15 +11,17 @@ small{font:550 clamp(14px,1.12vw,18px)/1.35 var(--sans);color:var(--muted)}
 .ax-top>a{font:800 21px/1.12 Manrope,var(--sans);letter-spacing:-.04em}
 .ax-top a img{width:50px}
 .ax-top #lesson{white-space:nowrap}
-#menu{gap:7px}
+body.ax-one .ax-top #menu{gap:7px;margin-left:auto}
+#tools #menu{padding:8px}
+#tools #menu span{display:none}
 #warning{color:#922841}
 #sheet{border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2.35vw,36px);background:white;min-height:calc(100svh - 94px);display:flex;flex-direction:column;gap:16px}
-#heading,.ax-bottom,.row,.fields,.control-bar,#tools,.question{display:flex;align-items:center;gap:10px}
+#heading,.ax-bottom,.row,.fields,#tools,.question{display:flex;align-items:center;gap:10px}
 #heading,.ax-bottom{justify-content:space-between}
 #heading{min-height:44px}
-.row,.fields,.control-bar{flex-wrap:wrap;justify-content:center}
-#tools:empty,.row:empty,output:empty,.steps:empty,small:empty{display:none}
-#work,.model-body,form,.reading,.steps,.explain,.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,1.55vw,26px);min-width:0}
+.row,.fields{flex-wrap:wrap;justify-content:center}
+#tools:empty,.row:empty,output:empty,small:empty{display:none}
+#work,.model-body,form,.reading,.explanation,.explain,.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,1.55vw,26px);min-width:0}
 #work{flex:1}
 .task-id{display:none}
 :root:is(:fullscreen,.board-view) .task-id{display:block;color:var(--accent);font-size:1.15em}
@@ -50,28 +52,42 @@ small{font:550 clamp(14px,1.12vw,18px)/1.35 var(--sans);color:var(--muted)}
 .frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;line-height:1.15;vertical-align:middle;font-size:.93em;margin:.1em .08em}
 .frac>span{padding:.02em .16em .08em}
 .frac>span+span{border-top:.055em solid currentColor;padding:.08em .12em 0}
-#work .steps{font-size:clamp(20px,1.75vw,28px);width:min(100%,45em);gap:10px}
-.steps p:last-child,.verify,.reference{background:var(--soft);border-radius:16px;padding:12px 18px}
-.steps p:last-child{color:#4d278d}
-.steps p{max-width:100%}
-.steps mark{color:inherit;background:#fbe2a5;border-radius:4px;padding-inline:3px}
-#work .steps:has(p:nth-child(4)){line-height:1.32}
-#work .row.step-tools{position:sticky;bottom:0;background:#fffffffa;padding:6px;border-radius:14px;z-index:2}
-#work .row.step-tools small{white-space:nowrap}
+#work[data-kind=lines]{justify-content:flex-start;padding-top:clamp(8px,4vh,58px)}
+#work .explain{width:min(100%,940px);gap:clamp(20px,3.8vh,52px)}
+.sections{width:100%;text-align:left;border-top:1px solid var(--line)}
+.sections details{border-bottom:1px solid var(--line)}
+.sections summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none;padding:12px 16px;color:var(--accent);font:650 clamp(18px,1.55vw,25px)/1.35 var(--sans);border-radius:10px}
+.sections summary::-webkit-details-marker{display:none}
+.sections summary::after{content:'';flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.sections details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.sections summary:hover{background:#f8f5ff}
+#work .explanation{color:#362955;font-size:clamp(20px,1.74vw,28px);line-height:1.36;gap:8px;padding:12px 18px;margin:0 0 12px;text-align:center;background:var(--soft);border-radius:14px}
+.explanation p{max-width:100%}
+.explanation mark{color:inherit;background:#fbe2a5;border-radius:4px;padding-inline:3px}
+.verify,.reference{background:var(--soft);border-radius:16px;padding:12px 18px}
 #work .model-body>.lead{font-size:clamp(21px,1.96vw,31px)}
 @media(min-width:851px) and (max-height:820px){
  #sheet{padding:16px 21px;gap:12px}
- #work,.model-body,form,.reading,.steps,.explain,.side{gap:12px}
- #work .step-tools{padding-block:0}
- #work[data-kind=lines] .lead{font-size:23px}
+ #work,.model-body,form,.reading,.explanation,.explain,.side{gap:12px}
+ #work[data-kind=lines]{padding-top:0}
+ #work .explain{gap:10px}
+ #work[data-kind=lines] .lead{font-size:23px;line-height:1.32;width:100%}
+ #work .explanation{font-size:20px;gap:4px;padding:4px 10px;margin-bottom:4px}
+ #work .explanation .frac{margin-block:0}
+ #work .explain:has(details:nth-child(4)){width:min(100%,1150px)}
+ .sections:has(details:nth-child(4)) details[open]{position:relative;padding-left:161px}
+ .sections:has(details:nth-child(4)) details[open] summary{position:absolute;left:0;top:50%;width:155px;transform:translateY(-50%);padding-inline:6px;gap:6px}
+ #work .sections:has(details:nth-child(4)) .explanation{font-size:19px;line-height:1.25;margin:4px 0;letter-spacing:-.012em}
+ #work .sections:has(details:nth-child(4)) .math{font-size:22.4px;line-height:1.17}
+ #work .sections:has(details:nth-child(4)) .explanation p{text-wrap:balance}
+ .sections summary{padding:9px 14px;min-height:44px}
  #work[data-model=zeno] .night{gap:10px}
  #work[data-model=zeno] .formula{font-size:25px}
  #work .reading{gap:14px}
  #work .reading.note p{font-size:clamp(21px,2vw,26px)}
- #work .steps{font-size:20px;gap:7px}
  #work .formula{line-height:1.42}
 }
-.steps p>.math:only-child{font-size:1.25em}
+.explanation p>.math:only-child{font-size:1.25em}
 #work .fields label{display:flex;gap:6px;align-items:center;font-size:1.19em}
 #work form input[data-entry]{font:550 22px/1.1 var(--math);text-align:center;cursor:text;width:clamp(82px,8vw,130px);min-width:0;padding:8px;color:var(--ink)}
 #work form input[aria-invalid=true]{border-color:#c0465c;background:#fff7f9}
@@ -105,6 +121,8 @@ dialog.ax-menu{overscroll-behavior:contain}
 body.ax-one dialog.ax-menu{width:min(465px,100%)}
 .ax-menu>div{margin-bottom:10px}
 body.ax-one .ax-menu>button{margin:4px 0;font-size:14px;padding:8px}
+.ax-menu .motion-pref{display:flex;align-items:center;gap:9px;min-height:44px;margin:4px 0;padding-inline:8px;cursor:pointer}
+.ax-menu .motion-pref input{width:19px;height:19px;margin:0;accent-color:var(--accent);cursor:pointer}
 .ax-menu h2{color:#695a88;font-size:16px;margin:22px 0 8px;letter-spacing:-.015em}
 .ax-menu summary,.ax-menu section a{display:flex;gap:10px;color:inherit;align-items:center;text-decoration:none;padding:10px 8px;cursor:pointer;border-radius:10px;min-height:44px}
 .ax-menu summary::-webkit-details-marker{display:none}
@@ -122,7 +140,9 @@ body.ax-one .ax-menu>button{margin:4px 0;font-size:14px;padding:8px}
  .ax-top>a{font-size:17px}
  .ax-top a img{width:36px}
  body.ax-one .ax-top #lesson{display:inline-flex;font-size:14px;padding-left:6px}
- .ax-top #counter{font-size:13px}
+ .sections summary{padding:10px 8px;min-height:46px}
+ #work[data-kind=lines]{padding-top:8px}
+ #work .explanation{padding:10px;gap:8px}
  #tools span{display:none}
  #tools button{padding:8px}
  #sheet{min-height:calc(100svh - 78px);padding:16px;border-radius:18px;gap:18px}
@@ -132,10 +152,10 @@ body.ax-one .ax-menu>button{margin:4px 0;font-size:14px;padding:8px}
  .question{flex-direction:column}
  .squares{width:min(82%,280px)}
  #work .formula,.result,.verify{font-size:23px}
- #work :is(.lead,.question,.reading),#work .steps{font-size:20px}
+ #work :is(.lead,.question,.reading),#work .explanation{font-size:20px}
  .ax-condition strong{font-size:16px}
  #work .reading.book,#work .reading.home{font-size:23px}
- .steps p:last-child,.verify,.reference{padding:10px}
+ .verify,.reference{padding:10px}
 }
 @media(max-width:540px){
  .ax-top a span{display:none}
@@ -143,10 +163,10 @@ body.ax-one .ax-menu>button{margin:4px 0;font-size:14px;padding:8px}
  #heading h1{font-size:21px;overflow-wrap:break-word}
  #sheet{padding:12px}
  #work :is(button,select):not(.classwork *){font-size:15px;padding:8px 10px}
- #work .steps p>.math:only-child{font-size:1.1em}
+ #work .explanation p>.math:only-child{font-size:1.1em}
  .math{white-space:normal}
  .frac{white-space:nowrap}
- #work :is(.lead,.question,.reading),#work .steps{font-size:18px}
+ #work :is(.lead,.question,.reading),#work .explanation{font-size:18px}
  .row,.fields{gap:7px}
  .ax-bottom button#next,.ax-bottom button#prev{font-size:15px;padding:8px 10px}
  .classwork .paper-select{padding:10px}

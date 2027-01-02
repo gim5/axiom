@@ -2,11 +2,11 @@ import {cards,groups,lessons,lookup} from './course.js';
 import {modelControls,modelView} from './models.js';
 import {practice,feedback} from './practice.js';
 import {taskName} from './tasks.js';
-import {fmt,prose,race,clamp} from './math.js';
+import {fmt,prose,race} from './math.js';
 import {pencil,openPad} from '../quadratic/pad.js';
 
 const $=sel=>document.querySelector(sel);
-const work=$('#work'),drawer=$('.ax-menu'),screen=$('.lesson-screen:not(.screen-size)');
+const work=$('#work'),drawer=$('.ax-menu'),menu=$('#menu'),screen=$('.lesson-screen:not(.screen-size)');
 const query=new URLSearchParams(location.search);
 const clean=query.get('board')==='1',cache=new Map();
 const key='axiom:sequences:v1:';
@@ -25,10 +25,9 @@ function save(name=card.id,value=state) {
 }
 let card,state,lesson,data,dispose,animation=0,running=false;
 let manual=read('options').manual??matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('.ax-top').append(screen);
 const presenting=()=>document.fullscreenElement===document.documentElement||document.documentElement.classList.contains('board-view');
 function screenPosition(){
-  (presenting()?$('#tools'):$('.ax-top')).append(screen);
+  (presenting()?$('#tools'):$('.ax-top')).append(menu,screen);
 }
 document.addEventListener('fullscreenchange',screenPosition);
 document.addEventListener('boardchange',screenPosition);
@@ -65,7 +64,6 @@ function load() {
   if(card.kind==='exam')state={};
   document.title=card.title+' | Урок '+card.lesson+' | Аксиома';
   $('#lesson').textContent='Урок '+card.lesson;
-  $('#counter').textContent=(card.index+1)+' из '+lesson.cards.length;
   $('h1').textContent=card.title;
   $('#prev').disabled=card===cards[0];
   $('#next').textContent=card===cards.at(-1)?'К урокам →':card===lesson.cards.at(-1)?'К уроку '+(card.lesson+1)+' →':'Далее →';
@@ -91,12 +89,14 @@ function board() {
 function lessonText() {
   const text=prose(card.text),pad=text;
   if(card.kind==='lines'){
-    const n=clamp(state.line||0,0,card.steps.length);
-    return {pad,body:'<div class="explain"><div class="lead">'+text+'</div><div class="steps" aria-live="polite">'+
-      card.steps.slice(Math.max(0,n-(card.windowSize||n)),n).map(step=>'<p>'+prose(step)+'</p>').join('')+'</div></div>'+
-      '<div class="row step-tools"><small>'+n+' из '+card.steps.length+'</small><button data-line="-1" '+(n?'':'disabled')+'>На шаг назад</button>'+
-      '<button data-line="1" class="primary" '+(n===card.steps.length?'disabled':'')+'>'+(n?'Следующий шаг':'Показать шаг')+'</button>'+
-      '<button data-reset>Сброс</button></div>'};
+    let count=0;
+    const sections=card.sections.map(([caption,...paragraphs],i)=>{
+      count+=paragraphs.length;
+      const expanded=state.open?.[i]??(count<=state.line);
+      return '<details data-section="'+i+'"'+(expanded?' open':'')+'><summary>'+prose(caption)+'</summary>'+
+        '<div class="explanation">'+paragraphs.map(p=>'<p>'+prose(p)+'</p>').join('')+'</div></details>';
+    });
+    return {pad,body:'<div class="explain"><div class="lead">'+text+'</div><div class="sections">'+sections.join('')+'</div></div>'};
   }
   const note=card.kind==='note';
   return {pad:text+(card.formula?'<br>'+prose(card.formula):''),body:
@@ -110,7 +110,7 @@ function paperText(value) {
   p.innerHTML=formatMath(value);
   return p;
 }
-function paint(keepRange=false) {
+function paint() {
   const active=document.activeElement;
   const focus=work.contains(active)&&active.tagName==='BUTTON'?Object.entries(active.dataset)[0]:null;
   const wasQuick=work.querySelector('.copy');
@@ -126,18 +126,8 @@ function paint(keepRange=false) {
   }
   if(card.kind==='model'){
     data=modelView(card.model,state);
-    if(data.unit){
-      if(!keepRange||!work.querySelector('.control-bar')){
-        work.innerHTML='<div class="model-body"></div>'+modelControls(data,state,running,manual);
-      }else{
-        const temp=document.createElement('div');
-        temp.innerHTML=modelControls(data,state,running,manual);
-        work.querySelector('.control-bar b').textContent=data.clock?fmt(data.time,2):data.n;
-        const buttons=temp.querySelectorAll('button');
-        work.querySelectorAll('.control-bar button').forEach((el,i)=>el.replaceWith(buttons[i]));
-      }
-      $('.model-body').innerHTML=data.body;
-    }else work.innerHTML=data.body;
+    if(data.min===undefined)work.innerHTML=data.body;
+    else work.innerHTML='<div class="model-body">'+data.body+'</div>'+modelControls(data,state,running,manual);
     if(!manual&&previousTransform&&wasQuick&&$('.copy')&&previousTransform!==$('.copy').style.transform){
       $('.copy').animate([{transform:previousTransform},{transform:$('.copy').style.transform}],{duration:540,easing:'ease-in-out'});
     }
@@ -150,23 +140,32 @@ function paint(keepRange=false) {
     if(data.job)feedback(data.job,data.s,work.querySelector('form'));
   }
   const page=data.page||card.page;
-  $('#source').textContent=(card.model&&!['index','direct','order','recursive','describe'].includes(card.model)?'Модель':'')+
-    (page?(card.model&&!['index','direct','order','recursive','describe'].includes(card.model)?' · ':'')+'С. '+page:'')+
-    (data.id?' · '+taskName(data.id):'');
+  const source=[];
+  if(card.model&&!data.key)source.push('Модель');
+  if(page)source.push((source.length?'с. ':'С. ')+page);
+  if(data.id)source.push(taskName(data.id));
+  $('#source').textContent=source.join(', ');
   if(focus){
     const [key,val]=focus;
-    [...work.querySelectorAll('button')].find(el=>el.dataset[key]===val)?.focus({preventScroll:true});
+    const replacement=[...work.querySelectorAll('button')].find(el=>el.dataset[key]===val);
+    const nextFocus=replacement||work.querySelector('[data-compute],[data-undo],[data-reset]');
+    nextFocus?.focus({preventScroll:true});
   }
 }
 
-function update(keepRange=false){
+function update(){
   stop();
-  paint(keepRange);
+  paint();
   save();
 }
 function play(){
   if(running){update();return}
-  if(manual||data.n>=data.max)return;
+  if(manual||!data.animate)return;
+  if(data.n>=data.max){
+    state.n=data.min;
+    delete state.time;
+    paint();
+  }
   running=true;
   const start=performance.now(),from=data.time;
   let last=start;
@@ -183,8 +182,6 @@ function play(){
         $('[data-distance="'+name+'"]').textContent=fmt(positions[name],2)+' м';
       }
       state.n=Math.floor(t*4);
-      $('.control-bar input').value=state.n;
-      $('.control-bar b').textContent=fmt(t,2);
       if(t>=2){update();return}
     }else if(now-last>=(data.ms||1250)){
       last=now;
@@ -198,17 +195,17 @@ function play(){
 }
 
 work.addEventListener('click',event=>{
-  const button=event.target.closest('button');
+  const button=event.target.closest('button,[data-jump]');
   if(!button||card.kind==='exam'||button.type==='submit'&&button.closest('form'))return;
   const d=button.dataset;
   if('reset' in d)state={};
   else if('play' in d)return play();
-  else if('manual' in d){manual=!manual;save('options',{manual})}
+  else if('action' in d)state.n=data.n+1;
+  else if('undo' in d)state.n=data.n-1;
   else if('toggle' in d){
     const target=data.s||state;
     target[d.toggle]=!target[d.toggle];
   }
-  else if('line' in d)state.line=(state.line||0)+Number(d.line);
   else if('job' in d)state.idx=card.ids.indexOf(d.job);
   else if('mode' in d){
     state.mode=Number(d.mode);
@@ -218,25 +215,22 @@ work.addEventListener('click',event=>{
   }
   else if('col' in d){state.n=Number(d.col);if(card.model==='direct')state.show=false}
   else if('pair' in d)state.pair=Number(d.pair);
-  else if('step' in d){
-    const dir=Number(d.step);
-    state.n=data.clock&&dir<0?Math.ceil(data.time*4)-1:data.n+dir;
-    delete state.time;
-  }
+  else if('compute' in d)state.n=Number(d.compute);
   else if('jump' in d)state.n=Number(d.jump);
   else return;
   update();
-  if('line' in d)work.querySelector('.step-tools').scrollIntoView({block:'nearest'});
   if('job' in d&&innerWidth<=800)work.querySelector('form').scrollIntoView({block:'nearest'});
 });
+work.addEventListener('toggle',event=>{
+  if(!event.target.matches('details[data-section]')||!work.contains(event.target))return;
+  state.open=[...work.querySelectorAll('details[data-section]')].map(el=>el.open);
+  delete state.line;
+  save();
+},true);
 work.addEventListener('input',event=>{
   const node=event.target;
   if(card.kind==='exam')return;
-  if(node.type==='range'){
-    delete state.time;
-    state.n=Number(node.value);
-    update(true);
-  }else if('entry' in node.dataset){
+  if('entry' in node.dataset){
     const s=data.s;
     (s.values??=[])[node.dataset.entry]=node.value;
     s.checked=s.verify=false;
@@ -249,6 +243,7 @@ work.addEventListener('input',event=>{
 });
 work.addEventListener('change',e=>{
   if(e.target.dataset.param){
+    if(e.target.dataset.param==='n')delete state.time;
     state[e.target.dataset.param]=Number(e.target.value);
     state.n=modelView(card.model,state).n;
     update();
@@ -263,18 +258,24 @@ work.addEventListener('submit',e=>{
   work.querySelector('input[aria-invalid=true]')?.focus({preventScroll:true});
 });
 
-$('#menu').onclick=()=>{
+menu.onclick=()=>{
   if(running)update();
   drawer.innerHTML='<div><b>Содержание</b><button aria-label="Закрыть">×</button></div>'+
     '<button id="copy">Скопировать ссылку</button><button id="clean">'+(clean?'Выйти из показа':'Показать с чистого листа')+'</button>'+
+    '<label class="motion-pref"><input id="manual" type="checkbox" '+(manual?'checked':'')+'>Без анимации</label>'+
     groups.map(([start,end,title])=>'<section><h2>'+title+'</h2>'+lessons.slice(start-1,end).map(l=>{
       const current=l.id===lesson.id;
       return '<details '+(current?'open':'')+'><summary '+(current?'aria-current="true"':'')+'><b>'+l.id+'</b>'+l.title+'</summary>'+
-        l.cards.map(c=>'<a href="#'+c.id+'" '+(card===c?'aria-current="step"':'')+'>'+c.title+'</a>').join('')+'</details>';
+        l.cards.map(c=>'<a href="#'+c.id+'" '+(card===c?'aria-current="page"':'')+'>'+c.title+'</a>').join('')+'</details>';
     }).join('')+'</section>').join('');
+  $('#manual').onchange=e=>{
+    manual=e.target.checked;
+    save('options',{manual});
+    if(card.kind==='model')paint();
+  };
   drawer.showModal();
   drawer.querySelector('button').onclick=()=>drawer.close();
-  drawer.querySelector('[aria-current=step]').scrollIntoView({block:'nearest'});
+  drawer.querySelector('[aria-current=page]').scrollIntoView({block:'nearest'});
   $('#copy').onclick=async e=>{
     try{await navigator.clipboard.writeText(location.href);e.target.textContent='Ссылка скопирована'}
     catch{e.target.textContent='Скопируй адрес из строки браузера'}
@@ -299,7 +300,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)update()});
 let origin;
 work.addEventListener('touchstart',e=>{
-  origin=presenting()&&card.kind!=='exam'&&e.touches.length===1&&!e.target.closest('button,input,select,textarea,a')?e.touches[0]:null;
+  origin=presenting()&&card.kind!=='exam'&&e.touches.length===1&&!e.target.closest('button,input,select,textarea,a,summary,[data-jump]')?e.touches[0]:null;
 },{passive:true});
 work.addEventListener('touchend',e=>{
   if(!origin)return;
