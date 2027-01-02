@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Окружность в карточке урока | Аксиома</title>
+<style>
+@font-face{font-family:Inter;src:url(../assets/inter-core.woff2)}
+*{box-sizing:border-box}
+body{margin:0;color:#17152b;background:#f4f6fd;font:500 16px Inter,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;padding:12px;background:white;border-bottom:1px solid #e1e4f0}
+select{font:inherit;color:inherit;background:white;border:1px solid #d6daec;border-radius:12px;min-height:44px;padding:0 12px}
+section{width:calc(100% - 16px);max-width:100%;margin:8px auto;display:grid;place-items:start center;overflow:hidden}
+div{max-width:100%;overflow:hidden;position:relative}
+iframe{border:0;transform-origin:top left;position:absolute;inset:0;background:#fff}
+</style>
+</head>
+<body>
+<header>
+<strong>Встраивание в урок</strong>
+<select id="scene" aria-label="Построение">
+<option value="">Исследование</option>
+<option value="?scene=radian&amp;step=3">Один радиан</option>
+<option value="?scene=addition&amp;step=5">Сложение углов</option>
+<option value="?scene=equations&amp;step=6">Уравнение</option>
+</select>
+<select id="screen" aria-label="Размер экрана">
+<option value="1366">1366 × 768</option><option value="1920">1920 × 1080</option>
+<option value="1024">1024 × 768</option><option value="390">390 × 844</option><option value="360">360 × 800</option>
+</select>
+</header>
+<section><div><iframe src="../trig-circle.html" title="Тригонометрическая окружность" allowfullscreen></iframe></div></section>
+<script>
+const frame=document.querySelector('iframe'),box=frame.parentElement;
+const scene=document.querySelector('#scene'),screenSize=document.querySelector('#screen');
+function resize(){
+ const w=Number(screenSize.value),h={1366:768,1920:1080,1024:768,390:844,360:800}[w];
+ const scale=Math.min(1,box.parentElement.clientWidth/w,Math.max(500,innerHeight-box.parentElement.offsetTop-8)/h);
+ frame.width=w;frame.height=h;
+ box.style.width=w*scale+'px';box.style.height=h*scale+'px';frame.style.transform='scale('+scale+')';
+}
+scene.onchange=()=>{frame.src='../trig-circle.html'+scene.value};
+screenSize.onchange=resize;window.addEventListener('resize',resize);resize();
+</script>
+</body>
+</html>
